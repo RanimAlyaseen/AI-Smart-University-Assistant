@@ -1,0 +1,28 @@
+digraph G {
+ graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.38", fontname="DejaVu Sans", label="Figure 10 — Graduation Progress Assessment | UC-04 / FR-09", labelloc=t, fontsize=19];
+ node [shape=box, style="rounded,filled", fillcolor="#EFF6FF", color="#42678A", fontname="DejaVu Sans", fontsize=11, margin="0.16,0.10"];
+ edge [color="#475569", fontname="DejaVu Sans", fontsize=10, arrowsize=.7];
+ start [shape=circle, label="", width=.19, height=.19, fixedsize=true, fillcolor="#1E293B", color="#1E293B"];
+ request [label="Student requests graduation progress"];
+ auth [shape=diamond, label="Authorized owner?", fillcolor="#FFF4D8"];
+ deny [label="Deny access", fillcolor="#FEE2E2"];
+ load [label="Load academic records, curriculum\nand versioned academic rules"];
+ rules [shape=diamond, label="Applicable approved\nrules available?", fillcolor="#FFF4D8"];
+ unavailable [label="Display unavailable / unresolved rules\nDirect student to official guidance", fillcolor="#FEE2E2"];
+ data [shape=diamond, label="Required records complete\nand valid?", fillcolor="#FFF4D8"];
+ missing [label="Show missing or invalid information\nDo not claim eligibility", fillcolor="#FEE2E2"];
+ evaluate [label="Resolve repeats and equivalencies;\nclassify eligible completions; calculate ECTS and GPA"];
+ checks [label="Evaluate compulsory courses, elective groups,\nECTS, GPA, internship and other required conditions"];
+ all [shape=diamond, label="All configured conditions\nverified and satisfied?", fillcolor="#FFF4D8"];
+ pending [label="Display completed, outstanding and\nunresolved requirements", fillcolor="#FFF4D8"];
+ passed [label="Display estimated requirements satisfied\n(no official graduation approval)", fillcolor="#DCFCE7"];
+ note [label="Show rule version, source and advisory disclaimer"];
+ end [shape=doublecircle, label="", width=.24, height=.24, fixedsize=true, fillcolor="#1E293B", color="#1E293B"];
+ start->request->auth;
+ auth->deny [label="No"]; auth->load [label="Yes"]; load->rules;
+ rules->unavailable [label="No"]; rules->data [label="Yes"];
+ data->missing [label="No"]; data->evaluate [label="Yes"];
+ evaluate->checks->all;
+ all->pending [label="No"]; all->passed [label="Yes"];
+ pending->note; passed->note; unavailable->note; missing->note; note->end; deny->end;
+}
