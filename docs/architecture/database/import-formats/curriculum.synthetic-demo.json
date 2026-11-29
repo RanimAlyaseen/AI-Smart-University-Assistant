@@ -1,0 +1,206 @@
+{
+  "metadata": {
+    "kind": "curriculum",
+    "reference_key": "SYN-SE-DEMO",
+    "version_label": "synthetic-demo-2",
+    "is_synthetic": true,
+    "copy_from_version_id": null,
+    "effective_from": null,
+    "effective_to": null,
+    "source_url": null,
+    "source_citation": "SYNTHETIC demonstration curriculum. NOT the official 0911001 curriculum. Total ECTS 240 and minimum GPA 2.00 mirror BA AR-04/AR-05 for realism only. V0.2 adds overlapping groups GRP-A/GRP-B (PA-04 test), a capstone course and a provisional equivalency."
+  },
+  "content": {
+    "kind": "curriculum",
+    "curriculum": {
+      "program_code": "SYN-SE",
+      "program_name": "SYNTHETIC Software Engineering (demo only)",
+      "language": "en",
+      "cohort_label": "SYNTHETIC cohort",
+      "required_total_ects": 240,
+      "total_ects_status": "verified",
+      "min_graduation_gpa": 2.0,
+      "min_gpa_status": "verified"
+    },
+    "courses": [
+      {
+        "course_code": "SYN101",
+        "title": "SYNTHETIC Programming I",
+        "ects": 6,
+        "recommended_semester": 1,
+        "course_type": "compulsory"
+      },
+      {
+        "course_code": "SYN102",
+        "title": "SYNTHETIC Programming II",
+        "ects": 6,
+        "recommended_semester": 2,
+        "course_type": "compulsory"
+      },
+      {
+        "course_code": "SYN307",
+        "title": "SYNTHETIC Systems Analysis and Design",
+        "ects": 6,
+        "recommended_semester": 5,
+        "course_type": "compulsory"
+      },
+      {
+        "course_code": "SYN401",
+        "title": "SYNTHETIC Technical Elective A",
+        "ects": 5,
+        "recommended_semester": 7,
+        "course_type": "elective"
+      },
+      {
+        "course_code": "SYN402",
+        "title": "SYNTHETIC Technical Elective B",
+        "ects": 5,
+        "recommended_semester": 7,
+        "course_type": "elective"
+      },
+      {
+        "course_code": "SYN403",
+        "title": "SYNTHETIC Technical Elective C",
+        "ects": 5,
+        "recommended_semester": 8,
+        "course_type": "elective"
+      },
+      {
+        "course_code": "SYN404",
+        "title": "SYNTHETIC Elective D",
+        "ects": 5,
+        "recommended_semester": 7,
+        "course_type": "elective"
+      },
+      {
+        "course_code": "SYN499",
+        "title": "SYNTHETIC Capstone Project",
+        "ects": 10,
+        "recommended_semester": 8,
+        "course_type": "compulsory"
+      }
+    ],
+    "elective_groups": [
+      {
+        "group_code": "ELEC-TECH",
+        "name": "SYNTHETIC technical electives",
+        "required_ects": 10,
+        "required_course_count": null,
+        "course_codes": [
+          "SYN401",
+          "SYN402",
+          "SYN403"
+        ]
+      },
+      {
+        "group_code": "GRP-A",
+        "name": "SYNTHETIC overlap test group A (one of SYN403, SYN404)",
+        "required_ects": null,
+        "required_course_count": 1,
+        "course_codes": [
+          "SYN403",
+          "SYN404"
+        ]
+      },
+      {
+        "group_code": "GRP-B",
+        "name": "SYNTHETIC overlap test group B (SYN403 only)",
+        "required_ects": null,
+        "required_course_count": 1,
+        "course_codes": [
+          "SYN403"
+        ]
+      }
+    ],
+    "requirements": [
+      {
+        "requirement_code": "C-SYN101",
+        "requirement_type": "compulsory_course",
+        "course_code": "SYN101",
+        "group_code": null,
+        "description": "SYNTHETIC Programming I",
+        "evaluation_order": 10,
+        "interpretation_status": "verified",
+        "source_ref": "SYNTHETIC specification (verified against itself; not an official statement)"
+      },
+      {
+        "requirement_code": "C-SYN102",
+        "requirement_type": "compulsory_course",
+        "course_code": "SYN102",
+        "group_code": null,
+        "description": "SYNTHETIC Programming II",
+        "evaluation_order": 11,
+        "interpretation_status": "verified",
+        "source_ref": "SYNTHETIC specification (verified against itself; not an official statement)"
+      },
+      {
+        "requirement_code": "C-SYN307",
+        "requirement_type": "compulsory_course",
+        "course_code": "SYN307",
+        "group_code": null,
+        "description": "SYNTHETIC Systems Analysis and Design",
+        "evaluation_order": 12,
+        "interpretation_status": "verified",
+        "source_ref": "SYNTHETIC specification (verified against itself; not an official statement)"
+      },
+      {
+        "requirement_code": "ELEC-TECH",
+        "requirement_type": "elective_group",
+        "course_code": null,
+        "group_code": "ELEC-TECH",
+        "description": "SYNTHETIC technical electives (10 ECTS)",
+        "evaluation_order": 50,
+        "interpretation_status": "verified",
+        "source_ref": "SYNTHETIC specification (verified against itself; not an official statement)"
+      },
+      {
+        "requirement_code": "INTERNSHIP-1",
+        "requirement_type": "internship",
+        "course_code": null,
+        "group_code": null,
+        "description": "SYNTHETIC internship requirement",
+        "evaluation_order": 80,
+        "interpretation_status": "verified",
+        "source_ref": "SYNTHETIC specification (verified against itself; not an official statement)"
+      },
+      {
+        "requirement_code": "GRP-A",
+        "requirement_type": "elective_group",
+        "course_code": null,
+        "group_code": "GRP-A",
+        "description": "SYNTHETIC one course from group A",
+        "evaluation_order": 51,
+        "interpretation_status": "verified",
+        "source_ref": "SYNTHETIC specification (verified against itself; not an official statement)"
+      },
+      {
+        "requirement_code": "GRP-B",
+        "requirement_type": "elective_group",
+        "course_code": null,
+        "group_code": "GRP-B",
+        "description": "SYNTHETIC one course from group B",
+        "evaluation_order": 52,
+        "interpretation_status": "verified",
+        "source_ref": "SYNTHETIC specification (verified against itself; not an official statement)"
+      },
+      {
+        "requirement_code": "C-SYN499",
+        "requirement_type": "compulsory_course",
+        "course_code": "SYN499",
+        "group_code": null,
+        "description": "SYNTHETIC capstone project course (credit-bearing course; satisfied only by a course attempt)",
+        "evaluation_order": 60,
+        "interpretation_status": "verified",
+        "source_ref": "SYNTHETIC specification (verified against itself; not an official statement)"
+      }
+    ],
+    "equivalencies": [
+      {
+        "from_course_code": "SYN099",
+        "to_course_code": "SYN101",
+        "interpretation_status": "provisional",
+        "source_ref": "SYNTHETIC equivalency used to test duplicate-credit protection"
+      }
+    ]
+  }
+}

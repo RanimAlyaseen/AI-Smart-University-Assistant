@@ -1,0 +1,52 @@
+@startuml
+title SD-07 Academic reference verification and publication (FR-15, ADR-009, ADR-021)
+autoactivate on
+skinparam shadowing false
+actor "Administrator" as ad
+boundary "React SPA\nadmin pages" as spa
+boundary "M5 admin\napi router" as r
+control "M5\nReferenceService" as s
+entity "ContentValidator" as val
+database "PostgreSQL" as db
+control "M12\naudit.public" as aud
+ad -> spa : compare draft with the official source; Verify
+spa -> r : POST /admin/reference-versions/{id}/verify  If-Match: "7" {verifier, evidence, citation, confirmed}
+note right of r : require_role(admin); students get 403
+r -> s : verify(id, expected=7, evidence)
+s -> val : validate(content)
+val --> s : report (errors, provisional and unresolved counts)
+alt validation errors, or confirmation missing
+  s --> r : 422
+else valid
+  s -> db : UPDATE reference_version SET status='verified', verified_* WHERE id AND status='draft' AND row_version=7
+  db --> s : 1 row | 0 rows
+  alt 0 rows, version changed
+    s --> r : 412
+  else 0 rows, not a draft
+    s --> r : 409 INVALID_STATE_TRANSITION
+  else 1 row
+    s -> aud : record(reference_version_changed, verified)
+    aud --> s : ok
+    s --> r : ReferenceVersion(verified), ETag "8"
+  end
+end
+r --> spa : 200 | 409 | 412 | 422
+ad -> spa : Publish
+spa -> r : POST /admin/reference-versions/{id}/publish  If-Match: "8"
+r -> s : publish(id, expected=8)
+s -> db : BEGIN; archive current published version of the same key
+s -> db : UPDATE status='published' WHERE status='verified' AND row_version=8
+alt not verified
+  db --> s : 0 rows
+  s --> r : 409 (publishing unverified content is rejected)
+else concurrent publish of the same key
+  db --> s : unique_violation (one published per key)
+  s --> r : 409
+else ok
+  db --> s : COMMIT
+  s -> aud : record(reference_version_changed, published)
+  aud --> s : ok
+  s --> r : ReferenceVersion(published)
+end
+r --> spa : 200 | 409 | 412
+@enduml

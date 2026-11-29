@@ -1,0 +1,19 @@
+digraph "SM-03-auth-session" {
+graph [fontname="DejaVu Sans", fontsize=15, labelloc=t, label="SM-03 Authentication session lifecycle (FR-01, PR-05, ADR-005)", rankdir=TB, nodesep=0.45, ranksep=0.6, ];
+node [fontname="DejaVu Sans", fontsize=9.5, color="#334E68"];
+edge [fontname="DejaVu Sans", fontsize=8.5, color="#486581", labeldistance=1.6, labelfontsize=8.5];
+node [shape=box, style="rounded,filled", fillcolor="#F0F5FA", fontsize=10];
+init [shape=circle, width=0.22, label="", style=filled, fillcolor="#102A43"];
+final [shape=doublecircle, width=0.18, label="", style=filled, fillcolor="#102A43"];
+active [label="Active\nidle_expires_at = last request + 30 min\nabsolute_expires_at = created + 8 h", fillcolor="#E5F2E7"];
+idle [label="Idle-expired", fillcolor="#EFEFEF"];
+absolute [label="Absolute-expired", fillcolor="#EFEFEF"];
+revoked [label="Revoked\nrevoked_at set", fillcolor="#FDEBEA"];
+init -> active [label="login [Origin ok, rate limit ok,\nactive account, password valid]\n/ new token + CSRF token (fixation-safe)"];
+active -> active [label="authenticated request [now < both expiries]\n/ slide idle expiry"];
+active -> idle [label="after 30 min without a request"];
+active -> absolute [label="8 h after creation"];
+active -> revoked [label="logout [valid CSRF] | reset-password |\ndisable-user (admin CLI)"];
+idle -> final [label="purge"]; absolute -> final [label="purge"]; revoked -> final [label="purge"];
+"inv3" [shape=note, style=filled, fillcolor="#FFF8DC", fontsize=8.5, label="Any request with a non-active session -> 401 (no state change).\nLogout with a valid session but missing/wrong CSRF -> 403 (stays Active).\nLogout without a valid session -> 204, cookies cleared.\nExpiry is evaluated on each request in current_principal (one place)."];
+}

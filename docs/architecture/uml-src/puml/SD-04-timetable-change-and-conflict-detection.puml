@@ -1,0 +1,39 @@
+@startuml
+title SD-04 Timetable change and conflict detection (FR-05, FR-06, BR-04, PA-13)
+autoactivate on
+skinparam shadowing false
+actor "Student" as u
+boundary "React SPA" as spa
+control "W1 Timetable\nchange workflow" as w
+control "M4\nTimetableService" as t
+control "M3\nrecords.public" as rec
+entity "ConflictDetector\n(L3, pure)" as cd
+control "M10\nplanner.public" as pl
+database "PostgreSQL" as db
+u -> spa : add class Mon 09:00-11:00
+spa -> w : POST /me/timetable/slots  X-CSRF-Token
+w -> db : BEGIN; pg_advisory_xact_lock(student)
+db --> w : locked
+w -> t : timetable.public.save_slot(student_id, data)
+t -> rec : get_owned_course_record(student_id, course_record_id)
+rec --> t : record | NotFound
+alt record not owned
+  t --> w : NotFound -> 404
+else end <= start, or period missing
+  t --> w : ValidationError -> 422
+else valid
+  t -> db : INSERT timetable_slot (composite FK enforces ownership)
+  db --> t : slot
+  t -> cd : find_conflicts(slots of period and weekday)
+  cd --> t : conflicts [(a,b) where a.start < b.end and b.start < a.end]
+  t --> w : slot, conflicts
+  w -> pl : affected_saved_plan_ids(student_id, period_id)
+  pl -> pl : revalidate saved plans against the current slots
+  return
+  pl --> w : plan ids whose sessions now overlap a class
+  w -> db : COMMIT
+  db --> w : ok
+end
+w --> spa : 201 SlotWriteResult {slot, conflicts, affected_saved_plan_ids} | 404 | 422
+spa --> u : grid highlights conflicts; banner: 'saved plan needs review'
+@enduml

@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "kind": "regulation",
+    "reference_key": "SYN-REG-EN",
+    "version_label": "synthetic-demo-1",
+    "is_synthetic": true,
+    "copy_from_version_id": null,
+    "effective_from": null,
+    "effective_to": null,
+    "source_url": null,
+    "source_citation": "SYNTHETIC test corpus. Replace bodies with verbatim text of [18] before verification."
+  },
+  "content": {
+    "kind": "regulation",
+    "document": {
+      "title": "SYNTHETIC test regulation (not official text)",
+      "language": "en",
+      "document_url": null,
+      "effective_date": null,
+      "retrieved_at": null,
+      "is_controlling_text": false
+    },
+    "sections": [
+      {
+        "section_key": "ART-29",
+        "article_no": "29",
+        "heading": "SYNTHETIC: Grades",
+        "page_ref": null,
+        "body": "SYNTHETIC PLACEHOLDER. Replace with the verbatim English text of Article 29 of [18].",
+        "display_order": 29
+      },
+      {
+        "section_key": "ART-30",
+        "article_no": "30",
+        "heading": "SYNTHETIC: Repeated courses",
+        "page_ref": null,
+        "body": "SYNTHETIC PLACEHOLDER: the latest grade received is used. Replace with the verbatim English text of Article 30 of [18].",
+        "display_order": 30
+      },
+      {
+        "section_key": "ART-33",
+        "article_no": "33",
+        "heading": "SYNTHETIC: Graduation",
+        "page_ref": null,
+        "body": "SYNTHETIC PLACEHOLDER. Replace with the verbatim English text of Article 33 of [18].",
+        "display_order": 33
+      }
+    ]
+  }
+}

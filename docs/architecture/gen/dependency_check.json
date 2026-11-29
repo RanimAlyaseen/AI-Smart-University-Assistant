@@ -1,0 +1,31 @@
+{
+ "version": "V0.2.1",
+ "acyclic": true,
+ "workflows": {
+  "W1": [
+   "M4",
+   "M10"
+  ]
+ },
+ "workflow_edges": 2,
+ "M4_calls_M10": false,
+ "build_order": [
+  "M12",
+  "M1",
+  "M5",
+  "M2",
+  "M3",
+  "M4",
+  "M6",
+  "M7",
+  "M8",
+  "M9",
+  "M10",
+  "M11"
+ ],
+ "callers_of_M8": [
+  "M9"
+ ],
+ "M11_calls_M10": true,
+ "edges": 19
+}

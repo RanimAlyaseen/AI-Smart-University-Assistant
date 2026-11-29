@@ -1,0 +1,70 @@
+@startuml
+title SD-01 Authentication and session creation (FR-01, PR-05, ADR-005)
+autoactivate on
+skinparam shadowing false
+actor "Student" as u
+boundary "React SPA\nLoginPage" as spa
+boundary "M1 identity\napi router" as r
+control "M1 AuthService" as s
+entity "UserRepository\nSessionRepository" as repo
+control "M12\naudit.public" as aud
+database "PostgreSQL" as db
+u -> spa : enter e-mail, password
+spa -> r : POST /api/v1/auth/login {email, password}
+alt Origin != APP_ORIGIN and Sec-Fetch-Site != same-origin, or body not JSON
+  r --> spa : 403 ORIGIN_REJECTED
+else origin accepted
+  r -> s : authenticate(email, password, client_ip)
+  alt more than 20 attempts from this IP in 15 min
+    s --> r : RateLimited
+  else within limit
+    s -> repo : find_user_by_email(lower(email))
+    repo -> db : SELECT user_account
+    db --> repo : row | none
+    repo --> s : UserAccount | None
+    alt unknown e-mail
+      s -> s : verify against dummy Argon2id hash (equal timing)
+      return
+    else disabled, locked_until > now, or wrong password
+      s -> s : Argon2id verify
+      return
+      s -> repo : register_failure(): count+1; lock 15 min on 5th
+      repo --> s : ok
+      s -> aud : record(login_failed | account_locked)
+      aud --> s : ok
+    else password valid and account active
+      s -> s : new 256-bit session token + CSRF token
+      return
+      s -> repo : create_session(sha256(token), sha256(csrf), idle 30 min, absolute 8 h)
+      repo -> db : INSERT auth_session; reset failed_login_count
+      db --> repo : ok
+      repo --> s : AuthSession
+      s -> aud : record(login_succeeded)
+      aud --> s : ok
+    end
+    s --> r : Principal | InvalidCredentials
+  end
+  alt InvalidCredentials (any cause)
+    r --> spa : 401 INVALID_CREDENTIALS (same body)
+  else RateLimited
+    r --> spa : 429 RATE_LIMITED
+  else Principal
+    r --> spa : 200 SessionInfo; Set-Cookie sua_session (HttpOnly), sua_csrf
+  end
+end
+spa --> u : dashboard or generic error message
+opt any later request
+  spa -> r : GET /api/v1/auth/session (cookie)
+  r -> s : current_principal(cookie)
+  s -> repo : find_session(sha256(token))
+  repo --> s : AuthSession
+  alt revoked, idle_expires_at or absolute_expires_at passed
+    s --> r : Unauthenticated -> 401
+  else valid
+    s -> repo : touch(last_seen_at, idle_expires_at = now + 30 min)
+    repo --> s : ok
+    s --> r : Principal(user_id, role)
+  end
+  r --> spa : 200 SessionInfo | 401
+end
+@enduml

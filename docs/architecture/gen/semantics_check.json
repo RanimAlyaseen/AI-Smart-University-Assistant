@@ -1,0 +1,131 @@
+{
+ "result": "PASS",
+ "passed": 31,
+ "total": 31,
+ "checks": [
+  {
+   "check": "SEM-01 complete GPA: value = points / ECTS exactly, display rounded half-up, no partial estimate",
+   "pass": true
+  },
+  {
+   "check": "SEM-02 unavailable GPA: gpa null, reasons given, estimate arithmetic correct, estimate exclusions listed at top level",
+   "pass": true
+  },
+  {
+   "check": "SEM-03 answered: answer_text is built from validated claims only",
+   "pass": true
+  },
+  {
+   "check": "SEM-04 answered: every claim citation exists, every citation is used, quotes verbatim in the cited section",
+   "pass": true
+  },
+  {
+   "check": "SEM-05 answered: claim content is supported by its quote (manual assertion: 'latest attempt' in both)",
+   "pass": true
+  },
+  {
+   "check": "SEM-06 conflict: two different applicable sources, both quotes verbatim, conflict ids = citation ids",
+   "pass": true
+  },
+  {
+   "check": "SEM-07 conflict: the quoted rules genuinely differ (latest attempt vs highest grade), not paraphrases of one rule",
+   "pass": true
+  },
+  {
+   "check": "SEM-08 pre-generation rejection: generation_mode none, retrieval failed, later checks not evaluated, no text",
+   "pass": true
+  },
+  {
+   "check": "SEM-09 model-declined insufficiency: llm_grounded, no answer text or claims",
+   "pass": true
+  },
+  {
+   "check": "SEM-10 degraded: no generated text, passages are verbatim source text, separate from citations",
+   "pass": true
+  },
+  {
+   "check": "SEM-11 graduation: counts match statuses, percent and outstanding ECTS computed from certain credits only",
+   "pass": true
+  },
+  {
+   "check": "SEM-12 graduation: no course allocated twice; overlapping groups GRP-A and GRP-B both satisfied (PA-04)",
+   "pass": true
+  },
+  {
+   "check": "SEM-13 graduation: overall status follows precedence (any unresolved -> unresolved)",
+   "pass": true
+  },
+  {
+   "check": "SEM-14 stale saved plan: revalidation ids = flagged sessions = overlaps_class issues; plan stays saved",
+   "pass": true
+  },
+  {
+   "check": "SEM-15 dashboard: partial GPA shown as unavailable (gpa null), conflicting next sessions flagged not hidden",
+   "pass": true
+  },
+  {
+   "check": "MUT rejected: available GPA with partial estimate",
+   "pass": true
+  },
+  {
+   "check": "MUT rejected: unavailable GPA with a gpa value",
+   "pass": true
+  },
+  {
+   "check": "MUT rejected: undocumented GPA status value",
+   "pass": true
+  },
+  {
+   "check": "MUT rejected: answered without validated claims",
+   "pass": true
+  },
+  {
+   "check": "MUT rejected: answered in fallback mode",
+   "pass": true
+  },
+  {
+   "check": "MUT rejected: degraded with generated text",
+   "pass": true
+  },
+  {
+   "check": "MUT rejected: insufficient with an answer",
+   "pass": true
+  },
+  {
+   "check": "MUT rejected: conflict with one citation",
+   "pass": true
+  },
+  {
+   "check": "MUT rejected: insufficient in fallback mode",
+   "pass": true
+  },
+  {
+   "check": "SEC-01 all 37 unsafe operations: session + session-bound CSRF + 403 declared (login: Origin check + 403)",
+   "pass": true
+  },
+  {
+   "check": "CON-01 every operation that changes an existing resource requires If-Match with 412 and 428 (26 operations)",
+   "pass": true
+  },
+  {
+   "check": "CON-02 If-Match accepts strong \"5\" and rejects weak W/\"5\"",
+   "pass": true
+  },
+  {
+   "check": "CON-03 every ETag-bearing schema exposes row_version",
+   "pass": true
+  },
+  {
+   "check": "COV-01 FR-01..FR-16 each mapped to at least one operation",
+   "pass": true
+  },
+  {
+   "check": "SCOPE-01 no password-change endpoint (PA-07 option B: accounts managed by administrator CLI)",
+   "pass": true
+  },
+  {
+   "check": "ORCH-01 slot writes returning affected_saved_plan_ids are owned by workflow W1, not M4 (PA-13)",
+   "pass": true
+  }
+ ]
+}

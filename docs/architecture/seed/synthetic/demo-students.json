@@ -1,0 +1,25 @@
+{
+  "_notice": "SYNTHETIC demo data. Not real students, not real grades. Passwords are set by the administrator CLI, never stored here.",
+  "academic_periods": [
+    {"key": "P2025F", "academic_year": "2025-2026", "term": "fall",   "start_date": "2025-09-22", "end_date": "2026-01-16", "dates_are_synthetic": true},
+    {"key": "P2026S", "academic_year": "2025-2026", "term": "spring", "start_date": "2026-02-16", "end_date": "2026-06-12", "dates_are_synthetic": true},
+    {"key": "P2026F", "academic_year": "2026-2027", "term": "fall",   "start_date": "2026-09-21", "end_date": "2027-01-15", "dates_are_synthetic": true}
+  ],
+  "students": [
+    {"email": "demo.student1@example.test", "display_name": "Demo Student 1", "curriculum_reference_key": "SYN-SE-DEMO",
+     "courses": [
+       {"course_code": "SYN101", "title": "SYNTHETIC Programming I", "attempts": [{"period": "P2025F", "ects": 6, "letter": "BB"}]},
+       {"course_code": "SYN102", "title": "SYNTHETIC Programming II", "attempts": [{"period": "P2025F", "ects": 6, "letter": "FF"}, {"period": "P2026S", "ects": 6, "letter": "CC"}]},
+       {"course_code": "SYN403", "title": "SYNTHETIC Elective C", "attempts": [{"period": "P2026S", "ects": 5, "letter": "AA"}]},
+       {"course_code": "SYN404", "title": "SYNTHETIC Elective D", "attempts": [{"period": "P2026S", "ects": 5, "letter": "BA"}]},
+       {"course_code": "SYN307", "title": "SYNTHETIC Systems Analysis and Design", "attempts": [{"period": "P2026F", "ects": 6, "letter": null}],
+        "slots": [{"period": "P2026F", "day_of_week": 1, "start_time": "09:00", "end_time": "11:00"}, {"period": "P2026F", "day_of_week": 3, "start_time": "13:00", "end_time": "15:00"}]},
+       {"course_code": "SYN499", "title": "SYNTHETIC Capstone Project", "attempts": [{"period": "P2026F", "ects": 10, "letter": null}],
+        "slots": [{"period": "P2026F", "day_of_week": 1, "start_time": "10:00", "end_time": "12:00"}]}
+     ],
+     "completion_records": [{"requirement_code": "INTERNSHIP-1", "requirement_type": "internship", "status": "in_progress"}]},
+    {"email": "demo.student2@example.test", "display_name": "Demo Student 2", "curriculum_reference_key": "SYN-SE-DEMO",
+     "courses": [{"course_code": "SYN101", "title": "SYNTHETIC Programming I", "attempts": [{"period": "P2025F", "ects": 6, "letter": "BI"}]}],
+     "completion_records": []}
+  ]
+}

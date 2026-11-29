@@ -1,0 +1,24 @@
+digraph Arch {
+graph [rankdir=TB, fontname="Helvetica", fontsize=18, labelloc=t, compound=true, nodesep=0.25, ranksep=0.45, label="Overall architecture V0.2: modular monolith, logical layers and runtime containers"];
+node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#F0F5FA", color="#38556C"];
+edge [fontname="Helvetica", fontsize=10, color="#506579"];
+browser [label="Browser (desktop / mobile)", fillcolor="#FFFFFF"];
+proxy [label="Caddy reverse proxy (only published port, HTTPS)\nserves SPA files and /api/v1", fillcolor="#FFFFFF"];
+subgraph cluster_fe { label="Container 1: Frontend SPA (React + TypeScript + Vite + Tailwind CSS), static files served by Caddy"; style="rounded,filled"; fillcolor="#F7F7FB"; color="#8899AA";
+  fe_pages [label="Pages / routes\n(login, dashboard, records, timetable, GPA,\ngraduation, assistant, planner, profile, admin)"];
+  fe_api [label="Typed API client\n(generated from openapi.yaml)"];
+  fe_pages -> fe_api; }
+subgraph cluster_be { label="Container 2: Backend API (Python 3.12, FastAPI, synchronous SQLAlchemy 2.0) - one deployable"; style="rounded,filled"; fillcolor="#F4F9F4"; color="#8899AA";
+  l1 [label="L1 API layer: routers, request/response schemas (Pydantic), auth dependencies, CSRF, error mapping", fillcolor="#E8EEF7", width=9];
+  l2 [label="L2 Application services (one per module M1-M12): use cases, transactions, ownership and role checks, orchestration", fillcolor="#FFF4E0", width=9];
+  l3 [label="L3 Domain: pure deterministic engines and policies (GPA, graduation, conflict detection, planner) - no I/O, no AI", fillcolor="#E5F2E7", width=9];
+  l4a [label="L4 Persistence: SQLAlchemy models, ownership-scoped repositories, FTS queries", fillcolor="#E6F3F5"];
+  l4b [label="L4 AI integration: M8 LLMProvider port; ollama adapter (default), openai_compatible (contingency), fake, disabled; JSON schema output; timeout", fillcolor="#FDEBEA"];
+  l1 -> l2; l2 -> l3; l2 -> l4a; l2 -> l4b [label="only via M9"]; }
+db [label="Container 3: PostgreSQL 16\n22 tables, FTS (GIN), constraints", shape=cylinder, fillcolor="#E6F3F5"];
+llm [label="Ollama (local, not published)\nqwen3:4b | qwen3:8b", fillcolor="#FDEBEA"];
+browser -> proxy [label="HTTPS"]; proxy -> fe_pages [label="static files"];
+fe_api -> l1 [label="REST/JSON /api/v1\nsession cookie + X-CSRF-Token\n(same origin via reverse proxy)"];
+l4a -> db [label="SQL (psycopg 3)"];
+l4b -> llm [label="HTTP /api/chat, format = JSON schema,\n30 s timeout, private network only"];
+}

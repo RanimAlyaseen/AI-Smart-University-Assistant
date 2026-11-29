@@ -1,0 +1,53 @@
+@startuml
+title SD-06 Regulation question answering with RAG (FR-10 to FR-12, ADR-007, ADR-014)
+autoactivate on
+skinparam shadowing false
+actor "Student" as u
+boundary "React SPA" as spa
+control "M9\nAssistantService" as a
+control "M7\nretrieval.public" as rt
+database "PostgreSQL\n(FTS)" as db
+control "M8 LLMProvider\nOllamaAdapter" as gw
+participant "Ollama\nqwen3 (local)" as ol
+entity "ClaimValidator\n(deterministic)" as v
+u -> spa : ask a question
+spa -> a : POST /assistant/questions {question, language}  X-CSRF-Token
+alt e-mail, 11-digit or student-number pattern
+  a --> spa : 422 PERSONAL_DATA_DETECTED (nothing sent to the model)
+else question accepted
+  a -> rt : search(question, language, k=6)
+  rt -> db : OR query over lexemes; published, in-force versions only; ts_rank_cd
+  db --> rt : ranked sections
+  rt --> a : candidates >= tau
+  alt no candidate >= tau
+    a --> spa : 200 insufficient_evidence, generation_mode=none
+  else candidates S1..S6
+    a -> gw : generate_structured(messages, output_schema, timeout=30 s)
+    gw -> ol : POST /api/chat {format: schema, stream: false, temperature 0, think false}
+    alt timeout, connection refused, model missing, invalid JSON after retry
+      ol --> gw : error / no response
+      gw --> a : ProviderUnavailable(reason)
+      a --> spa : 200 degraded_cited_passages: retrieved_passages P1..P3, no generated text
+    else valid JSON
+      ol --> gw : {status, claims[], conflict?}
+      gw --> a : model output
+      alt model status = clarification_needed (ambiguous question)
+        a --> spa : 200 clarification_needed, llm_grounded, clarification_question; no claims, citations or passages
+      else model returned claims, or insufficient
+        a -> v : validate(claims, supplied sections)
+        v --> a : citation integrity, verbatim quotes, numbers, conflict check
+        alt any check fails, or model says insufficient
+          a --> spa : 200 insufficient_evidence, generation_mode=llm_grounded
+        else verified conflict between two applicable sections
+          a --> spa : 200 conflicting_evidence + both citations
+        else all claims valid
+          a -> a : answer_text = join(claim [C1, C2])
+          return
+          a --> spa : 200 answered, llm_grounded, citations, advisory
+        end
+      end
+    end
+  end
+end
+spa --> u : answer with citations, a clarification question, or an insufficiency / degraded banner
+@enduml

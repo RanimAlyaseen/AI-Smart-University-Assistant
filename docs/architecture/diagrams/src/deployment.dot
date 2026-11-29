@@ -1,0 +1,23 @@
+digraph Deploy {
+graph [rankdir=LR, fontname="Helvetica", fontsize=18, labelloc=t, compound=true, nodesep=0.4, ranksep=0.8, label="Deployment V0.2: demo machine (RTX 5070 8 GB VRAM, 16 GB RAM), Docker Compose, local LLM, zero API cost (ADR-007, ADR-017)"];
+node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#F0F5FA", color="#38556C"];
+edge [fontname="Helvetica", fontsize=10, color="#506579"];
+browser [label="Browser\n(same machine or LAN)", fillcolor="#FFFFFF"];
+subgraph cluster_host { label="Demo machine (host OS)"; style="rounded,filled"; fillcolor="#FAFAFA"; color="#8899AA";
+  subgraph cluster_compose { label="Docker Compose project 'sua' (network sua_internal)"; style="rounded,filled"; fillcolor="#F4F9F4"; color="#8899AA";
+    caddy [label="caddy\nports: 443 (and 80 redirect)\nONLY published service"];
+    api [label="api (FastAPI, uvicorn)\nno published port"];
+    db [label="db (PostgreSQL 16)\nno published port\nvolume pgdata", shape=cylinder, fillcolor="#E6F3F5"];
+    ollama_c [label="Option B: ollama service\n(NVIDIA Container Toolkit, GPU)\nno published port, volume ollama_models", fillcolor="#FDEBEA", style="rounded,filled,dashed"];
+  }
+  ollama_h [label="Option A (default): Ollama on the host\nOLLAMA_HOST=127.0.0.1:11434 (Windows/macOS)\nmodels: qwen3:4b, qwen3:8b", fillcolor="#FDEBEA"];
+  gpu [label="NVIDIA RTX 5070\n8 GB VRAM", shape=component, fillcolor="#FFFFFF"];
+}
+browser -> caddy [label="HTTPS"];
+caddy -> api [label="/api/v1"];
+api -> db [label="SQL"];
+api -> ollama_h [label="A: http://host.docker.internal:11434\n(extra_hosts: host-gateway)"];
+api -> ollama_c [label="B: http://ollama:11434", style=dashed];
+ollama_h -> gpu; ollama_c -> gpu [style=dashed];
+note [shape=note, fillcolor="#FFFFFF", label="Never publish 11434. Do not set OLLAMA_HOST=0.0.0.0 on a machine\nconnected to a shared network; on Linux use Option B or bind to the\nDocker bridge address with a host firewall rule."];
+}

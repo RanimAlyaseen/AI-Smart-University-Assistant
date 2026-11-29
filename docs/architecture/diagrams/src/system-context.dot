@@ -1,0 +1,17 @@
+digraph Context {
+graph [rankdir=TB, fontname="Helvetica", fontsize=18, labelloc=t, nodesep=0.8, ranksep=0.9, label="System context V0.2 (C4 level 1 style)"];
+node [fontname="Helvetica", fontsize=12, shape=box, style="rounded,filled", fillcolor="#F0F5FA", color="#38556C"];
+edge [fontname="Helvetica", fontsize=10, color="#506579"];
+student [label="Student\n(synthetic demo accounts)", shape=box, fillcolor="#FFFFFF"];
+admin [label="Administrator\n(reference data maintainer)", fillcolor="#FFFFFF"];
+sys [label="AI Smart University Assistant\n\nAdvisory web application:\nrecords, timetable, GPA, graduation,\nregulation assistant, study planner", fillcolor="#2F4A66", fontcolor="white", width=3.2];
+llm [label="Local LLM runtime: Ollama\nQwen3 4B (initial) / 8B (evaluated)\non the demo machine, no paid API (ADR-007)", fillcolor="#FDEBEA"];
+src [label="Official ISU sources\n(regulations, curricula, calendar)\nmanually transcribed, no API", fillcolor="#FFF4E0", style="rounded,filled,dashed"];
+ois [label="OIS / official records\nOUT OF SCOPE\n(no integration, BR-14)", fillcolor="#EFEFEF", style="rounded,filled,dashed", fontcolor="#777777"];
+student -> sys [label="HTTPS: manage own records,\nask questions, plan study"];
+admin -> sys [label="HTTPS: draft, edit, verify,\npublish, archive references"];
+sys -> llm [label="HTTP on the private host/Docker network:\nquestion + approved public excerpts only"];
+llm -> sys [label="structured candidate answer\nwith section citations"];
+src -> admin [label="read and transcribe\n(evidence FF-xx)", style=dashed];
+sys -> ois [style=invis];
+}

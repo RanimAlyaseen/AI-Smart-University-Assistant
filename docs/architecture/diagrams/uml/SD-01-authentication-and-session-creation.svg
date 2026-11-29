@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="1706" viewBox="0 0 1460 1706">
+<rect width="1460" height="1706" fill="#FFFFFF"/>
+<text x="20" y="28" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#102A43">SD-01 Authentication and session creation (FR-01, PR-05, ADR-005)</text>
+<text x="20" y="46" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#486581">Login CSRF is handled by the Origin check; every later unsafe request also needs X-CSRF-Token bound to the session.</text>
+<line x1="115" y1="122" x2="115" y2="1676" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<circle cx="115" cy="70" r="7" fill="none" stroke="#243B53" stroke-width="1.3"/><line x1="115" y1="77" x2="115" y2="94" stroke="#243B53" stroke-width="1.3"/><line x1="105" y1="83" x2="125" y2="83" stroke="#243B53" stroke-width="1.3"/><line x1="115" y1="94" x2="107" y2="105" stroke="#243B53" stroke-width="1.3"/><line x1="115" y1="94" x2="123" y2="105" stroke="#243B53" stroke-width="1.3"/>
+<text x="115" y="119" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">Student</text>
+<line x1="285" y1="122" x2="285" y2="1676" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="211.0" y="62" width="148" height="56" rx="4" fill="#E8EEF7" stroke="#334E68"/>
+<text x="285" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«boundary»</text>
+<text x="285" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">React SPA</text>
+<text x="285" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">LoginPage</text>
+<line x1="455" y1="122" x2="455" y2="1676" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="381.0" y="62" width="148" height="56" rx="4" fill="#E8EEF7" stroke="#334E68"/>
+<text x="455" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«boundary»</text>
+<text x="455" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M1 identity</text>
+<text x="455" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">api router</text>
+<line x1="625" y1="122" x2="625" y2="1676" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="551.0" y="62" width="148" height="56" rx="4" fill="#FFF4E0" stroke="#334E68"/>
+<text x="625" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«control»</text>
+<text x="625" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M1 AuthService</text>
+<line x1="795" y1="122" x2="795" y2="1676" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="721.0" y="62" width="148" height="56" rx="4" fill="#E5F2E7" stroke="#334E68"/>
+<text x="795" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«entity»</text>
+<text x="795" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">UserRepository</text>
+<text x="795" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">SessionRepository</text>
+<line x1="965" y1="122" x2="965" y2="1676" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="891.0" y="62" width="148" height="56" rx="4" fill="#FFF4E0" stroke="#334E68"/>
+<text x="965" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«control»</text>
+<text x="965" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M12</text>
+<text x="965" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">audit.public</text>
+<line x1="1135" y1="122" x2="1135" y2="1676" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="1061.0" y="62" width="148" height="56" rx="4" fill="#E6F3F5" stroke="#334E68"/>
+<text x="1135" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«database»</text>
+<text x="1135" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">PostgreSQL</text>
+<rect x="549" y="518" width="672" height="488" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M549,518 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="555" y="531" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">alt</text>
+<line x1="549" y1="582" x2="1221" y2="582" stroke="#7B8794" stroke-dasharray="6,4"/>
+<line x1="549" y1="766" x2="1221" y2="766" stroke="#7B8794" stroke-dasharray="6,4"/>
+<rect x="387" y="318" width="826" height="732" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M387,318 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="393" y="331" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">alt</text>
+<line x1="387" y1="374" x2="1213" y2="374" stroke="#7B8794" stroke-dasharray="6,4"/>
+<rect x="217" y="1066" width="316" height="164" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M217,1066 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="223" y="1079" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">alt</text>
+<line x1="217" y1="1122" x2="533" y2="1122" stroke="#7B8794" stroke-dasharray="6,4"/>
+<line x1="217" y1="1178" x2="533" y2="1178" stroke="#7B8794" stroke-dasharray="6,4"/>
+<rect x="225" y="208" width="980" height="1036" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M225,208 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="231" y="221" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">alt</text>
+<line x1="225" y1="264" x2="1205" y2="264" stroke="#7B8794" stroke-dasharray="6,4"/>
+<rect x="387" y="1434" width="486" height="168" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M387,1434 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="393" y="1447" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">alt</text>
+<line x1="387" y1="1490" x2="873" y2="1490" stroke="#7B8794" stroke-dasharray="6,4"/>
+<rect x="225" y="1290" width="640" height="356" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M225,1290 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="231" y="1303" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">opt</text>
+<rect x="450" y="192" width="10" height="54" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="302" width="10" height="54" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1130" y="442" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="790" y="412" width="10" height="90" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="630" y="560" width="10" height="14" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="630" y="624" width="10" height="14" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="790" y="658" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="960" y="718" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="630" y="808" width="10" height="14" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1130" y="872" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="790" y="842" width="10" height="90" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="960" y="962" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="302" width="10" height="734" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="450" y="192" width="10" height="912" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="450" y="192" width="10" height="968" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="450" y="192" width="10" height="1024" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="280" y="162" width="10" height="1112" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="790" y="1388" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="1358" width="10" height="114" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="790" y="1528" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="1358" width="10" height="230" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="450" y="1328" width="10" height="304" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<text x="197.5" y="157.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">enter e-mail, password</text>
+<line x1="115.0" y1="162.0" x2="280.0" y2="162.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="271.0,157.0 280.0,162.0 271.0,167.0" fill="#334E68"/>
+<text x="370.0" y="187.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">POST /api/v1/auth/login {email, password}</text>
+<line x1="290.0" y1="192.0" x2="450.0" y2="192.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="441.0,187.0 450.0,192.0 441.0,197.0" fill="#334E68"/>
+<text x="283.0" y="221.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[Origin != APP_ORIGIN and Sec-Fetch-Site != same-origin, or body not JSON]</text>
+<text x="370.0" y="241.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">403 ORIGIN_REJECTED</text>
+<line x1="450.0" y1="246.0" x2="290.0" y2="246.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="299.0,241.0 290.0,246.0 299.0,251.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="233.0" y="277.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[origin accepted]</text>
+<text x="540.0" y="297.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">authenticate(email, password, client_ip)</text>
+<line x1="460.0" y1="302.0" x2="620.0" y2="302.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="611.0,297.0 620.0,302.0 611.0,307.0" fill="#334E68"/>
+<text x="445.0" y="331.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[more than 20 attempts from this IP in 15 min]</text>
+<text x="540.0" y="351.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">RateLimited</text>
+<line x1="620.0" y1="356.0" x2="460.0" y2="356.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,351.0 460.0,356.0 469.0,361.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="395.0" y="387.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[within limit]</text>
+<text x="710.0" y="407.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">find_user_by_email(lower(email))</text>
+<line x1="630.0" y1="412.0" x2="790.0" y2="412.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="781.0,407.0 790.0,412.0 781.0,417.0" fill="#334E68"/>
+<text x="965.0" y="437.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">SELECT user_account</text>
+<line x1="800.0" y1="442.0" x2="1130.0" y2="442.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1121.0,437.0 1130.0,442.0 1121.0,447.0" fill="#334E68"/>
+<text x="965.0" y="467.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">row | none</text>
+<line x1="1130.0" y1="472.0" x2="800.0" y2="472.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="809.0,467.0 800.0,472.0 809.0,477.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="710.0" y="497.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">UserAccount | None</text>
+<line x1="790.0" y1="502.0" x2="630.0" y2="502.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,497.0 630.0,502.0 639.0,507.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="607.0" y="531.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[unknown e-mail]</text>
+<polyline points="630,548 658,548 658,564 640,564" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="649,559 640,564 649,569" fill="#334E68"/>
+<text x="664.0" y="554.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">verify against dummy Argon2id hash (equal timing)</text>
+<text x="557.0" y="595.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[disabled, locked_until &gt; now, or wrong password]</text>
+<polyline points="630,612 658,612 658,628 640,628" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="649,623 640,628 649,633" fill="#334E68"/>
+<text x="664.0" y="618.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">Argon2id verify</text>
+<text x="710.0" y="653.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">register_failure(): count+1; lock 15 min on 5th</text>
+<line x1="630.0" y1="658.0" x2="790.0" y2="658.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="781.0,653.0 790.0,658.0 781.0,663.0" fill="#334E68"/>
+<text x="710.0" y="683.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">ok</text>
+<line x1="790.0" y1="688.0" x2="630.0" y2="688.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,683.0 630.0,688.0 639.0,693.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="795.0" y="713.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">record(login_failed | account_locked)</text>
+<line x1="630.0" y1="718.0" x2="960.0" y2="718.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="951.0,713.0 960.0,718.0 951.0,723.0" fill="#334E68"/>
+<text x="795.0" y="743.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">ok</text>
+<line x1="960.0" y1="748.0" x2="630.0" y2="748.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,743.0 630.0,748.0 639.0,753.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="557.0" y="779.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[password valid and account active]</text>
+<polyline points="630,796 658,796 658,812 640,812" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="649,807 640,812 649,817" fill="#334E68"/>
+<text x="664.0" y="802.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">new 256-bit session token + CSRF token</text>
+<text x="710.0" y="837.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">create_session(sha256(token), sha256(csrf), idle 30 min, absolute 8 h)</text>
+<line x1="630.0" y1="842.0" x2="790.0" y2="842.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="781.0,837.0 790.0,842.0 781.0,847.0" fill="#334E68"/>
+<text x="965.0" y="867.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">INSERT auth_session; reset failed_login_count</text>
+<line x1="800.0" y1="872.0" x2="1130.0" y2="872.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1121.0,867.0 1130.0,872.0 1121.0,877.0" fill="#334E68"/>
+<text x="965.0" y="897.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">ok</text>
+<line x1="1130.0" y1="902.0" x2="800.0" y2="902.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="809.0,897.0 800.0,902.0 809.0,907.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="710.0" y="927.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">AuthSession</text>
+<line x1="790.0" y1="932.0" x2="630.0" y2="932.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,927.0 630.0,932.0 639.0,937.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="795.0" y="957.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">record(login_succeeded)</text>
+<line x1="630.0" y1="962.0" x2="960.0" y2="962.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="951.0,957.0 960.0,962.0 951.0,967.0" fill="#334E68"/>
+<text x="795.0" y="987.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">ok</text>
+<line x1="960.0" y1="992.0" x2="630.0" y2="992.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,987.0 630.0,992.0 639.0,997.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="540.0" y="1031.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">Principal | InvalidCredentials</text>
+<line x1="620.0" y1="1036.0" x2="460.0" y2="1036.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,1031.0 460.0,1036.0 469.0,1041.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="275.0" y="1079.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[InvalidCredentials (any cause)]</text>
+<text x="370.0" y="1099.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">401 INVALID_CREDENTIALS (same body)</text>
+<line x1="450.0" y1="1104.0" x2="290.0" y2="1104.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="299.0,1099.0 290.0,1104.0 299.0,1109.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="225.0" y="1135.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[RateLimited]</text>
+<text x="370.0" y="1155.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">429 RATE_LIMITED</text>
+<line x1="450.0" y1="1160.0" x2="290.0" y2="1160.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="299.0,1155.0 290.0,1160.0 299.0,1165.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="225.0" y="1191.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[Principal]</text>
+<text x="370.0" y="1211.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">200 SessionInfo; Set-Cookie sua_session (HttpOnly), sua_csrf</text>
+<line x1="450.0" y1="1216.0" x2="290.0" y2="1216.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="299.0,1211.0 290.0,1216.0 299.0,1221.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="197.5" y="1269.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">dashboard or generic error message</text>
+<line x1="280.0" y1="1274.0" x2="115.0" y2="1274.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="124.0,1269.0 115.0,1274.0 124.0,1279.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="283.0" y="1303.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[any later request]</text>
+<text x="367.5" y="1323.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">GET /api/v1/auth/session (cookie)</text>
+<line x1="285.0" y1="1328.0" x2="450.0" y2="1328.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="441.0,1323.0 450.0,1328.0 441.0,1333.0" fill="#334E68"/>
+<text x="540.0" y="1353.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">current_principal(cookie)</text>
+<line x1="460.0" y1="1358.0" x2="620.0" y2="1358.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="611.0,1353.0 620.0,1358.0 611.0,1363.0" fill="#334E68"/>
+<text x="710.0" y="1383.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">find_session(sha256(token))</text>
+<line x1="630.0" y1="1388.0" x2="790.0" y2="1388.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="781.0,1383.0 790.0,1388.0 781.0,1393.0" fill="#334E68"/>
+<text x="710.0" y="1413.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">AuthSession</text>
+<line x1="790.0" y1="1418.0" x2="630.0" y2="1418.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,1413.0 630.0,1418.0 639.0,1423.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="445.0" y="1447.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[revoked, idle_expires_at or absolute_expires_at passed]</text>
+<text x="540.0" y="1467.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">Unauthenticated -&gt; 401</text>
+<line x1="620.0" y1="1472.0" x2="460.0" y2="1472.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,1467.0 460.0,1472.0 469.0,1477.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="395.0" y="1503.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[valid]</text>
+<text x="710.0" y="1523.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">touch(last_seen_at, idle_expires_at = now + 30 min)</text>
+<line x1="630.0" y1="1528.0" x2="790.0" y2="1528.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="781.0,1523.0 790.0,1528.0 781.0,1533.0" fill="#334E68"/>
+<text x="710.0" y="1553.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">ok</text>
+<line x1="790.0" y1="1558.0" x2="630.0" y2="1558.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,1553.0 630.0,1558.0 639.0,1563.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="540.0" y="1583.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">Principal(user_id, role)</text>
+<line x1="620.0" y1="1588.0" x2="460.0" y2="1588.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,1583.0 460.0,1588.0 469.0,1593.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="367.5" y="1627.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">200 SessionInfo | 401</text>
+<line x1="450.0" y1="1632.0" x2="285.0" y2="1632.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="294.0,1627.0 285.0,1632.0 294.0,1637.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+</svg>

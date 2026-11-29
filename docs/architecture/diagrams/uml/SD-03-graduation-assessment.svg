@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1807" height="1134" viewBox="0 0 1807 1134">
+<rect width="1807" height="1134" fill="#FFFFFF"/>
+<text x="20" y="28" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#102A43">SD-03 Graduation assessment (FR-09, PA-04, PA-12, PA-17, PA-18)</text>
+<text x="20" y="46" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#486581">A partial GPA estimate can never satisfy the minimum GPA. Budget exhaustion gives 'unresolved' for that component only. No course is allocated twice.</text>
+<line x1="115" y1="122" x2="115" y2="1104" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<circle cx="115" cy="70" r="7" fill="none" stroke="#243B53" stroke-width="1.3"/><line x1="115" y1="77" x2="115" y2="94" stroke="#243B53" stroke-width="1.3"/><line x1="105" y1="83" x2="125" y2="83" stroke="#243B53" stroke-width="1.3"/><line x1="115" y1="94" x2="107" y2="105" stroke="#243B53" stroke-width="1.3"/><line x1="115" y1="94" x2="123" y2="105" stroke="#243B53" stroke-width="1.3"/>
+<text x="115" y="119" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">Student</text>
+<line x1="285" y1="122" x2="285" y2="1104" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="211.0" y="62" width="148" height="56" rx="4" fill="#E8EEF7" stroke="#334E68"/>
+<text x="285" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«boundary»</text>
+<text x="285" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">React SPA</text>
+<line x1="455" y1="122" x2="455" y2="1104" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="381.0" y="62" width="148" height="56" rx="4" fill="#FFF4E0" stroke="#334E68"/>
+<text x="455" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«control»</text>
+<text x="455" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M6</text>
+<text x="455" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">CalculationService</text>
+<line x1="625" y1="122" x2="625" y2="1104" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="551.0" y="62" width="148" height="56" rx="4" fill="#FFF4E0" stroke="#334E68"/>
+<text x="625" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«control»</text>
+<text x="625" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M2</text>
+<text x="625" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">profile.public</text>
+<line x1="795" y1="122" x2="795" y2="1104" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="721.0" y="62" width="148" height="56" rx="4" fill="#FFF4E0" stroke="#334E68"/>
+<text x="795" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«control»</text>
+<text x="795" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M5</text>
+<text x="795" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">reference.public</text>
+<line x1="965" y1="122" x2="965" y2="1104" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="891.0" y="62" width="148" height="56" rx="4" fill="#FFF4E0" stroke="#334E68"/>
+<text x="965" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«control»</text>
+<text x="965" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M3</text>
+<text x="965" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">records.public</text>
+<line x1="1135" y1="122" x2="1135" y2="1104" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="1061.0" y="62" width="148" height="56" rx="4" fill="#E5F2E7" stroke="#334E68"/>
+<text x="1135" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«entity»</text>
+<text x="1135" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">GpaEngine (L3)</text>
+<line x1="1305" y1="122" x2="1305" y2="1104" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="1227.7" y="62" width="154.6" height="56" rx="4" fill="#E5F2E7" stroke="#334E68"/>
+<text x="1305" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«entity»</text>
+<text x="1305" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">GraduationEngine (L3)</text>
+<rect x="1229" y="756" width="162" height="124" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M1229,756 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="1235" y="769" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">alt</text>
+<line x1="1229" y1="820" x2="1391" y2="820" stroke="#7B8794" stroke-dasharray="6,4"/>
+<rect x="1237" y="732" width="146" height="162" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M1237,732 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="1243" y="745" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">loop</text>
+<rect x="225" y="268" width="1150" height="776" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M225,268 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="231" y="281" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">alt</text>
+<line x1="225" y1="324" x2="1375" y2="324" stroke="#7B8794" stroke-dasharray="6,4"/>
+<rect x="620" y="222" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="450" y="192" width="10" height="114" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="790" y="362" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="960" y="422" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="960" y="482" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1130" y="542" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1310" y="636" width="10" height="14" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1310" y="674" width="10" height="14" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1310" y="712" width="10" height="14" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1310" y="798" width="10" height="14" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1310" y="862" width="10" height="14" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1310" y="928" width="10" height="14" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1310" y="966" width="10" height="14" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1300" y="602" width="10" height="398" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="450" y="192" width="10" height="838" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="280" y="162" width="10" height="912" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<text x="197.5" y="157.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">open graduation page</text>
+<line x1="115.0" y1="162.0" x2="280.0" y2="162.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="271.0,157.0 280.0,162.0 271.0,167.0" fill="#334E68"/>
+<text x="370.0" y="187.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">GET /me/graduation-assessment (via M6 router)</text>
+<line x1="290.0" y1="192.0" x2="450.0" y2="192.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="441.0,187.0 450.0,192.0 441.0,197.0" fill="#334E68"/>
+<text x="540.0" y="217.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">get_pinned_curriculum_version_id(student_id)</text>
+<line x1="460.0" y1="222.0" x2="620.0" y2="222.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="611.0,217.0 620.0,222.0 611.0,227.0" fill="#334E68"/>
+<text x="540.0" y="247.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">version_id | none</text>
+<line x1="620.0" y1="252.0" x2="460.0" y2="252.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,247.0 460.0,252.0 469.0,257.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="283.0" y="281.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[no curriculum pinned, or version not published/archived]</text>
+<text x="370.0" y="301.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">200 status=unavailable (no_curriculum_selected)</text>
+<line x1="450.0" y1="306.0" x2="290.0" y2="306.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="299.0,301.0 290.0,306.0 299.0,311.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="233.0" y="337.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[curriculum pinned]</text>
+<text x="625.0" y="357.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">get_curriculum(version_id)</text>
+<line x1="460.0" y1="362.0" x2="790.0" y2="362.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="781.0,357.0 790.0,362.0 781.0,367.0" fill="#334E68"/>
+<text x="625.0" y="387.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">CurriculumDTO: courses, groups, requirements, equivalencies</text>
+<line x1="790.0" y1="392.0" x2="460.0" y2="392.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,387.0 460.0,392.0 469.0,397.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="710.0" y="417.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">list_attempts(student_id)</text>
+<line x1="460.0" y1="422.0" x2="960.0" y2="422.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="951.0,417.0 960.0,422.0 951.0,427.0" fill="#334E68"/>
+<text x="710.0" y="447.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">attempts</text>
+<line x1="960.0" y1="452.0" x2="460.0" y2="452.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,447.0 460.0,452.0 469.0,457.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="710.0" y="477.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">list_completions(student_id, version_id)</text>
+<line x1="460.0" y1="482.0" x2="960.0" y2="482.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="951.0,477.0 960.0,482.0 951.0,487.0" fill="#334E68"/>
+<text x="710.0" y="507.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">records for this version; others flagged</text>
+<line x1="960.0" y1="512.0" x2="460.0" y2="512.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,507.0 460.0,512.0 469.0,517.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="795.0" y="537.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">compute_gpa(...) then meets_minimum(gpa, min_gpa)</text>
+<line x1="460.0" y1="542.0" x2="1130.0" y2="542.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1121.0,537.0 1130.0,542.0 1121.0,547.0" fill="#334E68"/>
+<text x="795.0" y="567.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">satisfied | outstanding | unresolved</text>
+<line x1="1130.0" y1="572.0" x2="460.0" y2="572.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,567.0 460.0,572.0 469.0,577.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="880.0" y="597.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">assess(curriculum, outcomes, completions, gpa_check)</text>
+<line x1="460.0" y1="602.0" x2="1300.0" y2="602.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1291.0,597.0 1300.0,602.0 1291.0,607.0" fill="#334E68"/>
+<polyline points="1310,624 1338,624 1338,640 1320,640" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1329,635 1320,640 1329,645" fill="#334E68"/>
+<text x="1344.0" y="630.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">exclude credit = not_eligible (ineligible ECTS, PA-17)</text>
+<polyline points="1310,662 1338,662 1338,678 1320,678" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1329,673 1320,678 1329,683" fill="#334E68"/>
+<text x="1344.0" y="668.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">map equivalencies to canonical codes; ignore duplicate credit</text>
+<polyline points="1310,700 1338,700 1338,716 1320,716" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1329,711 1320,716 1329,721" fill="#334E68"/>
+<text x="1344.0" y="706.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">split eligibility graph into components (PA-12)</text>
+<text x="1295.0" y="745.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[each component]</text>
+<text x="1287.0" y="769.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[one requirement, or every course fits only one requirement]</text>
+<polyline points="1310,786 1338,786 1338,802 1320,802" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1329,797 1320,802 1329,807" fill="#334E68"/>
+<text x="1344.0" y="792.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">assign directly</text>
+<text x="1237.0" y="833.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[overlapping groups]</text>
+<polyline points="1310,850 1338,850 1338,866 1320,866" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1329,861 1320,866 1329,871" fill="#334E68"/>
+<text x="1344.0" y="856.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">exact memoised search (node budget)</text>
+<polyline points="1310,916 1338,916 1338,932 1320,932" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1329,927 1320,932 1329,937" fill="#334E68"/>
+<text x="1344.0" y="922.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">one witness maximising (met if unresolved count, met with certain only)</text>
+<polyline points="1310,954 1338,954 1338,970 1320,970" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1329,965 1320,970 1329,975" fill="#334E68"/>
+<text x="1344.0" y="960.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">status of each requirement read from the witness (PA-18)</text>
+<text x="880.0" y="995.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">requirements + allocated_course_codes, credit_progress, ignored records</text>
+<line x1="1300.0" y1="1000.0" x2="460.0" y2="1000.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,995.0 460.0,1000.0 469.0,1005.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="370.0" y="1025.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">200 GraduationAssessment: estimated_satisfied | outstanding | unresolved</text>
+<line x1="450.0" y1="1030.0" x2="290.0" y2="1030.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="299.0,1025.0 290.0,1030.0 299.0,1035.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="197.5" y="1069.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">requirement list, progress bar from certain credits only</text>
+<line x1="280.0" y1="1074.0" x2="115.0" y2="1074.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="124.0,1069.0 115.0,1074.0 124.0,1079.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+</svg>

@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1630" height="920" viewBox="0 0 1630 920">
+<rect width="1630" height="920" fill="#FFFFFF"/>
+<text x="20" y="28" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#102A43">SD-04 Timetable change and conflict detection (FR-05, FR-06, BR-04, PA-13)</text>
+<text x="20" y="46" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#486581">Conflicts are flagged, not rejected (BR-04). W1 is the orchestration boundary: M4 never calls M10, so no cycle.</text>
+<line x1="115" y1="122" x2="115" y2="890" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<circle cx="115" cy="70" r="7" fill="none" stroke="#243B53" stroke-width="1.3"/><line x1="115" y1="77" x2="115" y2="94" stroke="#243B53" stroke-width="1.3"/><line x1="105" y1="83" x2="125" y2="83" stroke="#243B53" stroke-width="1.3"/><line x1="115" y1="94" x2="107" y2="105" stroke="#243B53" stroke-width="1.3"/><line x1="115" y1="94" x2="123" y2="105" stroke="#243B53" stroke-width="1.3"/>
+<text x="115" y="119" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">Student</text>
+<line x1="285" y1="122" x2="285" y2="890" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="211.0" y="62" width="148" height="56" rx="4" fill="#E8EEF7" stroke="#334E68"/>
+<text x="285" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«boundary»</text>
+<text x="285" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">React SPA</text>
+<line x1="455" y1="122" x2="455" y2="890" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="381.0" y="62" width="148" height="56" rx="4" fill="#FFF4E0" stroke="#334E68"/>
+<text x="455" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«control»</text>
+<text x="455" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">W1 Timetable</text>
+<text x="455" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">change workflow</text>
+<line x1="625" y1="122" x2="625" y2="890" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="551.0" y="62" width="148" height="56" rx="4" fill="#FFF4E0" stroke="#334E68"/>
+<text x="625" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«control»</text>
+<text x="625" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M4</text>
+<text x="625" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">TimetableService</text>
+<line x1="795" y1="122" x2="795" y2="890" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="721.0" y="62" width="148" height="56" rx="4" fill="#FFF4E0" stroke="#334E68"/>
+<text x="795" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«control»</text>
+<text x="795" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M3</text>
+<text x="795" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">records.public</text>
+<line x1="965" y1="122" x2="965" y2="890" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="891.0" y="62" width="148" height="56" rx="4" fill="#E5F2E7" stroke="#334E68"/>
+<text x="965" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«entity»</text>
+<text x="965" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">ConflictDetector</text>
+<text x="965" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">(L3, pure)</text>
+<line x1="1135" y1="122" x2="1135" y2="890" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="1061.0" y="62" width="148" height="56" rx="4" fill="#FFF4E0" stroke="#334E68"/>
+<text x="1135" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«control»</text>
+<text x="1135" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M10</text>
+<text x="1135" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">planner.public</text>
+<line x1="1305" y1="122" x2="1305" y2="890" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="1231.0" y="62" width="148" height="56" rx="4" fill="#E6F3F5" stroke="#334E68"/>
+<text x="1305" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«database»</text>
+<text x="1305" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">PostgreSQL</text>
+<rect x="395" y="358" width="980" height="442" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M395,358 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="401" y="371" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">alt</text>
+<line x1="395" y1="414" x2="1375" y2="414" stroke="#7B8794" stroke-dasharray="6,4"/>
+<line x1="395" y1="470" x2="1375" y2="470" stroke="#7B8794" stroke-dasharray="6,4"/>
+<rect x="1300" y="222" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="790" y="312" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="282" width="10" height="114" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="282" width="10" height="170" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1300" y="508" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="960" y="568" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="282" width="10" height="346" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1140" y="692" width="10" height="14" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1130" y="658" width="10" height="68" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1300" y="756" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="450" y="192" width="10" height="638" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="280" y="162" width="10" height="698" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<text x="197.5" y="157.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">add class Mon 09:00-11:00</text>
+<line x1="115.0" y1="162.0" x2="280.0" y2="162.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="271.0,157.0 280.0,162.0 271.0,167.0" fill="#334E68"/>
+<text x="370.0" y="187.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">POST /me/timetable/slots  X-CSRF-Token</text>
+<line x1="290.0" y1="192.0" x2="450.0" y2="192.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="441.0,187.0 450.0,192.0 441.0,197.0" fill="#334E68"/>
+<text x="880.0" y="217.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">BEGIN; pg_advisory_xact_lock(student)</text>
+<line x1="460.0" y1="222.0" x2="1300.0" y2="222.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1291.0,217.0 1300.0,222.0 1291.0,227.0" fill="#334E68"/>
+<text x="880.0" y="247.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">locked</text>
+<line x1="1300.0" y1="252.0" x2="460.0" y2="252.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,247.0 460.0,252.0 469.0,257.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="540.0" y="277.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">timetable.public.save_slot(student_id, data)</text>
+<line x1="460.0" y1="282.0" x2="620.0" y2="282.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="611.0,277.0 620.0,282.0 611.0,287.0" fill="#334E68"/>
+<text x="710.0" y="307.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">get_owned_course_record(student_id, course_record_id)</text>
+<line x1="630.0" y1="312.0" x2="790.0" y2="312.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="781.0,307.0 790.0,312.0 781.0,317.0" fill="#334E68"/>
+<text x="710.0" y="337.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">record | NotFound</text>
+<line x1="790.0" y1="342.0" x2="630.0" y2="342.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,337.0 630.0,342.0 639.0,347.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="453.0" y="371.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[record not owned]</text>
+<text x="540.0" y="391.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">NotFound -&gt; 404</text>
+<line x1="620.0" y1="396.0" x2="460.0" y2="396.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,391.0 460.0,396.0 469.0,401.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="403.0" y="427.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[end &lt;= start, or period missing]</text>
+<text x="540.0" y="447.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">ValidationError -&gt; 422</text>
+<line x1="620.0" y1="452.0" x2="460.0" y2="452.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,447.0 460.0,452.0 469.0,457.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="403.0" y="483.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[valid]</text>
+<text x="965.0" y="503.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">INSERT timetable_slot (composite FK enforces ownership)</text>
+<line x1="630.0" y1="508.0" x2="1300.0" y2="508.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1291.0,503.0 1300.0,508.0 1291.0,513.0" fill="#334E68"/>
+<text x="965.0" y="533.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">slot</text>
+<line x1="1300.0" y1="538.0" x2="630.0" y2="538.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,533.0 630.0,538.0 639.0,543.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="795.0" y="563.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">find_conflicts(slots of period and weekday)</text>
+<line x1="630.0" y1="568.0" x2="960.0" y2="568.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="951.0,563.0 960.0,568.0 951.0,573.0" fill="#334E68"/>
+<text x="795.0" y="593.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">conflicts [(a,b) where a.start &lt; b.end and b.start &lt; a.end]</text>
+<line x1="960.0" y1="598.0" x2="630.0" y2="598.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,593.0 630.0,598.0 639.0,603.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="540.0" y="623.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">slot, conflicts</text>
+<line x1="620.0" y1="628.0" x2="460.0" y2="628.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,623.0 460.0,628.0 469.0,633.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="795.0" y="653.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">affected_saved_plan_ids(student_id, period_id)</text>
+<line x1="460.0" y1="658.0" x2="1130.0" y2="658.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1121.0,653.0 1130.0,658.0 1121.0,663.0" fill="#334E68"/>
+<polyline points="1140,680 1168,680 1168,696 1150,696" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1159,691 1150,696 1159,701" fill="#334E68"/>
+<text x="1174.0" y="686.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">revalidate saved plans against the current slots</text>
+<text x="795.0" y="721.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">plan ids whose sessions now overlap a class</text>
+<line x1="1130.0" y1="726.0" x2="460.0" y2="726.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,721.0 460.0,726.0 469.0,731.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="880.0" y="751.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">COMMIT</text>
+<line x1="460.0" y1="756.0" x2="1300.0" y2="756.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1291.0,751.0 1300.0,756.0 1291.0,761.0" fill="#334E68"/>
+<text x="880.0" y="781.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">ok</text>
+<line x1="1300.0" y1="786.0" x2="460.0" y2="786.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,781.0 460.0,786.0 469.0,791.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="370.0" y="825.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">201 SlotWriteResult {slot, conflicts, affected_saved_plan_ids} | 404 | 422</text>
+<line x1="450.0" y1="830.0" x2="290.0" y2="830.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="299.0,825.0 290.0,830.0 299.0,835.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="197.5" y="855.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">grid highlights conflicts; banner: 'saved plan needs review'</text>
+<line x1="280.0" y1="860.0" x2="115.0" y2="860.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="124.0,855.0 115.0,860.0 124.0,865.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+</svg>

@@ -1,0 +1,40 @@
+{
+ "result": "PASS",
+ "conforming_stub": {
+  "exit": 0,
+  "kept": 15,
+  "broken": 0
+ },
+ "M11 imports M8 (AI) directly": {
+  "exit": 1,
+  "detected": true
+ },
+ "M10 imports M11 (would create cycle)": {
+  "exit": 1,
+  "detected": true
+ },
+ "M6 imports M3 internals (repository)": {
+  "exit": 1,
+  "detected": true
+ },
+ "M6 domain imports sqlalchemy-backed db": {
+  "exit": 1,
+  "detected": true
+ },
+ "M3 domain imports its own repository (layer)": {
+  "exit": 1,
+  "detected": true
+ },
+ "M4 imports M10 to report affected plans (PA-13)": {
+  "exit": 1,
+  "detected": true
+ },
+ "M4 imports the W1 workflow (PA-13)": {
+  "exit": 1,
+  "detected": true
+ },
+ "W1 imports M10 internals (PA-13)": {
+  "exit": 1,
+  "detected": true
+ }
+}

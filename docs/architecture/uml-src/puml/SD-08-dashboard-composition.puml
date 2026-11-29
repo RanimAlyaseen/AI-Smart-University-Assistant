@@ -1,0 +1,33 @@
+@startuml
+title SD-08 Dashboard composition (FR-16)
+autoactivate on
+skinparam shadowing false
+actor "Student" as u
+boundary "React SPA\nDashboardPage" as spa
+control "M11\nDashboardService" as d
+control "M3\nrecords.public" as rec
+control "M4\ntimetable.public" as t
+control "M6\ncalculation.public" as c
+control "M10\nplanner.public" as pl
+u -> spa : sign in / open dashboard
+spa -> d : GET /me/dashboard
+d -> rec : list_current_courses(student, current period)
+rec --> d : courses
+d -> t : list_slots(student, period) + find_conflicts()
+t --> d : conflict count
+d -> c : compute_gpa(student, cumulative)
+c --> d : GpaResult
+d -> c : assess_graduation(student)
+c --> d : status + credit progress
+d -> pl : get_next_sessions(student, n=5)
+pl --> d : sessions with conflicts_with_timetable flag; stale-plan flag
+alt GPA unavailable
+  d -> d : gpa widget: value null, partial estimate labelled
+  return
+else GPA available
+  d -> d : gpa widget: value
+  return
+end
+d --> spa : 200 Dashboard + advisory + reference stamps
+spa --> u : cards; nothing stored (ADR-010)
+@enduml

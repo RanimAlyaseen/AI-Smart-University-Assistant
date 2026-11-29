@@ -1,0 +1,6113 @@
+openapi: 3.1.0
+info:
+  title: AI Smart University Assistant API
+  version: 0.2.2
+  summary: Contract-first REST API, V0.2 PROPOSED (pending Principal Architect review). Not implemented.
+  description: 'Companion to Architecture Foundation and Technical Blueprint V0.2. Requirement IDs refer to Business Analysis V1.1.
+
+
+    Conventions: base path /api/v1; JSON (UTF-8); snake_case fields; times HH:MM local (Europe/Istanbul); dates ISO 8601; errors application/problem+json
+    (RFC 9457).
+
+
+    Security (PA-08): every unsafe method (POST, PUT, PATCH, DELETE) except login requires a valid session and an X-CSRF-Token whose
+    SHA-256 matches the token bound to that session, plus an Origin equal to APP_ORIGIN when the header is present; failures return
+    403. Login is protected by the Origin / Sec-Fetch-Site check.
+
+
+    Concurrency (PA-02): resources carry row_version and GET/write responses return a strong ETag "<row_version>". Every operation that
+    modifies, deletes or changes the lifecycle of an existing resource requires If-Match: missing -> 428, stale -> 412. Child changes
+    (attempts, study sessions, reference content) increment the parent''s row_version.
+
+
+    Student resources live under /me and are ownership-scoped; a resource of another student returns 404. x-roles, x-requirements, x-test-cases
+    and x-ownership are documentation extensions. Every example containing ''SYNTHETIC'' is illustrative and not an official university
+    rule or text.
+
+
+    Mock server for frontend work: python tools/mock_server.py openapi.yaml (serves the named examples; included in the handoff package).
+    Prism (npx @stoplight/prism-cli@5 mock openapi.yaml) is an optional alternative.'
+servers:
+- url: http://localhost:8080/api/v1
+  description: Local Docker Compose (reverse proxy, same origin as the SPA)
+tags:
+- name: M1 Identity and Access
+- name: M2 Student Profile
+- name: M3 Academic Records
+- name: M4 Timetable
+- name: M5 Academic Reference
+- name: M6 Academic Calculation
+- name: M9 Assistant
+- name: M10 Study Planner
+- name: M11 Dashboard
+- name: Platform
+paths:
+  /auth/login:
+    post:
+      operationId: login
+      summary: Sign in and create a revocable server-side session
+      tags:
+      - M1 Identity and Access
+      x-module: M1
+      x-roles:
+      - public
+      x-requirements:
+      - FR-01
+      - PR-05
+      x-test-cases:
+      - TC-01
+      - ATC-SEC-01
+      - ATC-SEC-02
+      - ATC-SEC-03
+      description: 'Login CSRF protection (no session exists yet): the request must carry an Origin header equal to APP_ORIGIN (or,
+        if Origin is absent, Sec-Fetch-Site: same-origin) and Content-Type: application/json; otherwise 403 ORIGIN_REJECTED. On success
+        any existing session cookie is discarded, a new session id and a new session-bound CSRF token are issued (session fixation protection),
+        and the cookies sua_session (HttpOnly, SameSite=Lax, Path=/, Secure) and sua_csrf (readable, SameSite=Lax, Path=/, Secure) are
+        set. Wrong password, unknown e-mail, disabled account and temporarily locked account all return the same 401 INVALID_CREDENTIALS
+        with the same body and comparable timing (a dummy Argon2id verification runs for unknown e-mails), so the response never reveals
+        whether an account exists or is locked. Lockout: 5 consecutive failures within 15 min lock the account for 15 min (logged as
+        account_locked; not disclosed). Rate limit: 20 attempts per 15 min per client IP, 429 regardless of account.'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: student1@example.test
+              password: synthetic-demo-password
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionInfo'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: Revoke the current session
+      tags:
+      - M1 Identity and Access
+      x-module: M1
+      x-roles:
+      - student
+      - admin
+      x-requirements:
+      - FR-01
+      x-test-cases:
+      - TC-01
+      - TC-21
+      description: 'Requires a valid X-CSRF-Token bound to the current session and an allowed Origin; otherwise 403 CSRF_FAILED and
+        the session stays active. With no valid session (absent, expired or already revoked cookie) the call is idempotent: 204 and
+        the cookies are cleared. On success sets auth_session.revoked_at and clears both cookies; any later request with the old cookie
+        returns 401 (TC-21).'
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      responses:
+        '204':
+          description: OK
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /auth/session:
+    get:
+      operationId: getSession
+      summary: Current session, user and CSRF token
+      tags:
+      - M1 Identity and Access
+      x-module: M1
+      x-roles:
+      - student
+      - admin
+      x-requirements:
+      - FR-01
+      x-test-cases:
+      - TC-01
+      - TC-21
+      description: 401 when the session is absent, revoked, idle for more than 30 min or older than 8 h. Each authenticated request
+        extends the idle expiry (written at most once per minute); the absolute expiry never moves.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionInfo'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+  /me/profile:
+    get:
+      operationId: getProfile
+      summary: Get own academic profile
+      tags:
+      - M2 Student Profile
+      x-module: M2
+      x-roles:
+      - student
+      x-requirements:
+      - FR-09
+      - FR-16
+      - BDE-02
+      x-test-cases:
+      - TC-09
+      - TC-17
+      x-ownership: 'Implicit: current student only.'
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    patch:
+      operationId: updateProfile
+      summary: Update own profile and pin a published curriculum version
+      tags:
+      - M2 Student Profile
+      x-module: M2
+      x-roles:
+      - student
+      x-requirements:
+      - FR-09
+      - BDE-02
+      x-test-cases:
+      - TC-09
+      x-ownership: 'Implicit: current student only.'
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /academic-periods:
+    get:
+      operationId: listAcademicPeriods
+      summary: List academic periods
+      tags:
+      - M5 Academic Reference
+      x-module: M5
+      x-roles:
+      - student
+      - admin
+      x-requirements:
+      - FR-02
+      - FR-05
+      - BDE-05
+      x-test-cases:
+      - TC-02
+      - TC-04
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AcademicPeriod'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+  /curricula:
+    get:
+      operationId: listPublishedCurricula
+      summary: List published curriculum versions for profile selection
+      tags:
+      - M5 Academic Reference
+      x-module: M5
+      x-roles:
+      - student
+      - admin
+      x-requirements:
+      - FR-09
+      - BR-05
+      x-test-cases:
+      - TC-09
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CurriculumSummary'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+  /curricula/{versionId}/courses:
+    get:
+      operationId: listCurriculumCourses
+      summary: Course catalogue of a published or archived curriculum version
+      tags:
+      - M5 Academic Reference
+      x-module: M5
+      x-roles:
+      - student
+      - admin
+      x-requirements:
+      - FR-02
+      - FR-09
+      x-test-cases:
+      - TC-02
+      - TC-09
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Curriculum reference_version id
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 60
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CurriculumCourse'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /grading-schemes/current:
+    get:
+      operationId: getCurrentGradingScheme
+      summary: Published grading scheme (grades, coefficients, inclusion, provisional flags)
+      tags:
+      - M5 Academic Reference
+      x-module: M5
+      x-roles:
+      - student
+      - admin
+      x-requirements:
+      - FR-03
+      - FR-07
+      - FR-08
+      - BR-02
+      x-test-cases:
+      - TC-03
+      - TC-07
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradingSchemeView'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/course-records:
+    get:
+      operationId: listCourseRecords
+      summary: List own course records with attempts
+      tags:
+      - M3 Academic Records
+      x-module: M3
+      x-roles:
+      - student
+      x-requirements:
+      - FR-02
+      - FR-03
+      x-test-cases:
+      - TC-02
+      - TC-17
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: periodId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: Only records with an attempt in this period
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CourseRecord'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      operationId: createCourseRecord
+      summary: Add a course (optionally with its first attempt)
+      tags:
+      - M3 Academic Records
+      x-module: M3
+      x-roles:
+      - student
+      x-requirements:
+      - FR-02
+      - FR-03
+      - BR-03
+      x-test-cases:
+      - TC-02
+      - TC-03
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      description: 409 CONFLICT if the student already has a record for course_code.
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseRecordCreate'
+            example:
+              course_code: SWE307
+              course_title: Software Systems Analysis and Design
+              entry_source: catalogue
+              first_attempt:
+                academic_period_id: 3c3c0000-0000-4000-8000-000000000001
+                ects: 6
+                grade_state: pending
+                letter_grade: null
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseRecord'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /me/course-records/{recordId}:
+    get:
+      operationId: getCourseRecord
+      summary: Get one own course record
+      tags:
+      - M3 Academic Records
+      x-module: M3
+      x-roles:
+      - student
+      x-requirements:
+      - FR-02
+      x-test-cases:
+      - TC-02
+      - TC-17
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: recordId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Course record id
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseRecord'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: updateCourseRecord
+      summary: Edit course title
+      tags:
+      - M3 Academic Records
+      x-module: M3
+      x-roles:
+      - student
+      x-requirements:
+      - FR-02
+      x-test-cases:
+      - TC-02
+      - TC-17
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: recordId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Course record id
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseRecordUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseRecord'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      operationId: deleteCourseRecord
+      summary: Remove a course record with its attempts, slots and linked sessions
+      tags:
+      - M3 Academic Records
+      x-module: M3
+      x-roles:
+      - student
+      x-requirements:
+      - FR-02
+      x-test-cases:
+      - TC-02
+      - TC-17
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: recordId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Course record id
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /me/course-records/{recordId}/attempts:
+    post:
+      operationId: createAttempt
+      summary: Record another attempt (e.g. a repeat) or a grade
+      tags:
+      - M3 Academic Records
+      x-module: M3
+      x-roles:
+      - student
+      x-requirements:
+      - FR-03
+      - FR-08
+      - BR-06
+      - BR-07
+      x-test-cases:
+      - TC-03
+      - TC-08
+      - TC-23
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      description: If-Match carries the course record's ETag (adding an attempt changes the record). 409 if an attempt already exists
+        for this course in the same period.
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: recordId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Course record id
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseAttemptWrite'
+            example:
+              academic_period_id: 3c3c0000-0000-4000-8000-000000000002
+              ects: 6
+              grade_state: graded
+              letter_grade: CC
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseAttempt'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /me/attempts/{attemptId}:
+    patch:
+      operationId: updateAttempt
+      summary: Edit an attempt (period, ECTS, grade)
+      tags:
+      - M3 Academic Records
+      x-module: M3
+      x-roles:
+      - student
+      x-requirements:
+      - FR-03
+      - BR-03
+      x-test-cases:
+      - TC-03
+      - TC-17
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Attempt id
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseAttemptWrite'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseAttempt'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      operationId: deleteAttempt
+      summary: Remove an attempt
+      tags:
+      - M3 Academic Records
+      x-module: M3
+      x-roles:
+      - student
+      x-requirements:
+      - FR-03
+      x-test-cases:
+      - TC-02
+      - TC-17
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Attempt id
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /me/completion-records:
+    get:
+      operationId: listCompletionRecords
+      summary: List own non-course completion records
+      tags:
+      - M3 Academic Records
+      x-module: M3
+      x-roles:
+      - student
+      x-requirements:
+      - FR-09
+      - BDE-14
+      x-test-cases:
+      - TC-27
+      - TC-17
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CompletionRecord'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      operationId: createCompletionRecord
+      summary: Record internship, capstone or practical status (student-declared)
+      tags:
+      - M3 Academic Records
+      x-module: M3
+      x-roles:
+      - student
+      x-requirements:
+      - FR-09
+      - BDE-14
+      x-test-cases:
+      - TC-27
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompletionRecordWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompletionRecord'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /me/completion-records/{completionId}:
+    patch:
+      operationId: updateCompletionRecord
+      summary: Update a completion record
+      tags:
+      - M3 Academic Records
+      x-module: M3
+      x-roles:
+      - student
+      x-requirements:
+      - FR-09
+      x-test-cases:
+      - TC-27
+      - TC-17
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: completionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Completion record id
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompletionRecordWrite'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompletionRecord'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      operationId: deleteCompletionRecord
+      summary: Remove a completion record
+      tags:
+      - M3 Academic Records
+      x-module: M3
+      x-roles:
+      - student
+      x-requirements:
+      - FR-09
+      x-test-cases:
+      - TC-17
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: completionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Completion record id
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /me/timetable:
+    get:
+      operationId: getTimetable
+      summary: Weekly timetable for a period with flagged conflicts
+      tags:
+      - M4 Timetable
+      x-module: M4
+      x-roles:
+      - student
+      x-requirements:
+      - FR-04
+      - FR-06
+      - BR-04
+      x-test-cases:
+      - TC-04
+      - TC-06
+      - TC-22
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: periodId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimetableView'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/timetable/slots:
+    post:
+      operationId: createSlot
+      summary: Add a class time slot
+      tags:
+      - M4 Timetable
+      x-module: W1
+      x-roles:
+      - student
+      x-requirements:
+      - FR-05
+      - FR-06
+      x-test-cases:
+      - TC-05
+      - TC-06
+      - TC-22
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01). course_record_id must also be owned (composite FK, TC-17).
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimetableSlotWrite'
+            example:
+              course_record_id: 1a1a0000-0000-4000-8000-000000000001
+              academic_period_id: 3c3c0000-0000-4000-8000-000000000001
+              day_of_week: 1
+              start_time: 09:00
+              end_time: '11:00'
+              location: SYNTHETIC room
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlotWriteResult'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+      x-orchestration:
+        workflow: W1 Timetable change workflow
+        calls:
+        - M4 timetable.public.save_slot / delete_slot
+        - M10 planner.public.affected_saved_plan_ids
+        transaction: one transaction under the per-student advisory lock
+  /me/timetable/slots/{slotId}:
+    patch:
+      operationId: updateSlot
+      summary: Modify a slot
+      tags:
+      - M4 Timetable
+      x-module: W1
+      x-roles:
+      - student
+      x-requirements:
+      - FR-05
+      x-test-cases:
+      - TC-05
+      - TC-17
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: slotId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Slot id
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimetableSlotWrite'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlotWriteResult'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+      x-orchestration:
+        workflow: W1 Timetable change workflow
+        calls:
+        - M4 timetable.public.save_slot / delete_slot
+        - M10 planner.public.affected_saved_plan_ids
+        transaction: one transaction under the per-student advisory lock
+    delete:
+      operationId: deleteSlot
+      summary: Remove a slot
+      tags:
+      - M4 Timetable
+      x-module: W1
+      x-roles:
+      - student
+      x-requirements:
+      - FR-05
+      x-test-cases:
+      - TC-05
+      - TC-17
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: slotId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Slot id
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+      x-orchestration:
+        workflow: W1 Timetable change workflow
+        calls:
+        - M4 timetable.public.delete_slot
+        transaction: one transaction under the per-student advisory lock
+      description: Removing a class cannot create a conflict with a saved plan, so no affected plans are reported (W1 calls M4 only).
+  /me/gpa:
+    get:
+      operationId: getGpa
+      summary: Advisory semester or cumulative GPA (complete or unavailable, with optional partial estimate)
+      tags:
+      - M6 Academic Calculation
+      x-module: M6
+      x-roles:
+      - student
+      x-requirements:
+      - FR-07
+      - FR-08
+      - BR-02
+      - BR-03
+      - BR-06
+      - BR-07
+      - BR-12
+      x-test-cases:
+      - TC-07
+      - TC-08
+      - TC-23
+      - TC-24
+      x-ownership: Computed only from the current student's attempts.
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: scope
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - cumulative
+          - semester
+      - name: periodId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: Required when scope = semester
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GpaResult'
+              examples:
+                complete_gpa_available:
+                  value:
+                    scope: cumulative
+                    academic_period_id: null
+                    status: available
+                    gpa:
+                      value: '3.0666666667'
+                      display: '3.07'
+                      weighted_points: 46
+                      gpa_ects: 15
+                    unavailable_reasons: []
+                    excluded_attempts:
+                    - attempt_id: 5d0e0000-0000-4000-8000-0000000000a1
+                      course_code: SWE101
+                      letter_grade: BB
+                      reason: superseded_by_later_attempt
+                    provisional_policies:
+                    - rounding
+                    grading_scheme:
+                      reference_version_id: 7f1c2b9e-0000-4000-8000-000000000001
+                      kind: grading_scheme
+                      reference_key: ISU-GRADING
+                      version_label: synthetic-demo-1
+                      status: published
+                      is_synthetic: true
+                    advisory:
+                      is_advisory: true
+                      notice: Advisory estimate. Not an official university record or decision.
+                complete_gpa_unavailable_partial_estimate_shown:
+                  value:
+                    scope: cumulative
+                    academic_period_id: null
+                    status: unavailable
+                    gpa: null
+                    unavailable_reasons:
+                    - unresolved_grade_affects_gpa
+                    partial_estimate:
+                      estimate:
+                        value: '2.9500000000'
+                        display: '2.95'
+                        weighted_points: 59
+                        gpa_ects: 20
+                      excluded_attempts:
+                      - attempt_id: 5d0e0000-0000-4000-8000-0000000000b2
+                        course_code: SWE399
+                        letter_grade: BI
+                        reason: gpa_inclusion_unresolved
+                      provisional_facts_used: []
+                      warning: Partial estimate only. Not a complete GPA and never used for graduation assessment.
+                      is_complete: false
+                    excluded_attempts:
+                    - attempt_id: 5d0e0000-0000-4000-8000-0000000000b2
+                      course_code: SWE399
+                      letter_grade: BI
+                      reason: gpa_inclusion_unresolved
+                    provisional_policies:
+                    - rounding
+                    grading_scheme:
+                      reference_version_id: 7f1c2b9e-0000-4000-8000-000000000001
+                      kind: grading_scheme
+                      reference_key: ISU-GRADING
+                      version_label: synthetic-demo-1
+                      status: published
+                      is_synthetic: true
+                    advisory:
+                      is_advisory: true
+                      notice: Advisory estimate. Not an official university record or decision.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /me/graduation-assessment:
+    get:
+      operationId: getGraduationAssessment
+      summary: Advisory graduation progress against the pinned curriculum
+      tags:
+      - M6 Academic Calculation
+      x-module: M6
+      x-roles:
+      - student
+      x-requirements:
+      - FR-09
+      - BR-05
+      - BR-07
+      - BR-12
+      - BR-15
+      x-test-cases:
+      - TC-09
+      - TC-25
+      - TC-26
+      - TC-27
+      x-ownership: Computed only from the current student's records.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GraduationAssessment'
+              examples:
+                unresolved:
+                  value:
+                    status: unresolved
+                    unavailable_reason: null
+                    credit_progress:
+                      eligible_completed_ects: 180
+                      unresolved_ects: 5
+                      required_ects: 240
+                      percent: 75.0
+                      outstanding_ects: 60
+                    cumulative_gpa_status: available
+                    requirements:
+                    - requirement_code: TOTAL_ECTS
+                      requirement_type: total_ects
+                      description: Minimum total ECTS
+                      status: outstanding
+                      required: 240 ECTS
+                      achieved: 180 ECTS (5 ECTS unresolved)
+                      evidence_origin: derived
+                      reason: null
+                      allocated_course_codes: []
+                    - requirement_code: INTERNSHIP-1
+                      requirement_type: internship
+                      description: SYNTHETIC internship requirement
+                      status: outstanding
+                      required: null
+                      achieved: null
+                      evidence_origin: student_entered
+                      reason: Recorded as in progress
+                      allocated_course_codes: []
+                    - requirement_code: GRP-A
+                      requirement_type: elective_group
+                      description: SYNTHETIC one course from group A
+                      status: satisfied
+                      required: 1 course
+                      achieved: 1 course
+                      evidence_origin: derived
+                      reason: null
+                      allocated_course_codes:
+                      - SYN404
+                    - requirement_code: GRP-B
+                      requirement_type: elective_group
+                      description: SYNTHETIC one course from group B
+                      status: satisfied
+                      required: 1 course
+                      achieved: 1 course
+                      evidence_origin: derived
+                      reason: null
+                      allocated_course_codes:
+                      - SYN403
+                    - requirement_code: C-SYN101
+                      requirement_type: compulsory_course
+                      description: SYNTHETIC Programming I
+                      status: unresolved
+                      required: SYN101
+                      achieved: SYN099 (equivalency not verified)
+                      evidence_origin: derived
+                      reason: depends_on_unresolved_course
+                      allocated_course_codes: []
+                    ignored_completion_records: []
+                    outstanding_count: 2
+                    unresolved_count: 1
+                    curriculum:
+                      reference_version_id: 7f1c2b9e-0000-4000-8000-000000000002
+                      kind: curriculum
+                      reference_key: SYN-SE-DEMO
+                      version_label: synthetic-demo-2
+                      status: published
+                      is_synthetic: true
+                    grading_scheme:
+                      reference_version_id: 7f1c2b9e-0000-4000-8000-000000000001
+                      kind: grading_scheme
+                      reference_key: ISU-GRADING
+                      version_label: synthetic-demo-1
+                      status: published
+                      is_synthetic: true
+                    advisory:
+                      is_advisory: true
+                      notice: Advisory estimate. Not an official university record or decision.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /assistant/questions:
+    post:
+      operationId: askAssistant
+      summary: Ask a regulation question; grounded answer with article citations or explicit uncertainty
+      tags:
+      - M9 Assistant
+      x-module: M9
+      x-roles:
+      - student
+      x-requirements:
+      - FR-10
+      - FR-11
+      - FR-12
+      - BR-08
+      - BR-09
+      - NFR-08
+      - PR-08
+      - PR-17
+      x-test-cases:
+      - TC-10
+      - TC-11
+      - TC-12
+      - TC-18
+      - TC-28
+      - TC-33
+      description: 'Always 200 for a processed question, including degraded mode. Pipeline: screen -> retrieve (published, applicable
+        sections only) -> if no candidate passes the rank threshold, insufficient_evidence with generation_mode none (model not called)
+        -> local LLM (Ollama, ADR-007) with a JSON schema -> validation of every claim, citation and quote -> answer_text built from
+        validated claims only. 422 PERSONAL_DATA_DETECTED when a best-effort pattern screen finds an e-mail address, an 11-digit number
+        or a student-number pattern; nothing is sent to the model. The screen reduces accidental disclosure but does not guarantee anonymity
+        (residual risk, Blueprint 9). Rate limit 10 questions per minute per user. Time budget 30 s for generation; degraded mode on
+        timeout.'
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssistantQuestion'
+            example:
+              question: Which grade counts if I repeat a course?
+              language: en
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssistantAnswer'
+              examples:
+                answered:
+                  value:
+                    answer_status: answered
+                    generation_mode: llm_grounded
+                    answer_text: When you repeat a course, only the grade of your latest attempt is used in the cumulative GPA. [C1]
+                    claims:
+                    - claim_id: K1
+                      text: When you repeat a course, only the grade of your latest attempt is used in the cumulative GPA.
+                      citation_ids:
+                      - C1
+                    citations:
+                    - citation_id: C1
+                      section_id: 9a9a0000-0000-4000-8000-000000000030
+                      section_key: ART-30
+                      article_no: '30'
+                      heading: 'SYNTHETIC: Repeated courses'
+                      quote: only the grade of the latest attempt is used in the cumulative grade point average
+                      document_title: Synthetic test regulation (not official text)
+                      document:
+                        reference_version_id: 7f1c2b9e-0000-4000-8000-000000000003
+                        kind: regulation
+                        reference_key: SYN-REG-EN
+                        version_label: synthetic-demo-1
+                        status: published
+                        is_synthetic: true
+                      source_url: null
+                      retrieval_score: 0.42
+                    retrieved_passages: []
+                    conflict: null
+                    clarification_question: null
+                    degradation_reason: null
+                    uncertainty_notice: null
+                    checks:
+                      retrieval_relevance: passed
+                      source_status: passed
+                      applicability: passed
+                      evidence_sufficiency: passed
+                      citation_integrity: passed
+                      quote_support: passed
+                      numeric_consistency: passed
+                      conflict_check: none_detected
+                    advisory:
+                      is_advisory: true
+                      notice: Advisory estimate. Not an official university record or decision.
+                insufficient_evidence_before_generation:
+                  value:
+                    answer_status: insufficient_evidence
+                    generation_mode: none
+                    answer_text: null
+                    claims: []
+                    citations: []
+                    retrieved_passages: []
+                    conflict: null
+                    clarification_question: null
+                    degradation_reason: null
+                    uncertainty_notice: The approved sources do not answer this question. Please contact the Student Affairs Office
+                      or your academic advisor.
+                    checks:
+                      retrieval_relevance: failed
+                      source_status: passed
+                      applicability: passed
+                      evidence_sufficiency: not_evaluated
+                      citation_integrity: not_evaluated
+                      quote_support: not_evaluated
+                      numeric_consistency: not_evaluated
+                      conflict_check: not_evaluated
+                    advisory:
+                      is_advisory: true
+                      notice: Advisory estimate. Not an official university record or decision.
+                insufficient_evidence_model_declined:
+                  value:
+                    answer_status: insufficient_evidence
+                    generation_mode: llm_grounded
+                    answer_text: null
+                    claims: []
+                    citations: []
+                    retrieved_passages: []
+                    conflict: null
+                    clarification_question: null
+                    degradation_reason: null
+                    uncertainty_notice: The approved sources do not answer this question. Please contact the Student Affairs Office
+                      or your academic advisor.
+                    checks:
+                      retrieval_relevance: passed
+                      source_status: passed
+                      applicability: passed
+                      evidence_sufficiency: failed
+                      citation_integrity: not_evaluated
+                      quote_support: not_evaluated
+                      numeric_consistency: not_evaluated
+                      conflict_check: not_evaluated
+                    advisory:
+                      is_advisory: true
+                      notice: Advisory estimate. Not an official university record or decision.
+                conflicting_evidence:
+                  value:
+                    answer_status: conflicting_evidence
+                    generation_mode: llm_grounded
+                    answer_text: null
+                    claims: []
+                    citations:
+                    - citation_id: C1
+                      section_id: 9a9a0000-0000-4000-8000-000000000030
+                      section_key: ART-30
+                      article_no: '30'
+                      heading: 'SYNTHETIC: Repeated courses'
+                      quote: only the grade of the latest attempt is used in the cumulative grade point average
+                      document_title: Synthetic test regulation (not official text)
+                      document:
+                        reference_version_id: 7f1c2b9e-0000-4000-8000-000000000003
+                        kind: regulation
+                        reference_key: SYN-REG-EN
+                        version_label: synthetic-demo-1
+                        status: published
+                        is_synthetic: true
+                      source_url: null
+                      retrieval_score: 0.42
+                    - citation_id: C2
+                      section_id: 9a9a0000-0000-4000-8000-000000000104
+                      section_key: DIR-4
+                      article_no: '4'
+                      heading: 'SYNTHETIC: Repeated courses (faculty directive)'
+                      quote: the highest grade obtained in any attempt is used in the cumulative grade point average
+                      document_title: Synthetic faculty directive (not official text)
+                      document:
+                        reference_version_id: 7f1c2b9e-0000-4000-8000-000000000004
+                        kind: regulation
+                        reference_key: SYN-FACULTY-DIRECTIVE-EN
+                        version_label: synthetic-demo-1
+                        status: published
+                        is_synthetic: true
+                      source_url: null
+                      retrieval_score: 0.39
+                    retrieved_passages: []
+                    conflict:
+                      citation_ids:
+                      - C1
+                      - C2
+                      explanation: 'Both applicable sources address repeated courses: C1 uses only the latest attempt''s grade, C2 uses
+                        the highest grade from any attempt. These rules give different results when a later grade is lower.'
+                    clarification_question: null
+                    degradation_reason: null
+                    uncertainty_notice: The approved sources conflict on this point. Please confirm with the Student Affairs Office.
+                    checks:
+                      retrieval_relevance: passed
+                      source_status: passed
+                      applicability: passed
+                      evidence_sufficiency: passed
+                      citation_integrity: passed
+                      quote_support: passed
+                      numeric_consistency: passed
+                      conflict_check: conflict_detected
+                    advisory:
+                      is_advisory: true
+                      notice: Advisory estimate. Not an official university record or decision.
+                degraded_provider_timeout:
+                  value:
+                    answer_status: degraded_cited_passages
+                    generation_mode: fallback_cited_passages
+                    answer_text: null
+                    claims: []
+                    citations: []
+                    retrieved_passages:
+                    - passage_id: P1
+                      section_id: 9a9a0000-0000-4000-8000-000000000030
+                      section_key: ART-30
+                      article_no: '30'
+                      heading: 'SYNTHETIC: Repeated courses'
+                      excerpt: SYNTHETIC PLACEHOLDER. Article 30. When a student repeats a course, only the grade of the latest attempt
+                        is used in the cumulative grade point average; earlier grades remain on the transcript.
+                      document_title: Synthetic test regulation (not official text)
+                      document:
+                        reference_version_id: 7f1c2b9e-0000-4000-8000-000000000003
+                        kind: regulation
+                        reference_key: SYN-REG-EN
+                        version_label: synthetic-demo-1
+                        status: published
+                        is_synthetic: true
+                      retrieval_score: 0.42
+                    conflict: null
+                    clarification_question: null
+                    degradation_reason: provider_timeout
+                    uncertainty_notice: The AI service is unavailable. The passages below were found by search and may be relevant.
+                      No answer was generated.
+                    checks:
+                      retrieval_relevance: passed
+                      source_status: passed
+                      applicability: passed
+                      evidence_sufficiency: not_evaluated
+                      citation_integrity: not_evaluated
+                      quote_support: not_evaluated
+                      numeric_consistency: not_evaluated
+                      conflict_check: not_evaluated
+                    advisory:
+                      is_advisory: true
+                      notice: Advisory estimate. Not an official university record or decision.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /me/study-plans:
+    get:
+      operationId: listStudyPlans
+      summary: List own study plans
+      tags:
+      - M10 Study Planner
+      x-module: M10
+      x-roles:
+      - student
+      x-requirements:
+      - FR-13
+      - FR-14
+      x-test-cases:
+      - TC-14
+      - TC-17
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StudyPlanSummary'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      operationId: createStudyPlan
+      summary: Create a draft plan with planning parameters
+      tags:
+      - M10 Study Planner
+      x-module: M10
+      x-roles:
+      - student
+      x-requirements:
+      - FR-13
+      - BR-11
+      x-test-cases:
+      - TC-13
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudyPlanCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudyPlan'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /me/study-plans/{planId}:
+    get:
+      operationId: getStudyPlan
+      summary: Get a plan with sessions and validation issues
+      tags:
+      - M10 Study Planner
+      x-module: M10
+      x-roles:
+      - student
+      x-requirements:
+      - FR-13
+      - FR-14
+      x-test-cases:
+      - TC-14
+      - TC-17
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      description: Sessions are revalidated against the current timetable on every read (PA-05). A saved plan stays saved; conflicting
+        sessions are flagged and the UI offers Revise.
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: planId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Plan id
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudyPlan'
+              examples:
+                saved_plan_stale_after_timetable_change:
+                  value:
+                    id: 6b6b0000-0000-4000-8000-000000000001
+                    academic_period_id: 3c3c0000-0000-4000-8000-000000000001
+                    title: Week 10 revision
+                    start_date: '2026-11-30'
+                    end_date: '2026-12-06'
+                    status: saved
+                    parameters:
+                      availability:
+                      - day_of_week: 2
+                        start_time: '18:00'
+                        end_time: '21:00'
+                      - day_of_week: 3
+                        start_time: '12:00'
+                        end_time: '15:00'
+                      priorities:
+                      - course_record_id: 1a1a0000-0000-4000-8000-000000000001
+                        weight: 3
+                        target_minutes_per_week: null
+                      session_minutes: 60
+                      break_minutes: 15
+                      max_minutes_per_day: 180
+                      excluded_dates: []
+                    sessions:
+                    - id: 6c6c0000-0000-4000-8000-000000000001
+                      study_plan_id: 6b6b0000-0000-4000-8000-000000000001
+                      session_date: '2026-12-01'
+                      start_time: '19:00'
+                      end_time: '20:00'
+                      course_record_id: 1a1a0000-0000-4000-8000-000000000001
+                      activity: Revise UML sequence diagrams
+                      origin: generated
+                      conflicts_with_timetable: false
+                    - id: 6c6c0000-0000-4000-8000-000000000002
+                      study_plan_id: 6b6b0000-0000-4000-8000-000000000001
+                      session_date: '2026-12-02'
+                      start_time: '13:00'
+                      end_time: '14:00'
+                      course_record_id: 1a1a0000-0000-4000-8000-000000000001
+                      activity: Revise UML sequence diagrams
+                      origin: generated
+                      conflicts_with_timetable: true
+                    issues:
+                    - code: overlaps_class
+                      severity: error
+                      session_id: 6c6c0000-0000-4000-8000-000000000002
+                      detail: Wednesday 13:00-14:00 now overlaps the SYN307 class added after this plan was saved.
+                    revalidation:
+                      status: conflicts_with_current_timetable
+                      checked_at: '2026-11-29T16:00:00Z'
+                      conflicting_session_ids:
+                      - 6c6c0000-0000-4000-8000-000000000002
+                    row_version: 7
+                    generated_at: '2026-11-28T10:00:00Z'
+                    saved_at: '2026-11-28T10:05:00Z'
+                    advisory:
+                      is_advisory: true
+                      notice: Advisory estimate. Not an official university record or decision.
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: updateStudyPlan
+      summary: Edit title or parameters of a draft plan
+      tags:
+      - M10 Study Planner
+      x-module: M10
+      x-roles:
+      - student
+      x-requirements:
+      - FR-14
+      x-test-cases:
+      - TC-14
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: planId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Plan id
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudyPlanUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudyPlan'
+              examples:
+                updated:
+                  value:
+                    id: 6b6b0000-0000-4000-8000-000000000001
+                    academic_period_id: 3c3c0000-0000-4000-8000-000000000001
+                    title: Week 10 revision
+                    start_date: '2026-11-30'
+                    end_date: '2026-12-06'
+                    status: draft
+                    parameters:
+                      availability:
+                      - day_of_week: 2
+                        start_time: '18:00'
+                        end_time: '21:00'
+                      - day_of_week: 3
+                        start_time: '12:00'
+                        end_time: '15:00'
+                      priorities:
+                      - course_record_id: 1a1a0000-0000-4000-8000-000000000001
+                        weight: 3
+                        target_minutes_per_week: null
+                      session_minutes: 60
+                      break_minutes: 15
+                      max_minutes_per_day: 180
+                      excluded_dates: []
+                    sessions:
+                    - id: 6c6c0000-0000-4000-8000-000000000001
+                      study_plan_id: 6b6b0000-0000-4000-8000-000000000001
+                      session_date: '2026-12-01'
+                      start_time: '19:00'
+                      end_time: '20:00'
+                      course_record_id: 1a1a0000-0000-4000-8000-000000000001
+                      activity: Revise UML sequence diagrams
+                      origin: generated
+                      conflicts_with_timetable: false
+                    - id: 6c6c0000-0000-4000-8000-000000000002
+                      study_plan_id: 6b6b0000-0000-4000-8000-000000000001
+                      session_date: '2026-12-02'
+                      start_time: '13:00'
+                      end_time: '14:00'
+                      course_record_id: 1a1a0000-0000-4000-8000-000000000001
+                      activity: Revise UML sequence diagrams
+                      origin: generated
+                      conflicts_with_timetable: true
+                    issues:
+                    - code: overlaps_class
+                      severity: error
+                      session_id: 6c6c0000-0000-4000-8000-000000000002
+                      detail: Wednesday 13:00-14:00 now overlaps the SYN307 class added after this plan was saved.
+                    revalidation:
+                      status: conflicts_with_current_timetable
+                      checked_at: '2026-11-29T16:00:00Z'
+                      conflicting_session_ids:
+                      - 6c6c0000-0000-4000-8000-000000000002
+                    row_version: 8
+                    generated_at: '2026-11-28T10:00:00Z'
+                    saved_at: '2026-11-28T10:05:00Z'
+                    advisory:
+                      is_advisory: true
+                      notice: Advisory estimate. Not an official university record or decision.
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      operationId: deleteStudyPlan
+      summary: Delete a plan and its sessions
+      tags:
+      - M10 Study Planner
+      x-module: M10
+      x-roles:
+      - student
+      x-requirements:
+      - FR-14
+      x-test-cases:
+      - TC-17
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: planId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Plan id
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /me/study-plans/{planId}/generate:
+    post:
+      operationId: generateStudyPlan
+      summary: Deterministically (re)generate sessions of a draft plan
+      tags:
+      - M10 Study Planner
+      x-module: M10
+      x-roles:
+      - student
+      x-requirements:
+      - FR-13
+      - BR-11
+      x-test-cases:
+      - TC-13
+      - TC-29
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      description: Replaces all sessions of the draft. Same inputs always give the same sessions. No AI involvement (ADR-008). 409 if
+        the plan is saved.
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: planId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Plan id
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudyPlan'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /me/study-plans/{planId}/sessions:
+    post:
+      operationId: addStudySession
+      summary: Add a manual session to a draft plan
+      tags:
+      - M10 Study Planner
+      x-module: M10
+      x-roles:
+      - student
+      x-requirements:
+      - FR-14
+      - BR-11
+      x-test-cases:
+      - TC-14
+      - TC-29
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      description: 422 PLAN_CONFLICT when the session overlaps a class slot or another session.
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: planId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Plan id
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudySessionWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudyPlan'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /me/study-plans/{planId}/sessions/{sessionId}:
+    patch:
+      operationId: updateStudySession
+      summary: Edit a session in a draft plan
+      tags:
+      - M10 Study Planner
+      x-module: M10
+      x-roles:
+      - student
+      x-requirements:
+      - FR-14
+      - BR-11
+      x-test-cases:
+      - TC-14
+      - TC-29
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: planId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Plan id
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Session id
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudySessionWrite'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudyPlan'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      operationId: deleteStudySession
+      summary: Remove a session from a draft plan
+      tags:
+      - M10 Study Planner
+      x-module: M10
+      x-roles:
+      - student
+      x-requirements:
+      - FR-14
+      x-test-cases:
+      - TC-14
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: planId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Plan id
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Session id
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudyPlan'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /me/study-plans/{planId}/save:
+    post:
+      operationId: saveStudyPlan
+      summary: Validate and save a draft plan (draft -> saved)
+      tags:
+      - M10 Study Planner
+      x-module: M10
+      x-roles:
+      - student
+      x-requirements:
+      - FR-14
+      - BR-11
+      x-test-cases:
+      - TC-14
+      - TC-29
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      description: Runs under the per-student write lock. Rejected with 422 PLAN_CONFLICT while any error-level issue exists (overlap
+        with classes), and with 409 PLAN_PERIOD_OVERLAP when another saved plan of the student overlaps these dates (also guaranteed
+        by a database exclusion constraint).
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: planId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Plan id
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudyPlan'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /me/study-plans/{planId}/revise:
+    post:
+      operationId: reviseStudyPlan
+      summary: Reopen a saved plan for revision (saved -> draft)
+      tags:
+      - M10 Study Planner
+      x-module: M10
+      x-roles:
+      - student
+      x-requirements:
+      - FR-14
+      x-test-cases:
+      - TC-14
+      x-ownership: Resource must belong to the current student; otherwise 404 (no existence disclosure). Enforced by ownership-scoped
+        repository (ASR-01).
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: planId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Plan id
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudyPlan'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /me/dashboard:
+    get:
+      operationId: getDashboard
+      summary: Academic dashboard indicators
+      tags:
+      - M11 Dashboard
+      x-module: M11
+      x-roles:
+      - student
+      x-requirements:
+      - FR-16
+      - BR-12
+      x-test-cases:
+      - TC-16
+      - TC-31
+      - TC-17
+      x-ownership: Composed from the current student's data only.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+              examples:
+                partial_gpa_and_stale_plan:
+                  value:
+                    current_period:
+                      id: 3c3c0000-0000-4000-8000-000000000001
+                      academic_year: 2026-2027
+                      term: fall
+                      start_date: '2026-09-21'
+                      end_date: '2027-01-15'
+                      dates_are_synthetic: true
+                      row_version: 1
+                    current_courses:
+                    - course_record_id: 1a1a0000-0000-4000-8000-000000000001
+                      course_code: SYN307
+                      course_title: SYNTHETIC Systems Analysis and Design
+                      grade_state: pending
+                      letter_grade: null
+                    cumulative_gpa:
+                      scope: cumulative
+                      academic_period_id: null
+                      status: unavailable
+                      gpa: null
+                      unavailable_reasons:
+                      - unresolved_grade_affects_gpa
+                      partial_estimate:
+                        estimate:
+                          value: '2.9500000000'
+                          display: '2.95'
+                          weighted_points: 59
+                          gpa_ects: 20
+                        excluded_attempts:
+                        - attempt_id: 5d0e0000-0000-4000-8000-0000000000b2
+                          course_code: SWE399
+                          letter_grade: BI
+                          reason: gpa_inclusion_unresolved
+                        provisional_facts_used: []
+                        warning: Partial estimate only. Not a complete GPA and never used for graduation assessment.
+                        is_complete: false
+                      excluded_attempts:
+                      - attempt_id: 5d0e0000-0000-4000-8000-0000000000b2
+                        course_code: SWE399
+                        letter_grade: BI
+                        reason: gpa_inclusion_unresolved
+                      provisional_policies:
+                      - rounding
+                      grading_scheme:
+                        reference_version_id: 7f1c2b9e-0000-4000-8000-000000000001
+                        kind: grading_scheme
+                        reference_key: ISU-GRADING
+                        version_label: synthetic-demo-1
+                        status: published
+                        is_synthetic: true
+                      advisory:
+                        is_advisory: true
+                        notice: Advisory estimate. Not an official university record or decision.
+                    timetable_conflict_count: 1
+                    graduation:
+                      status: unresolved
+                      credit_percent: 75.0
+                      outstanding_count: 2
+                      unresolved_count: 1
+                    next_study_sessions:
+                    - id: 6c6c0000-0000-4000-8000-000000000001
+                      study_plan_id: 6b6b0000-0000-4000-8000-000000000001
+                      session_date: '2026-12-01'
+                      start_time: '19:00'
+                      end_time: '20:00'
+                      course_record_id: 1a1a0000-0000-4000-8000-000000000001
+                      activity: Revise UML sequence diagrams
+                      origin: generated
+                      conflicts_with_timetable: false
+                    - id: 6c6c0000-0000-4000-8000-000000000002
+                      study_plan_id: 6b6b0000-0000-4000-8000-000000000001
+                      session_date: '2026-12-02'
+                      start_time: '13:00'
+                      end_time: '14:00'
+                      course_record_id: 1a1a0000-0000-4000-8000-000000000001
+                      activity: Revise UML sequence diagrams
+                      origin: generated
+                      conflicts_with_timetable: true
+                    advisory:
+                      is_advisory: true
+                      notice: Advisory estimate. Not an official university record or decision.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /admin/academic-periods:
+    post:
+      operationId: createAcademicPeriod
+      summary: Create an academic period
+      tags:
+      - M5 Academic Reference
+      x-module: M5
+      x-roles:
+      - admin
+      x-requirements:
+      - FR-15
+      - BDE-05
+      x-test-cases:
+      - TC-30
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcademicPeriodWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicPeriod'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /admin/academic-periods/{periodId}:
+    patch:
+      operationId: updateAcademicPeriod
+      summary: Edit period dates
+      tags:
+      - M5 Academic Reference
+      x-module: M5
+      x-roles:
+      - admin
+      x-requirements:
+      - FR-15
+      - BDE-05
+      x-test-cases:
+      - TC-30
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: periodId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Period id
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcademicPeriodWrite'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicPeriod'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /admin/reference-versions:
+    get:
+      operationId: listReferenceVersions
+      summary: List reference versions
+      tags:
+      - M5 Academic Reference
+      x-module: M5
+      x-roles:
+      - admin
+      x-requirements:
+      - FR-15
+      - BR-13
+      x-test-cases:
+      - TC-15
+      - TC-30
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: kind
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - grading_scheme
+          - curriculum
+          - regulation
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - draft
+          - verified
+          - published
+          - archived
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReferenceVersion'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      operationId: createReferenceVersion
+      summary: Create a draft (empty or copied from an existing version)
+      tags:
+      - M5 Academic Reference
+      x-module: M5
+      x-roles:
+      - admin
+      x-requirements:
+      - FR-15
+      - BR-10
+      - BR-13
+      x-test-cases:
+      - TC-15
+      - TC-30
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReferenceVersionCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferenceVersion'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /admin/reference-versions/import:
+    post:
+      operationId: importReferenceVersion
+      summary: Import a draft from a JSON document (import format)
+      tags:
+      - M5 Academic Reference
+      x-module: M5
+      x-roles:
+      - admin
+      x-requirements:
+      - FR-15
+      - NFR-07
+      x-test-cases:
+      - TC-30
+      description: Validates the whole document; nothing is stored on any error (single transaction).
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReferenceImport'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferenceVersion'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /admin/reference-versions/{versionId}:
+    get:
+      operationId: getReferenceVersion
+      summary: Get version metadata, status and allowed actions
+      tags:
+      - M5 Academic Reference
+      x-module: M5
+      x-roles:
+      - admin
+      x-requirements:
+      - FR-15
+      x-test-cases:
+      - TC-30
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Reference version id
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferenceVersion'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: updateReferenceVersionMetadata
+      summary: Edit draft metadata
+      tags:
+      - M5 Academic Reference
+      x-module: M5
+      x-roles:
+      - admin
+      x-requirements:
+      - FR-15
+      x-test-cases:
+      - TC-30
+      description: 409 REFERENCE_VERSION_NOT_EDITABLE unless status = draft.
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Reference version id
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReferenceVersionMetadataUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferenceVersion'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      operationId: deleteReferenceVersion
+      summary: Delete a draft
+      tags:
+      - M5 Academic Reference
+      x-module: M5
+      x-roles:
+      - admin
+      x-requirements:
+      - FR-15
+      x-test-cases:
+      - TC-30
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Reference version id
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /admin/reference-versions/{versionId}/content:
+    get:
+      operationId: getReferenceContent
+      summary: Get the full content document (also the export format)
+      tags:
+      - M5 Academic Reference
+      x-module: M5
+      x-roles:
+      - admin
+      x-requirements:
+      - FR-15
+      x-test-cases:
+      - TC-30
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Reference version id
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferenceContent'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: replaceReferenceContent
+      summary: Replace the content of a draft (edit)
+      tags:
+      - M5 Academic Reference
+      x-module: M5
+      x-roles:
+      - admin
+      x-requirements:
+      - FR-15
+      - NFR-07
+      - NFR-13
+      x-test-cases:
+      - TC-30
+      description: Full replacement in one transaction. kind must equal the version kind.
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Reference version id
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReferenceContent'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentValidationReport'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /admin/reference-versions/{versionId}/validate:
+    post:
+      operationId: validateReferenceVersion
+      summary: Dry-run the verification checks
+      tags:
+      - M5 Academic Reference
+      x-module: M5
+      x-roles:
+      - admin
+      x-requirements:
+      - FR-15
+      x-test-cases:
+      - TC-30
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Reference version id
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentValidationReport'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /admin/reference-versions/{versionId}/verify:
+    post:
+      operationId: verifyReferenceVersion
+      summary: Record human verification (draft -> verified)
+      tags:
+      - M5 Academic Reference
+      x-module: M5
+      x-roles:
+      - admin
+      x-requirements:
+      - FR-15
+      - BR-13
+      x-test-cases:
+      - TC-30
+      description: Requires a valid content report and source citation. Unresolved/provisional items are allowed but reported; engines
+        never treat them as verified facts.
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Reference version id
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferenceVersion'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /admin/reference-versions/{versionId}/return-to-draft:
+    post:
+      operationId: returnReferenceVersionToDraft
+      summary: Reopen a verified version for correction (verified -> draft)
+      tags:
+      - M5 Academic Reference
+      x-module: M5
+      x-roles:
+      - admin
+      x-requirements:
+      - FR-15
+      x-test-cases:
+      - TC-30
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Reference version id
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferenceVersion'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /admin/reference-versions/{versionId}/publish:
+    post:
+      operationId: publishReferenceVersion
+      summary: Publish a verified version (verified -> published; previous published -> archived)
+      tags:
+      - M5 Academic Reference
+      x-module: M5
+      x-roles:
+      - admin
+      x-requirements:
+      - FR-15
+      - BR-10
+      - BR-13
+      x-test-cases:
+      - TC-15
+      - TC-30
+      description: 409 STATE_TRANSITION_INVALID when the version is not verified (unverified publication rejected, FR-15). Atomic supersession.
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Reference version id
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferenceVersion'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /admin/reference-versions/{versionId}/archive:
+    post:
+      operationId: archiveReferenceVersion
+      summary: Archive a published version without replacement
+      tags:
+      - M5 Academic Reference
+      x-module: M5
+      x-roles:
+      - admin
+      x-requirements:
+      - FR-15
+      x-test-cases:
+      - TC-30
+      security:
+      - sessionCookie: []
+        csrfHeader: []
+      parameters:
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Reference version id
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferenceVersion'
+          headers:
+            ETag:
+              schema:
+                type: string
+                pattern: ^"[1-9][0-9]*"$
+                examples:
+                - '"5"'
+              description: 'Strong ETag: the resource row_version in double quotes, e.g. "5" (PA-02). Weak ETags are never issued or
+                accepted.'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness and dependency status
+      tags:
+      - Platform
+      x-module: Platform
+      x-roles:
+      - public
+      x-requirements:
+      - NFR-10
+      - R-06
+      x-test-cases:
+      - TC-18
+      - TC-38
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+              example:
+                status: degraded
+                database: ok
+                llm_provider: unreachable
+                llm_model: qwen3:4b
+                version: 0.2.2
+components:
+  schemas:
+    Problem:
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          examples:
+          - https://sua.example/problems/validation-failed
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+          enum:
+          - VALIDATION_FAILED
+          - UNAUTHENTICATED
+          - SESSION_EXPIRED
+          - CSRF_FAILED
+          - FORBIDDEN
+          - NOT_FOUND
+          - CONFLICT
+          - STATE_TRANSITION_INVALID
+          - REFERENCE_VERSION_NOT_EDITABLE
+          - PRECONDITION_FAILED
+          - PRECONDITION_REQUIRED
+          - ORIGIN_REJECTED
+          - INVALID_CREDENTIALS
+          - RATE_LIMITED
+          - PERIOD_DATES_REQUIRED
+          - PLAN_CONFLICT
+          - PLAN_PERIOD_OVERLAP
+          - PERSONAL_DATA_DETECTED
+          - INTERNAL_ERROR
+        detail:
+          type: string
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldError'
+        trace_id:
+          type: string
+      additionalProperties: false
+      required:
+      - type
+      - title
+      - status
+      - code
+      description: RFC 9457 problem details (media type application/problem+json). Never contains stack traces, SQL or secrets.
+    FieldError:
+      type: object
+      properties:
+        field:
+          type: string
+          examples:
+          - body.ects
+        code:
+          type: string
+          examples:
+          - greater_than
+        message:
+          type: string
+      additionalProperties: false
+      required:
+      - field
+      - code
+      - message
+    Advisory:
+      type: object
+      properties:
+        is_advisory:
+          type: boolean
+          const: true
+        notice:
+          type: string
+          examples:
+          - Advisory estimate. Not an official university record or decision.
+      additionalProperties: false
+      required:
+      - is_advisory
+      - notice
+      description: Attached to every calculation and AI response (BR-12, BR-14, PR-18).
+    ReferenceStamp:
+      type: object
+      properties:
+        reference_version_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - grading_scheme
+          - curriculum
+          - regulation
+        reference_key:
+          type: string
+        version_label:
+          type: string
+        status:
+          type: string
+          enum:
+          - published
+          - archived
+        is_synthetic:
+          type: boolean
+      additionalProperties: false
+      required:
+      - reference_version_id
+      - kind
+      - reference_key
+      - version_label
+      - status
+      - is_synthetic
+      description: Identifies the exact reference version used for a result (BR-13, UC-03).
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+      additionalProperties: false
+      required:
+      - email
+      - password
+    UserSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        role:
+          type: string
+          enum:
+          - student
+          - admin
+        is_synthetic:
+          type: boolean
+      additionalProperties: false
+      required:
+      - id
+      - email
+      - role
+      - is_synthetic
+    SessionInfo:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/UserSummary'
+        csrf_token:
+          type: string
+          description: Session-bound CSRF token (only its SHA-256 is stored in auth_session). Send it in X-CSRF-Token on every unsafe
+            method. Also delivered in the readable cookie sua_csrf. Rotates with the session.
+        idle_expires_at:
+          type: string
+          format: date-time
+        absolute_expires_at:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - user
+      - csrf_token
+      - idle_expires_at
+      - absolute_expires_at
+    AcademicPeriod:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        academic_year:
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{4}$
+        term:
+          type: string
+          enum:
+          - fall
+          - spring
+          - summer
+        start_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        end_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        dates_are_synthetic:
+          type: boolean
+        row_version:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+      required:
+      - id
+      - academic_year
+      - term
+      - start_date
+      - end_date
+      - dates_are_synthetic
+      - row_version
+    AcademicPeriodWrite:
+      type: object
+      properties:
+        academic_year:
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{4}$
+        term:
+          type: string
+          enum:
+          - fall
+          - spring
+          - summer
+        start_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        end_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        dates_are_synthetic:
+          type: boolean
+      additionalProperties: false
+      required:
+      - academic_year
+      - term
+    CurriculumSummary:
+      type: object
+      properties:
+        reference:
+          $ref: '#/components/schemas/ReferenceStamp'
+        program_code:
+          type: string
+        program_name:
+          type: string
+        language:
+          type: string
+          enum:
+          - en
+          - tr
+        cohort_label:
+          type: string
+        required_total_ects:
+          type: number
+        min_graduation_gpa:
+          type: number
+      additionalProperties: false
+      required:
+      - reference
+      - program_code
+      - program_name
+      - language
+      - cohort_label
+      - required_total_ects
+      - min_graduation_gpa
+    CurriculumCourse:
+      type: object
+      properties:
+        course_code:
+          type: string
+          pattern: ^[A-Z]{2,5}[0-9]{3,4}[A-Z]?$
+          examples:
+          - SWE307
+        title:
+          type: string
+        ects:
+          type: number
+        recommended_semester:
+          type:
+          - integer
+          - 'null'
+        course_type:
+          type: string
+          enum:
+          - compulsory
+          - elective
+          - other
+        elective_group_codes:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+      required:
+      - course_code
+      - title
+      - ects
+      - course_type
+    GradeDefinition:
+      type: object
+      properties:
+        letter_code:
+          type: string
+          pattern: ^[A-ZÇĞİÖŞÜ]{1,4}$
+          examples:
+          - BB
+        description:
+          type:
+          - string
+          - 'null'
+        coefficient:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          maximum: 4
+        coefficient_status:
+          type: string
+          enum:
+          - verified
+          - provisional
+          - unresolved
+          - not_applicable
+        gpa_inclusion:
+          type: string
+          enum:
+          - included
+          - excluded
+          - unresolved
+        gpa_inclusion_status:
+          type: string
+          enum:
+          - verified
+          - provisional
+          - unresolved
+        completion_classification:
+          type: string
+          enum:
+          - passed
+          - conditional_pass
+          - failed
+          - in_progress
+          - withdrawn
+          - exempt
+          - unresolved
+        completion_classification_status:
+          type: string
+          enum:
+          - verified
+          - provisional
+          - unresolved
+        earned_credit:
+          type: string
+          enum:
+          - eligible
+          - not_eligible
+          - unresolved
+        earned_credit_status:
+          type: string
+          enum:
+          - verified
+          - provisional
+          - unresolved
+        source_ref:
+          type: string
+          minLength: 1
+      additionalProperties: false
+      required:
+      - letter_code
+      - coefficient
+      - coefficient_status
+      - gpa_inclusion
+      - gpa_inclusion_status
+      - completion_classification
+      - completion_classification_status
+      - earned_credit
+      - earned_credit_status
+      - source_ref
+      description: Four independent facts per grade code, each with its own verification status (C-03, PA-03). coefficient_status =
+        not_applicable iff coefficient is null; an unresolved value always has status unresolved (enforced by the database). GPA uses
+        coefficient and GPA inclusion; graduation uses completion classification and earned credit.
+    GradingPolicy:
+      type: object
+      properties:
+        repeat_policy:
+          type: string
+          enum:
+          - latest_attempt
+        repeat_policy_status:
+          type: string
+          enum:
+          - verified
+          - provisional
+          - unresolved
+        semester_repeat_policy:
+          type: string
+          enum:
+          - as_received
+        semester_repeat_policy_status:
+          type: string
+          enum:
+          - verified
+          - provisional
+          - unresolved
+        rounding_mode:
+          type: string
+          enum:
+          - half_up
+          - half_even
+          - truncate
+        rounding_decimals:
+          type: integer
+          minimum: 0
+          maximum: 4
+        rounding_status:
+          type: string
+          enum:
+          - verified
+          - provisional
+          - unresolved
+        source_ref:
+          type: string
+          minLength: 1
+      additionalProperties: false
+      required:
+      - repeat_policy
+      - repeat_policy_status
+      - semester_repeat_policy
+      - semester_repeat_policy_status
+      - rounding_mode
+      - rounding_decimals
+      - rounding_status
+      - source_ref
+    GradingSchemeView:
+      type: object
+      properties:
+        reference:
+          $ref: '#/components/schemas/ReferenceStamp'
+        policy:
+          $ref: '#/components/schemas/GradingPolicy'
+        grades:
+          type: array
+          items:
+            $ref: '#/components/schemas/GradeDefinition'
+      additionalProperties: false
+      required:
+      - reference
+      - policy
+      - grades
+    Profile:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        display_name:
+          type:
+          - string
+          - 'null'
+          maxLength: 80
+        curriculum:
+          anyOf:
+          - $ref: '#/components/schemas/CurriculumSummary'
+          - type: 'null'
+        curriculum_is_superseded:
+          type: boolean
+          description: True when the pinned version is archived (a newer one is published).
+        weekly_study_hours_target:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 80
+        updated_at:
+          type: string
+          format: date-time
+        row_version:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+      required:
+      - student_id
+      - display_name
+      - curriculum
+      - curriculum_is_superseded
+      - weekly_study_hours_target
+      - updated_at
+      - row_version
+    ProfileUpdate:
+      type: object
+      properties:
+        display_name:
+          type:
+          - string
+          - 'null'
+          maxLength: 80
+        curriculum_version_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        weekly_study_hours_target:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 80
+      additionalProperties: false
+      description: Partial update. curriculum_version_id must reference a published curriculum version.
+    CourseAttempt:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        course_record_id:
+          type: string
+          format: uuid
+        academic_period_id:
+          type: string
+          format: uuid
+        attempt_no:
+          type: integer
+          minimum: 1
+          maximum: 10
+        ects:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 30
+          multipleOf: 0.5
+        grade_state:
+          type: string
+          enum:
+          - pending
+          - graded
+        letter_grade:
+          type:
+          - string
+          - 'null'
+          pattern: ^[A-ZÇĞİÖŞÜ]{1,4}$
+          examples:
+          - BB
+        data_origin:
+          type: string
+          enum:
+          - student_entered
+          - verified
+        updated_at:
+          type: string
+          format: date-time
+        row_version:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+      required:
+      - id
+      - course_record_id
+      - academic_period_id
+      - attempt_no
+      - ects
+      - grade_state
+      - letter_grade
+      - data_origin
+      - updated_at
+      - row_version
+    CourseAttemptWrite:
+      type: object
+      properties:
+        academic_period_id:
+          type: string
+          format: uuid
+        ects:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 30
+          multipleOf: 0.5
+        grade_state:
+          type: string
+          enum:
+          - pending
+          - graded
+        letter_grade:
+          type:
+          - string
+          - 'null'
+          pattern: ^[A-ZÇĞİÖŞÜ]{1,4}$
+          examples:
+          - BB
+      additionalProperties: false
+      required:
+      - academic_period_id
+      - ects
+      - grade_state
+      description: letter_grade required iff grade_state = graded; it must exist in the published grading scheme, otherwise 422 (FR-03).
+        attempt_no is assigned by the server in period order.
+    CourseRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        course_code:
+          type: string
+          pattern: ^[A-Z]{2,5}[0-9]{3,4}[A-Z]?$
+          examples:
+          - SWE307
+        course_title:
+          type: string
+        entry_source:
+          type: string
+          enum:
+          - catalogue
+          - manual
+        matches_curriculum:
+          type: boolean
+          description: Course code exists in the student's pinned curriculum version.
+        attempts:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseAttempt'
+        updated_at:
+          type: string
+          format: date-time
+        row_version:
+          type: integer
+          minimum: 1
+          description: Also incremented when any of its attempts changes.
+      additionalProperties: false
+      required:
+      - id
+      - course_code
+      - course_title
+      - entry_source
+      - matches_curriculum
+      - attempts
+      - updated_at
+      - row_version
+    CourseRecordCreate:
+      type: object
+      properties:
+        course_code:
+          type: string
+          pattern: ^[A-Z]{2,5}[0-9]{3,4}[A-Z]?$
+          examples:
+          - SWE307
+        course_title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        entry_source:
+          type: string
+          enum:
+          - catalogue
+          - manual
+        first_attempt:
+          $ref: '#/components/schemas/CourseAttemptWrite'
+      additionalProperties: false
+      required:
+      - course_code
+      - course_title
+      - entry_source
+    CourseRecordUpdate:
+      type: object
+      properties:
+        course_title:
+          type: string
+          minLength: 1
+          maxLength: 160
+      additionalProperties: false
+    CompletionRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        curriculum_version_id:
+          type: string
+          format: uuid
+        requirement_code:
+          type: string
+        requirement_type:
+          type: string
+          enum:
+          - internship
+          - capstone
+          - practical
+          - other
+        status:
+          type: string
+          enum:
+          - incomplete
+          - in_progress
+          - completed
+          - unresolved
+        completed_on:
+          type:
+          - string
+          - 'null'
+          format: date
+        evidence_origin:
+          type: string
+          enum:
+          - student_entered
+          - verified
+        note:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+        updated_at:
+          type: string
+          format: date-time
+        applies_to_pinned_curriculum:
+          type: boolean
+          description: False when declared for another curriculum version; such records are ignored by graduation assessment (PA-04).
+        row_version:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+      required:
+      - id
+      - curriculum_version_id
+      - requirement_code
+      - requirement_type
+      - status
+      - completed_on
+      - evidence_origin
+      - note
+      - updated_at
+      - applies_to_pinned_curriculum
+      - row_version
+    CompletionRecordWrite:
+      type: object
+      properties:
+        requirement_code:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,32}$
+        requirement_type:
+          type: string
+          enum:
+          - internship
+          - capstone
+          - practical
+          - other
+        status:
+          type: string
+          enum:
+          - incomplete
+          - in_progress
+          - completed
+          - unresolved
+        completed_on:
+          type:
+          - string
+          - 'null'
+          format: date
+        note:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+      additionalProperties: false
+      required:
+      - requirement_code
+      - requirement_type
+      - status
+      description: completed_on required when status = completed. The server binds the record to the student's currently pinned curriculum
+        version; requirement_code must exist there as a non-course requirement (422 otherwise). Updating a record re-binds it to the
+        pinned version after the same check.
+    TimetableSlot:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        course_record_id:
+          type: string
+          format: uuid
+        course_code:
+          type: string
+          pattern: ^[A-Z]{2,5}[0-9]{3,4}[A-Z]?$
+          examples:
+          - SWE307
+        academic_period_id:
+          type: string
+          format: uuid
+        day_of_week:
+          type: integer
+          minimum: 1
+          maximum: 7
+          description: ISO 8601, 1 = Monday
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: Local time HH:MM (Europe/Istanbul)
+        end_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: Local time HH:MM (Europe/Istanbul)
+        location:
+          type:
+          - string
+          - 'null'
+          maxLength: 80
+        has_conflict:
+          type: boolean
+        row_version:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+      required:
+      - id
+      - course_record_id
+      - course_code
+      - academic_period_id
+      - day_of_week
+      - start_time
+      - end_time
+      - location
+      - has_conflict
+      - row_version
+    TimetableSlotWrite:
+      type: object
+      properties:
+        course_record_id:
+          type: string
+          format: uuid
+        academic_period_id:
+          type: string
+          format: uuid
+        day_of_week:
+          type: integer
+          minimum: 1
+          maximum: 7
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: Local time HH:MM (Europe/Istanbul)
+        end_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: Local time HH:MM (Europe/Istanbul)
+        location:
+          type:
+          - string
+          - 'null'
+          maxLength: 80
+      additionalProperties: false
+      required:
+      - course_record_id
+      - academic_period_id
+      - day_of_week
+      - start_time
+      - end_time
+      description: end_time must be later than start_time (422, FR-05). Overlaps are saved and flagged, not rejected (13.2).
+    Conflict:
+      type: object
+      properties:
+        slot_a_id:
+          type: string
+          format: uuid
+        slot_b_id:
+          type: string
+          format: uuid
+        day_of_week:
+          type: integer
+        overlap_start:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: Local time HH:MM (Europe/Istanbul)
+        overlap_end:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: Local time HH:MM (Europe/Istanbul)
+      additionalProperties: false
+      required:
+      - slot_a_id
+      - slot_b_id
+      - day_of_week
+      - overlap_start
+      - overlap_end
+      description: Conflict iff same student, period and day and start_a < end_b and start_b < end_a (BR-04). Adjacent slots never conflict.
+    TimetableView:
+      type: object
+      properties:
+        academic_period_id:
+          type: string
+          format: uuid
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimetableSlot'
+        conflicts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Conflict'
+      additionalProperties: false
+      required:
+      - academic_period_id
+      - slots
+      - conflicts
+    SlotWriteResult:
+      type: object
+      properties:
+        slot:
+          $ref: '#/components/schemas/TimetableSlot'
+        conflicts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Conflict'
+        affected_saved_plan_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Saved plans with sessions that now overlap a class (PA-05). The change is saved; the plans show revalidation.status
+            = conflicts_with_current_timetable.
+      additionalProperties: false
+      required:
+      - slot
+      - conflicts
+      - affected_saved_plan_ids
+    ExcludedAttempt:
+      type: object
+      properties:
+        attempt_id:
+          type: string
+          format: uuid
+        course_code:
+          type: string
+          pattern: ^[A-Z]{2,5}[0-9]{3,4}[A-Z]?$
+          examples:
+          - SWE307
+        letter_grade:
+          type:
+          - string
+          - 'null'
+          pattern: ^[A-ZÇĞİÖŞÜ]{1,4}$
+          examples:
+          - BB
+        reason:
+          type: string
+          enum:
+          - grade_pending
+          - grade_code_unknown
+          - gpa_inclusion_unresolved
+          - coefficient_unresolved
+          - repeat_policy_unresolved
+          - excluded_by_rule
+          - superseded_by_later_attempt
+      additionalProperties: false
+      required:
+      - attempt_id
+      - course_code
+      - reason
+    GpaValue:
+      type: object
+      properties:
+        value:
+          type: string
+          pattern: ^[0-4]\.[0-9]{10}$
+          description: Exact quotient to 10 decimal places, decimal string (no float). Eligibility checks compare this value with Decimal
+            arithmetic.
+        display:
+          type: string
+          examples:
+          - '3.07'
+          description: Rounded by the grading policy for display only; never used for eligibility (PA-03).
+        weighted_points:
+          type: number
+        gpa_ects:
+          type: number
+      additionalProperties: false
+      required:
+      - value
+      - display
+      - weighted_points
+      - gpa_ects
+    PartialGpaEstimate:
+      type: object
+      properties:
+        estimate:
+          $ref: '#/components/schemas/GpaValue'
+        excluded_attempts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExcludedAttempt'
+        provisional_facts_used:
+          type: array
+          items:
+            type: string
+            examples:
+            - AA.coefficient
+            - repeat_policy
+          description: Provisional (stated but unverified) facts and policies applied in the estimate. Unresolved facts are never applied.
+        warning:
+          type: string
+          examples:
+          - Partial estimate only. Not a complete GPA and never used for graduation assessment.
+        is_complete:
+          type: boolean
+          const: false
+      additionalProperties: false
+      required:
+      - estimate
+      - excluded_attempts
+      - provisional_facts_used
+      - warning
+      - is_complete
+      description: Labelled estimate, separate from the GPA. Never used by graduation assessment.
+    GpaResult:
+      type: object
+      properties:
+        scope:
+          type: string
+          enum:
+          - cumulative
+          - semester
+        academic_period_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        status:
+          type: string
+          enum:
+          - available
+          - unavailable
+        gpa:
+          anyOf:
+          - $ref: '#/components/schemas/GpaValue'
+          - type: 'null'
+          description: Complete advisory GPA. Null unless status = available.
+        unavailable_reasons:
+          type: array
+          items:
+            type: string
+            enum:
+            - no_published_grading_scheme
+            - no_eligible_credits
+            - unresolved_grade_affects_gpa
+            - unverified_grade_rule_affects_gpa
+            - unverified_repeat_policy_affects_gpa
+        partial_estimate:
+          allOf:
+          - $ref: '#/components/schemas/PartialGpaEstimate'
+          description: Optional. Present only when status = unavailable and at least one attempt can be estimated from verified or provisional
+            facts (C-03, PA-03). Absent otherwise.
+        excluded_attempts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExcludedAttempt'
+          description: Attempts not counted, with reasons (also when available, e.g. pending grades).
+        provisional_policies:
+          type: array
+          items:
+            type: string
+            enum:
+            - rounding
+            - repeat_policy
+            - semester_repeat_policy
+          description: Policies applied that are provisional; display only (e.g. rounding) does not block availability.
+        grading_scheme:
+          anyOf:
+          - $ref: '#/components/schemas/ReferenceStamp'
+          - type: 'null'
+        advisory:
+          $ref: '#/components/schemas/Advisory'
+      additionalProperties: false
+      required:
+      - scope
+      - status
+      - gpa
+      - unavailable_reasons
+      - excluded_attempts
+      - provisional_policies
+      - grading_scheme
+      - advisory
+      allOf:
+      - if:
+          properties:
+            status:
+              const: available
+        then:
+          properties:
+            gpa:
+              $ref: '#/components/schemas/GpaValue'
+            unavailable_reasons:
+              maxItems: 0
+          not:
+            required:
+            - partial_estimate
+        else:
+          properties:
+            gpa:
+              type: 'null'
+            unavailable_reasons:
+              minItems: 1
+      description: status is available or unavailable only. gpa is null when unavailable. partial_estimate is a separate optional object
+        (PA-03).
+    RequirementResult:
+      type: object
+      properties:
+        requirement_code:
+          type: string
+        requirement_type:
+          type: string
+          enum:
+          - compulsory_course
+          - elective_group
+          - internship
+          - capstone
+          - practical
+          - other
+          - total_ects
+          - min_gpa
+        description:
+          type: string
+        status:
+          type: string
+          enum:
+          - satisfied
+          - outstanding
+          - unresolved
+        required:
+          type:
+          - string
+          - 'null'
+          examples:
+          - 240 ECTS
+        achieved:
+          type:
+          - string
+          - 'null'
+          examples:
+          - 180 ECTS
+        evidence_origin:
+          type:
+          - string
+          - 'null'
+          enum:
+          - student_entered
+          - verified
+          - derived
+          - null
+        reason:
+          type:
+          - string
+          - 'null'
+          examples:
+          - depends_on_unresolved_course
+          - allocation_search_limit
+          - complete_gpa_required
+          - rounding_may_affect_threshold
+          - requirement_not_verified
+          - alternative_allocations_possible
+        allocated_course_codes:
+          type: array
+          items:
+            type: string
+            pattern: ^[A-Z]{2,5}[0-9]{3,4}[A-Z]?$
+            examples:
+            - SWE307
+          description: Student course codes used for this requirement in the reported allocation (one deterministic optimal allocation,
+            PA-18). Each course appears in at most one requirement; the requirement status is computed from exactly these courses. A
+            course with confirmed ineligible credit never appears (PA-17). Empty when the allocation search limit was reached.
+      additionalProperties: false
+      required:
+      - requirement_code
+      - requirement_type
+      - description
+      - status
+    GraduationAssessment:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - estimated_satisfied
+          - outstanding
+          - unresolved
+          - unavailable
+        unavailable_reason:
+          type:
+          - string
+          - 'null'
+          enum:
+          - no_curriculum_selected
+          - curriculum_not_available
+          - no_published_grading_scheme
+          - null
+        credit_progress:
+          anyOf:
+          - type: object
+            properties:
+              eligible_completed_ects:
+                type: number
+                description: Certain credits only (verified completion, credit and match).
+              unresolved_ects:
+                type: number
+                description: Credits that may count once open facts are resolved; never included in percent.
+              required_ects:
+                type: number
+              percent:
+                type: number
+              outstanding_ects:
+                type: number
+            additionalProperties: false
+            required:
+            - eligible_completed_ects
+            - unresolved_ects
+            - required_ects
+            - percent
+            - outstanding_ects
+          - type: 'null'
+        cumulative_gpa_status:
+          type: string
+          enum:
+          - available
+          - unavailable
+        requirements:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequirementResult'
+        ignored_completion_records:
+          type: array
+          items:
+            type: object
+            properties:
+              completion_record_id:
+                type: string
+                format: uuid
+              requirement_code:
+                type: string
+              reason:
+                type: string
+                enum:
+                - declared_for_other_curriculum_version
+                - requirement_not_in_curriculum
+            additionalProperties: false
+            required:
+            - completion_record_id
+            - requirement_code
+            - reason
+        outstanding_count:
+          type: integer
+        unresolved_count:
+          type: integer
+        curriculum:
+          anyOf:
+          - $ref: '#/components/schemas/ReferenceStamp'
+          - type: 'null'
+        grading_scheme:
+          anyOf:
+          - $ref: '#/components/schemas/ReferenceStamp'
+          - type: 'null'
+        advisory:
+          $ref: '#/components/schemas/Advisory'
+      additionalProperties: false
+      required:
+      - status
+      - unavailable_reason
+      - credit_progress
+      - cumulative_gpa_status
+      - requirements
+      - ignored_completion_records
+      - outstanding_count
+      - unresolved_count
+      - curriculum
+      - grading_scheme
+      - advisory
+      description: Section 37 statuses. Never estimated_satisfied while any condition is unresolved; uses only the complete GPA (C-03).
+        Course requirements use an exact bounded allocation, so overlapping elective groups never produce a false outstanding result
+        (PA-04).
+    AssistantQuestion:
+      type: object
+      properties:
+        question:
+          type: string
+          minLength: 5
+          maxLength: 1000
+        language:
+          type: string
+          enum:
+          - en
+          default: en
+      additionalProperties: false
+      required:
+      - question
+    Citation:
+      type: object
+      properties:
+        citation_id:
+          type: string
+          examples:
+          - C1
+        section_id:
+          type: string
+          format: uuid
+        section_key:
+          type: string
+          examples:
+          - ART-30
+        article_no:
+          type:
+          - string
+          - 'null'
+        heading:
+          type:
+          - string
+          - 'null'
+        quote:
+          type: string
+          maxLength: 400
+          description: Verbatim excerpt verified to occur in the section text.
+        document_title:
+          type: string
+        document:
+          $ref: '#/components/schemas/ReferenceStamp'
+        source_url:
+          type:
+          - string
+          - 'null'
+        retrieval_score:
+          type: number
+      additionalProperties: false
+      required:
+      - citation_id
+      - section_id
+      - section_key
+      - quote
+      - document_title
+      - document
+      - retrieval_score
+    Claim:
+      type: object
+      properties:
+        claim_id:
+          type: string
+          pattern: ^K[0-9]{1,2}$
+        text:
+          type: string
+          minLength: 1
+          maxLength: 600
+        citation_ids:
+          type: array
+          items:
+            type: string
+            pattern: ^C[0-9]{1,2}$
+          minItems: 1
+          uniqueItems: true
+      additionalProperties: false
+      required:
+      - claim_id
+      - text
+      - citation_ids
+      description: One atomic statement proposed by the model and accepted only after every check passed for each of its citations.
+    RetrievedPassage:
+      type: object
+      properties:
+        passage_id:
+          type: string
+          pattern: ^P[0-9]{1,2}$
+        section_id:
+          type: string
+          format: uuid
+        section_key:
+          type: string
+        article_no:
+          type:
+          - string
+          - 'null'
+        heading:
+          type:
+          - string
+          - 'null'
+        excerpt:
+          type: string
+          maxLength: 1200
+          description: Verbatim text from the section (no generated text).
+        document_title:
+          type: string
+        document:
+          $ref: '#/components/schemas/ReferenceStamp'
+        retrieval_score:
+          type: number
+      additionalProperties: false
+      required:
+      - passage_id
+      - section_id
+      - section_key
+      - excerpt
+      - document_title
+      - document
+      - retrieval_score
+      description: Retrieved source text shown in degraded mode. It is NOT an answer and NOT a citation of a generated claim.
+    GroundingChecks:
+      type: object
+      properties:
+        retrieval_relevance:
+          type: string
+          enum:
+          - passed
+          - failed
+        source_status:
+          type: string
+          enum:
+          - passed
+          - failed
+        applicability:
+          type: string
+          enum:
+          - passed
+          - failed
+        evidence_sufficiency:
+          type: string
+          enum:
+          - passed
+          - failed
+          - not_evaluated
+        citation_integrity:
+          type: string
+          enum:
+          - passed
+          - failed
+          - not_evaluated
+        quote_support:
+          type: string
+          enum:
+          - passed
+          - failed
+          - not_evaluated
+        numeric_consistency:
+          type: string
+          enum:
+          - passed
+          - failed
+          - not_evaluated
+        conflict_check:
+          type: string
+          enum:
+          - none_detected
+          - conflict_detected
+          - not_evaluated
+      additionalProperties: false
+      required:
+      - retrieval_relevance
+      - source_status
+      - applicability
+      - evidence_sufficiency
+      - citation_integrity
+      - quote_support
+      - numeric_consistency
+      - conflict_check
+      description: Outcome of each safeguard (C-04). Passing all checks does not prove semantic correctness.
+    AssistantAnswer:
+      type: object
+      properties:
+        answer_status:
+          type: string
+          enum:
+          - answered
+          - insufficient_evidence
+          - conflicting_evidence
+          - clarification_needed
+          - degraded_cited_passages
+        generation_mode:
+          type: string
+          enum:
+          - llm_grounded
+          - fallback_cited_passages
+          - none
+          description: 'llm_grounded: the local model generated output that was validated (the only mode that satisfies FR-11). fallback_cited_passages:
+            degraded mode, no generation (C-02). none: rejected before generation (no relevant applicable section), the model was not
+            called.'
+        answer_text:
+          type:
+          - string
+          - 'null'
+          description: 'Constructed by the server from the validated claims only: each claim text followed by its citation markers,
+            joined by a space, e.g. ''Claim text [C1]''. Free text from the model is never displayed (PA-06).'
+        claims:
+          type: array
+          items:
+            $ref: '#/components/schemas/Claim'
+        citations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Citation'
+          description: Exactly the citations referenced by claims or by conflict.citation_ids; no unreferenced citations.
+        retrieved_passages:
+          type: array
+          items:
+            $ref: '#/components/schemas/RetrievedPassage'
+          description: Only in degraded mode; empty otherwise.
+        conflict:
+          anyOf:
+          - type: object
+            properties:
+              citation_ids:
+                type: array
+                items:
+                  type: string
+                minItems: 2
+              explanation:
+                type: string
+            additionalProperties: false
+            required:
+            - citation_ids
+            - explanation
+          - type: 'null'
+        clarification_question:
+          type:
+          - string
+          - 'null'
+        degradation_reason:
+          type:
+          - string
+          - 'null'
+          enum:
+          - provider_timeout
+          - provider_error
+          - provider_disabled
+          - output_invalid
+          - checks_unavailable
+          - null
+        uncertainty_notice:
+          type:
+          - string
+          - 'null'
+          examples:
+          - The approved sources do not answer this question. Contact the Student Affairs Office or your advisor.
+        checks:
+          $ref: '#/components/schemas/GroundingChecks'
+        advisory:
+          $ref: '#/components/schemas/Advisory'
+      additionalProperties: false
+      required:
+      - answer_status
+      - generation_mode
+      - answer_text
+      - claims
+      - citations
+      - retrieved_passages
+      - conflict
+      - clarification_question
+      - degradation_reason
+      - uncertainty_notice
+      - checks
+      - advisory
+      description: Nothing in this exchange is persisted (PR-17). Status-specific rules are enforced by the allOf conditions below;
+        cross-references (claim citation_ids, conflict citation_ids) are checked by the backend and by gen/check_semantics.py.
+      allOf:
+      - if:
+          properties:
+            answer_status:
+              const: answered
+        then:
+          properties:
+            generation_mode:
+              const: llm_grounded
+            answer_text:
+              type: string
+              minLength: 1
+            claims:
+              minItems: 1
+            citations:
+              minItems: 1
+            retrieved_passages:
+              maxItems: 0
+            conflict:
+              type: 'null'
+            degradation_reason:
+              type: 'null'
+      - if:
+          properties:
+            answer_status:
+              const: insufficient_evidence
+        then:
+          properties:
+            generation_mode:
+              enum:
+              - none
+              - llm_grounded
+            answer_text:
+              type: 'null'
+            claims:
+              maxItems: 0
+            citations:
+              maxItems: 0
+            retrieved_passages:
+              maxItems: 0
+            conflict:
+              type: 'null'
+            uncertainty_notice:
+              type: string
+      - if:
+          properties:
+            answer_status:
+              const: conflicting_evidence
+        then:
+          properties:
+            generation_mode:
+              const: llm_grounded
+            answer_text:
+              type: 'null'
+            claims:
+              maxItems: 0
+            citations:
+              minItems: 2
+            retrieved_passages:
+              maxItems: 0
+            conflict:
+              type: object
+            uncertainty_notice:
+              type: string
+      - if:
+          properties:
+            answer_status:
+              const: clarification_needed
+        then:
+          properties:
+            generation_mode:
+              const: llm_grounded
+            answer_text:
+              type: 'null'
+            claims:
+              maxItems: 0
+            citations:
+              maxItems: 0
+            retrieved_passages:
+              maxItems: 0
+            clarification_question:
+              type: string
+      - if:
+          properties:
+            answer_status:
+              const: degraded_cited_passages
+        then:
+          properties:
+            generation_mode:
+              const: fallback_cited_passages
+            answer_text:
+              type: 'null'
+            claims:
+              maxItems: 0
+            citations:
+              maxItems: 0
+            retrieved_passages:
+              minItems: 1
+            degradation_reason:
+              type: string
+            uncertainty_notice:
+              type: string
+    AvailabilityWindow:
+      type: object
+      properties:
+        day_of_week:
+          type: integer
+          minimum: 1
+          maximum: 7
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: Local time HH:MM (Europe/Istanbul)
+        end_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: Local time HH:MM (Europe/Istanbul)
+      additionalProperties: false
+      required:
+      - day_of_week
+      - start_time
+      - end_time
+    CoursePriority:
+      type: object
+      properties:
+        course_record_id:
+          type: string
+          format: uuid
+        weight:
+          type: integer
+          minimum: 1
+          maximum: 5
+        target_minutes_per_week:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 1800
+      additionalProperties: false
+      required:
+      - course_record_id
+      - weight
+    PlanParameters:
+      type: object
+      properties:
+        availability:
+          type: array
+          items:
+            $ref: '#/components/schemas/AvailabilityWindow'
+          minItems: 1
+          maxItems: 28
+        priorities:
+          type: array
+          items:
+            $ref: '#/components/schemas/CoursePriority'
+          minItems: 1
+          maxItems: 15
+        session_minutes:
+          type: integer
+          minimum: 30
+          maximum: 180
+          default: 60
+        break_minutes:
+          type: integer
+          minimum: 0
+          maximum: 60
+          default: 15
+        max_minutes_per_day:
+          type: integer
+          minimum: 30
+          maximum: 720
+          default: 180
+        excluded_dates:
+          type: array
+          items:
+            type: string
+            format: date
+          maxItems: 60
+      additionalProperties: false
+      required:
+      - availability
+      - priorities
+      description: Planner inputs (resolves RA-12; pending BA confirmation). Each course_record_id may appear once in priorities (422
+        duplicate_course_priority). Courses with target_minutes_per_week are served first; the remaining time is shared by weight among
+        courses without a target (Blueprint 6.4).
+    StudySession:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        study_plan_id:
+          type: string
+          format: uuid
+        session_date:
+          type: string
+          format: date
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: Local time HH:MM (Europe/Istanbul)
+        end_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: Local time HH:MM (Europe/Istanbul)
+        course_record_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        activity:
+          type: string
+        origin:
+          type: string
+          enum:
+          - generated
+          - manual
+        conflicts_with_timetable:
+          type: boolean
+          description: Recomputed on every read against the current timetable (PA-05).
+      additionalProperties: false
+      required:
+      - id
+      - study_plan_id
+      - session_date
+      - start_time
+      - end_time
+      - course_record_id
+      - activity
+      - origin
+      - conflicts_with_timetable
+    StudySessionWrite:
+      type: object
+      properties:
+        session_date:
+          type: string
+          format: date
+        start_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: Local time HH:MM (Europe/Istanbul)
+        end_time:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: Local time HH:MM (Europe/Istanbul)
+        course_record_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        activity:
+          type: string
+          minLength: 1
+          maxLength: 200
+      additionalProperties: false
+      required:
+      - session_date
+      - start_time
+      - end_time
+      - activity
+    PlanIssue:
+      type: object
+      properties:
+        code:
+          type: string
+          enum:
+          - overlaps_class
+          - overlaps_session
+          - outside_plan_dates
+          - exceeds_daily_limit
+          - unmet_target
+          - outside_availability
+          - insufficient_time
+        severity:
+          type: string
+          enum:
+          - error
+          - warning
+        session_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        detail:
+          type: string
+      additionalProperties: false
+      required:
+      - code
+      - severity
+      - detail
+    StudyPlan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        academic_period_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - draft
+          - saved
+        parameters:
+          $ref: '#/components/schemas/PlanParameters'
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudySession'
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanIssue'
+        revalidation:
+          type: object
+          properties:
+            status:
+              type: string
+              enum:
+              - valid
+              - conflicts_with_current_timetable
+            checked_at:
+              type: string
+              format: date-time
+            conflicting_session_ids:
+              type: array
+              items:
+                type: string
+                format: uuid
+          additionalProperties: false
+          required:
+          - status
+          - checked_at
+          - conflicting_session_ids
+          description: Computed on every read. A saved plan stays saved when the timetable changes; the UI shows a banner and offers
+            Revise (PA-05).
+        row_version:
+          type: integer
+          minimum: 1
+          description: Also incremented by any session change.
+        generated_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        saved_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        advisory:
+          $ref: '#/components/schemas/Advisory'
+      additionalProperties: false
+      required:
+      - id
+      - academic_period_id
+      - title
+      - start_date
+      - end_date
+      - status
+      - parameters
+      - sessions
+      - issues
+      - revalidation
+      - row_version
+      - advisory
+    StudyPlanCreate:
+      type: object
+      properties:
+        academic_period_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        parameters:
+          $ref: '#/components/schemas/PlanParameters'
+      additionalProperties: false
+      required:
+      - academic_period_id
+      - title
+      - start_date
+      - end_date
+      - parameters
+      description: Plan dates must lie inside the period; the period must have start and end dates (422 PERIOD_DATES_REQUIRED). Max
+        56 days.
+    StudyPlanUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        parameters:
+          $ref: '#/components/schemas/PlanParameters'
+      additionalProperties: false
+    StudyPlanSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - draft
+          - saved
+        session_count:
+          type: integer
+        revalidation_status:
+          type: string
+          enum:
+          - valid
+          - conflicts_with_current_timetable
+      additionalProperties: false
+      required:
+      - id
+      - title
+      - start_date
+      - end_date
+      - status
+      - session_count
+      - revalidation_status
+    Dashboard:
+      type: object
+      properties:
+        current_period:
+          anyOf:
+          - $ref: '#/components/schemas/AcademicPeriod'
+          - type: 'null'
+        current_courses:
+          type: array
+          items:
+            type: object
+            properties:
+              course_record_id:
+                type: string
+                format: uuid
+              course_code:
+                type: string
+                pattern: ^[A-Z]{2,5}[0-9]{3,4}[A-Z]?$
+                examples:
+                - SWE307
+              course_title:
+                type: string
+              grade_state:
+                type: string
+                enum:
+                - pending
+                - graded
+              letter_grade:
+                type:
+                - string
+                - 'null'
+                pattern: ^[A-ZÇĞİÖŞÜ]{1,4}$
+                examples:
+                - BB
+            additionalProperties: false
+            required:
+            - course_record_id
+            - course_code
+            - course_title
+            - grade_state
+        cumulative_gpa:
+          $ref: '#/components/schemas/GpaResult'
+        timetable_conflict_count:
+          type:
+          - integer
+          - 'null'
+        graduation:
+          type: object
+          properties:
+            status:
+              type: string
+              enum:
+              - estimated_satisfied
+              - outstanding
+              - unresolved
+              - unavailable
+            credit_percent:
+              type:
+              - number
+              - 'null'
+            outstanding_count:
+              type: integer
+            unresolved_count:
+              type: integer
+          additionalProperties: false
+          required:
+          - status
+          - credit_percent
+          - outstanding_count
+          - unresolved_count
+        next_study_sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudySession'
+          maxItems: 5
+          description: From saved plans via M10.get_next_sessions (M11 -> M10, PA-01). Sessions conflicting with the current timetable
+            are flagged, not hidden.
+        advisory:
+          $ref: '#/components/schemas/Advisory'
+      additionalProperties: false
+      required:
+      - current_period
+      - current_courses
+      - cumulative_gpa
+      - timetable_conflict_count
+      - graduation
+      - next_study_sessions
+      - advisory
+      description: Computed on request; nothing stored (ADR-010). Missing data shows as unavailable, never fabricated (UC-09).
+    ReferenceVersion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - grading_scheme
+          - curriculum
+          - regulation
+        reference_key:
+          type: string
+        version_label:
+          type: string
+        status:
+          type: string
+          enum:
+          - draft
+          - verified
+          - published
+          - archived
+        is_synthetic:
+          type: boolean
+        effective_from:
+          type:
+          - string
+          - 'null'
+          format: date
+        effective_to:
+          type:
+          - string
+          - 'null'
+          format: date
+        source_url:
+          type:
+          - string
+          - 'null'
+        source_citation:
+          type:
+          - string
+          - 'null'
+        verified_by_name:
+          type:
+          - string
+          - 'null'
+        verification_evidence:
+          type:
+          - string
+          - 'null'
+        verified_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        published_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        archived_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        supersedes_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        row_version:
+          type: integer
+        content_summary:
+          type: object
+          properties:
+            item_count:
+              type: integer
+            unresolved_items:
+              type: integer
+            provisional_items:
+              type: integer
+          additionalProperties: false
+          required:
+          - item_count
+          - unresolved_items
+          - provisional_items
+        allowed_actions:
+          type: array
+          items:
+            type: string
+            enum:
+            - edit
+            - verify
+            - return_to_draft
+            - publish
+            - archive
+            - delete
+            - copy
+      additionalProperties: false
+      required:
+      - id
+      - kind
+      - reference_key
+      - version_label
+      - status
+      - is_synthetic
+      - row_version
+      - content_summary
+      - allowed_actions
+    ReferenceVersionCreate:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - grading_scheme
+          - curriculum
+          - regulation
+        reference_key:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{2,64}$
+        version_label:
+          type: string
+          minLength: 1
+          maxLength: 64
+        is_synthetic:
+          type: boolean
+          default: false
+        copy_from_version_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        effective_from:
+          type:
+          - string
+          - 'null'
+          format: date
+        effective_to:
+          type:
+          - string
+          - 'null'
+          format: date
+        source_url:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+        source_citation:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+      additionalProperties: false
+      required:
+      - kind
+      - reference_key
+      - version_label
+      description: Creates a draft; optionally copies content from an existing version.
+    ReferenceVersionMetadataUpdate:
+      type: object
+      properties:
+        version_label:
+          type: string
+          minLength: 1
+          maxLength: 64
+        is_synthetic:
+          type: boolean
+        effective_from:
+          type:
+          - string
+          - 'null'
+          format: date
+        effective_to:
+          type:
+          - string
+          - 'null'
+          format: date
+        source_url:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+        source_citation:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+      additionalProperties: false
+    GradingSchemeContent:
+      type: object
+      properties:
+        kind:
+          const: grading_scheme
+        policy:
+          $ref: '#/components/schemas/GradingPolicy'
+        grades:
+          type: array
+          items:
+            $ref: '#/components/schemas/GradeDefinition'
+          minItems: 1
+          maxItems: 40
+      additionalProperties: false
+      required:
+      - kind
+      - policy
+      - grades
+    CurriculumHeader:
+      type: object
+      properties:
+        program_code:
+          type: string
+          pattern: ^[A-Za-z0-9-]{3,20}$
+        program_name:
+          type: string
+        language:
+          type: string
+          enum:
+          - en
+          - tr
+        cohort_label:
+          type: string
+        required_total_ects:
+          type: number
+          exclusiveMinimum: 0
+        total_ects_status:
+          type: string
+          enum:
+          - verified
+          - provisional
+          - unresolved
+        min_graduation_gpa:
+          type: number
+          minimum: 0
+          maximum: 4
+        min_gpa_status:
+          type: string
+          enum:
+          - verified
+          - provisional
+          - unresolved
+      additionalProperties: false
+      required:
+      - program_code
+      - program_name
+      - language
+      - cohort_label
+      - required_total_ects
+      - total_ects_status
+      - min_graduation_gpa
+      - min_gpa_status
+    CurriculumContent:
+      type: object
+      properties:
+        kind:
+          const: curriculum
+        curriculum:
+          $ref: '#/components/schemas/CurriculumHeader'
+        courses:
+          type: array
+          items:
+            type: object
+            properties:
+              course_code:
+                type: string
+                pattern: ^[A-Z]{2,5}[0-9]{3,4}[A-Z]?$
+                examples:
+                - SWE307
+              title:
+                type: string
+              ects:
+                type: number
+                exclusiveMinimum: 0
+                maximum: 60
+              recommended_semester:
+                type:
+                - integer
+                - 'null'
+                minimum: 1
+                maximum: 12
+              course_type:
+                type: string
+                enum:
+                - compulsory
+                - elective
+                - other
+            additionalProperties: false
+            required:
+            - course_code
+            - title
+            - ects
+            - course_type
+          maxItems: 400
+        elective_groups:
+          type: array
+          items:
+            type: object
+            properties:
+              group_code:
+                type: string
+              name:
+                type: string
+              required_ects:
+                type:
+                - number
+                - 'null'
+              required_course_count:
+                type:
+                - integer
+                - 'null'
+              course_codes:
+                type: array
+                items:
+                  type: string
+                  pattern: ^[A-Z]{2,5}[0-9]{3,4}[A-Z]?$
+                  examples:
+                  - SWE307
+            additionalProperties: false
+            required:
+            - group_code
+            - name
+            - course_codes
+          maxItems: 50
+        requirements:
+          type: array
+          items:
+            type: object
+            properties:
+              requirement_code:
+                type: string
+              requirement_type:
+                type: string
+                enum:
+                - compulsory_course
+                - elective_group
+                - internship
+                - capstone
+                - practical
+                - other
+              course_code:
+                type:
+                - string
+                - 'null'
+                pattern: ^[A-Z]{2,5}[0-9]{3,4}[A-Z]?$
+                examples:
+                - SWE307
+              group_code:
+                type:
+                - string
+                - 'null'
+              description:
+                type: string
+              evaluation_order:
+                type: integer
+              interpretation_status:
+                type: string
+                enum:
+                - verified
+                - provisional
+                - unresolved
+              source_ref:
+                type: string
+                minLength: 1
+            additionalProperties: false
+            required:
+            - requirement_code
+            - requirement_type
+            - description
+            - interpretation_status
+            - source_ref
+          maxItems: 400
+        equivalencies:
+          type: array
+          items:
+            type: object
+            properties:
+              from_course_code:
+                type: string
+                pattern: ^[A-Z]{2,5}[0-9]{3,4}[A-Z]?$
+                examples:
+                - SWE307
+              to_course_code:
+                type: string
+                pattern: ^[A-Z]{2,5}[0-9]{3,4}[A-Z]?$
+                examples:
+                - SWE307
+              interpretation_status:
+                type: string
+                enum:
+                - verified
+                - provisional
+                - unresolved
+              source_ref:
+                type: string
+            additionalProperties: false
+            required:
+            - from_course_code
+            - to_course_code
+            - interpretation_status
+            - source_ref
+      additionalProperties: false
+      required:
+      - kind
+      - curriculum
+      - courses
+      - elective_groups
+      - requirements
+    RegulationContent:
+      type: object
+      properties:
+        kind:
+          const: regulation
+        document:
+          type: object
+          properties:
+            title:
+              type: string
+            language:
+              type: string
+              enum:
+              - en
+              - tr
+            document_url:
+              type:
+              - string
+              - 'null'
+            effective_date:
+              type:
+              - string
+              - 'null'
+              format: date
+            retrieved_at:
+              type:
+              - string
+              - 'null'
+              format: date-time
+            is_controlling_text:
+              type: boolean
+          additionalProperties: false
+          required:
+          - title
+          - language
+          - is_controlling_text
+        sections:
+          type: array
+          items:
+            type: object
+            properties:
+              section_key:
+                type: string
+                pattern: ^[A-Za-z0-9._-]{1,32}$
+              article_no:
+                type:
+                - string
+                - 'null'
+              heading:
+                type:
+                - string
+                - 'null'
+              page_ref:
+                type:
+                - string
+                - 'null'
+              body:
+                type: string
+                minLength: 1
+                maxLength: 20000
+              display_order:
+                type: integer
+            additionalProperties: false
+            required:
+            - section_key
+            - body
+            - display_order
+          minItems: 1
+          maxItems: 1000
+      additionalProperties: false
+      required:
+      - kind
+      - document
+      - sections
+    ReferenceContent:
+      oneOf:
+      - $ref: '#/components/schemas/GradingSchemeContent'
+      - $ref: '#/components/schemas/CurriculumContent'
+      - $ref: '#/components/schemas/RegulationContent'
+      discriminator:
+        propertyName: kind
+        mapping:
+          grading_scheme: '#/components/schemas/GradingSchemeContent'
+          curriculum: '#/components/schemas/CurriculumContent'
+          regulation: '#/components/schemas/RegulationContent'
+      description: Import format = edit format = export format (one JSON document per version).
+    ReferenceImport:
+      type: object
+      properties:
+        metadata:
+          $ref: '#/components/schemas/ReferenceVersionCreate'
+        content:
+          $ref: '#/components/schemas/ReferenceContent'
+      additionalProperties: false
+      required:
+      - metadata
+      - content
+    ContentValidationReport:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldError'
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldError'
+        unresolved_items:
+          type: integer
+        provisional_items:
+          type: integer
+      additionalProperties: false
+      required:
+      - valid
+      - errors
+      - warnings
+      - unresolved_items
+      - provisional_items
+    VerifyRequest:
+      type: object
+      properties:
+        verified_by_name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        verification_evidence:
+          type: string
+          minLength: 2
+          maxLength: 500
+          examples:
+          - FF-06_Grade_Coefficients.pdf
+        source_citation:
+          type: string
+          minLength: 2
+          maxLength: 500
+        confirm_content_matches_source:
+          type: boolean
+          const: true
+      additionalProperties: false
+      required:
+      - verified_by_name
+      - verification_evidence
+      - source_citation
+      - confirm_content_matches_source
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+          - degraded
+        database:
+          type: string
+          enum:
+          - ok
+          - down
+        llm_provider:
+          type: string
+          enum:
+          - ok
+          - disabled
+          - unreachable
+          - model_missing
+          - not_checked
+        llm_model:
+          type:
+          - string
+          - 'null'
+          examples:
+          - qwen3:4b
+        version:
+          type: string
+      additionalProperties: false
+      required:
+      - status
+      - database
+      - llm_provider
+      - llm_model
+      - version
+  responses:
+    BadRequest:
+      description: Malformed request
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://sua.example/problems/validation-failed
+            title: Malformed request
+            status: 400
+            code: VALIDATION_FAILED
+            trace_id: 01JD8X0000EXAMPLE
+    Unauthenticated:
+      description: Not signed in, session expired or revoked
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://sua.example/problems/unauthenticated
+            title: Not signed in, session expired or revoked
+            status: 401
+            code: UNAUTHENTICATED
+            trace_id: 01JD8X0000EXAMPLE
+    Forbidden:
+      description: Role not allowed, CSRF token invalid or missing (CSRF_FAILED), or Origin not allowed (ORIGIN_REJECTED)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://sua.example/problems/forbidden
+            title: Role not allowed, CSRF token invalid or missing (CSRF_FAILED), or Origin not allowed (ORIGIN_REJECTED)
+            status: 403
+            code: FORBIDDEN
+            trace_id: 01JD8X0000EXAMPLE
+    NotFound:
+      description: Not found or not owned by the current user
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://sua.example/problems/not-found
+            title: Not found or not owned by the current user
+            status: 404
+            code: NOT_FOUND
+            trace_id: 01JD8X0000EXAMPLE
+    Conflict:
+      description: State conflict (duplicate, invalid transition, not editable)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://sua.example/problems/state-transition-invalid
+            title: State conflict (duplicate, invalid transition, not editable)
+            status: 409
+            code: STATE_TRANSITION_INVALID
+            trace_id: 01JD8X0000EXAMPLE
+    PreconditionFailed:
+      description: If-Match does not match the current strong ETag (the resource changed since it was read)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://sua.example/problems/precondition-failed
+            title: If-Match does not match the current strong ETag (the resource changed since it was read)
+            status: 412
+            code: PRECONDITION_FAILED
+            trace_id: 01JD8X0000EXAMPLE
+    PreconditionRequired:
+      description: If-Match header is required for this operation
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://sua.example/problems/precondition-required
+            title: If-Match header is required for this operation
+            status: 428
+            code: PRECONDITION_REQUIRED
+            trace_id: 01JD8X0000EXAMPLE
+    ValidationFailed:
+      description: Request failed validation
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://sua.example/problems/validation-failed
+            title: Request failed validation
+            status: 422
+            code: VALIDATION_FAILED
+            trace_id: 01JD8X0000EXAMPLE
+            errors:
+            - field: body.end_time
+              code: interval_invalid
+              message: end_time must be later than start_time
+    RateLimited:
+      description: Too many requests
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://sua.example/problems/rate-limited
+            title: Too many requests
+            status: 429
+            code: RATE_LIMITED
+            trace_id: 01JD8X0000EXAMPLE
+  parameters:
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      schema:
+        type: string
+        pattern: ^"[1-9][0-9]*"$
+      description: Strong ETag from the last read, e.g. "5". The server performs an atomic compare-and-update on row_version. Missing
+        -> 428 PRECONDITION_REQUIRED; mismatch -> 412 PRECONDITION_FAILED; W/ values are rejected with 412.
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: sua_session
+      description: Opaque 256-bit token; only its SHA-256 is stored server-side (ADR-005).
+    csrfHeader:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+      description: Session-bound CSRF token (SHA-256 stored with the session); required on POST, PUT, PATCH, DELETE except login.

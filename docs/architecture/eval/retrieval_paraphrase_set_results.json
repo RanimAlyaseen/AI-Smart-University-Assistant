@@ -1,0 +1,62 @@
+{
+ "S1": {
+  "direct": {
+   "n": 6,
+   "top1": 3,
+   "recall_at_6": 3,
+   "returned_any": 3
+  },
+  "paraphrase": {
+   "n": 8,
+   "top1": 0,
+   "recall_at_6": 0,
+   "returned_any": 0
+  },
+  "unanswerable": {
+   "n": 3,
+   "top1": 0,
+   "recall_at_6": 0,
+   "returned_any": 0
+  }
+ },
+ "S2": {
+  "direct": {
+   "n": 6,
+   "top1": 6,
+   "recall_at_6": 6,
+   "returned_any": 6
+  },
+  "paraphrase": {
+   "n": 8,
+   "top1": 3,
+   "recall_at_6": 4,
+   "returned_any": 6
+  },
+  "unanswerable": {
+   "n": 3,
+   "top1": 0,
+   "recall_at_6": 0,
+   "returned_any": 1
+  }
+ },
+ "S3": {
+  "direct": {
+   "n": 6,
+   "top1": 6,
+   "recall_at_6": 6,
+   "returned_any": 6
+  },
+  "paraphrase": {
+   "n": 8,
+   "top1": 8,
+   "recall_at_6": 8,
+   "returned_any": 8
+  },
+  "unanswerable": {
+   "n": 3,
+   "top1": 0,
+   "recall_at_6": 0,
+   "returned_any": 1
+  }
+ }
+}

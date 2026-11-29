@@ -1,0 +1,27 @@
+[
+ {
+  "test": "CT-01 concurrent If-Match on same version: one wins, the other gets 0 rows (-> 412)",
+  "result": "PASS",
+  "detail": "second blocked=True, second rowcount=0, final=(2, 'from client 1')"
+ },
+ {
+  "test": "CT-02 concurrent saves of overlapping plans: exactly one saved",
+  "result": "PASS",
+  "detail": "second=exclusion_violation, waited=True, saved=1"
+ },
+ {
+  "test": "CT-03 concurrent overlapping session inserts in one plan: one rejected",
+  "result": "PASS",
+  "detail": "exclusion_violation"
+ },
+ {
+  "test": "CT-04 per-student write lock: same student waits, other student does not",
+  "result": "PASS",
+  "detail": "same waited 0.60s, other waited 0.001s; lock released at commit"
+ },
+ {
+  "test": "CT-05 concurrent publication of two versions of one key: one published",
+  "result": "PASS",
+  "detail": "unique_violation"
+ }
+]
