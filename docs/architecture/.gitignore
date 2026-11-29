@@ -1,0 +1,5 @@
+# The repository root ignores build/; this folder keeps its validation record.
+!build/
+__pycache__/
+.pytest_cache/
+.venv/

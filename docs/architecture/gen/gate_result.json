@@ -1,5 +1,5 @@
 {
- "run_id": "7830d9ad",
+ "run_id": "4937cb66",
  "overall": "PASS",
  "counts": {
   "PASS": 16,
@@ -12,7 +12,7 @@
    "item": "G1 OpenAPI structural validation",
    "kind": "Specification",
    "result": "PASS",
-   "detail": "exit=0; openapi/openapi.yaml: OK (1.0s)"
+   "detail": "exit=0; openapi/openapi.yaml: OK (1.7s)"
   },
   {
    "item": "G2 JSON Schema example validation",
@@ -24,7 +24,7 @@
    "item": "G3 semantic, mutation, security, concurrency, coverage, orchestration",
    "kind": "Specification",
    "result": "PASS",
-   "detail": "exit=0; 31/31 passed (0.5s)"
+   "detail": "exit=0; 31/31 passed (0.6s)"
   },
   {
    "item": "G0 database server reachable",
@@ -54,7 +54,7 @@
    "item": "G7a dev database init (tools/init_dev_db.py)",
    "kind": "Schema test",
    "result": "PASS",
-   "detail": "exit=0; schema applied to sua_gate_7830d9ad_seed: 22 tables, 33 foreign keys (0.3s)"
+   "detail": "exit=0; schema applied to sua_gate_4937cb66_seed: 22 tables, 33 foreign keys (0.3s)"
   },
   {
    "item": "G7 import validation + dev seed load",
@@ -72,7 +72,7 @@
    "item": "G8 executable domain specifications",
    "kind": "Reference code",
    "result": "PASS",
-   "detail": "exit=0; 65 passed in 0.27s (0.5s)"
+   "detail": "exit=0; 65 passed in 0.33s (0.6s)"
   },
   {
    "item": "G9 cycle check (modules + workflows)",
@@ -84,13 +84,13 @@
    "item": "G10 import-linter contracts + seeded violations",
    "kind": "Architecture",
    "result": "PASS",
-   "detail": "exit=0; } (1.2s)"
+   "detail": "exit=0; } (1.4s)"
   },
   {
    "item": "G11 cross-artifact consistency",
    "kind": "Consistency",
    "result": "PASS",
-   "detail": "exit=0; 27/27 passed (0.3s)"
+   "detail": "exit=0; 27/27 passed (0.5s)"
   },
   {
    "item": "G12 mock server + representative requests",

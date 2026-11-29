@@ -19,7 +19,7 @@
     "expected": "estimated_satisfied",
     "correct": true,
     "search_limit_requirements": 0,
-    "best_of_5_ms": 0.2
+    "best_of_5_ms": 0.23
    }
   },
   {
@@ -29,7 +29,7 @@
     "expected": "estimated_satisfied",
     "correct": true,
     "search_limit_requirements": 0,
-    "best_of_5_ms": 0.24
+    "best_of_5_ms": 0.26
    }
   },
   {
@@ -39,7 +39,7 @@
     "expected": "estimated_satisfied",
     "correct": true,
     "search_limit_requirements": 0,
-    "best_of_5_ms": 0.51
+    "best_of_5_ms": 0.54
    }
   },
   {
@@ -49,7 +49,7 @@
     "expected": "estimated_satisfied",
     "correct": true,
     "search_limit_requirements": 0,
-    "best_of_5_ms": 0.83
+    "best_of_5_ms": 0.96
    }
   },
   {
@@ -59,7 +59,7 @@
     "expected": "estimated_satisfied",
     "correct": true,
     "search_limit_requirements": 0,
-    "best_of_5_ms": 1.36
+    "best_of_5_ms": 1.44
    }
   },
   {
@@ -69,7 +69,7 @@
     "expected": "unresolved",
     "correct": true,
     "search_limit_requirements": 0,
-    "best_of_5_ms": 2.27
+    "best_of_5_ms": 2.29
    }
   },
   {
@@ -79,7 +79,7 @@
     "expected": "unresolved",
     "correct": true,
     "search_limit_requirements": 0,
-    "best_of_5_ms": 2.27
+    "best_of_5_ms": 2.3
    }
   },
   {
@@ -89,7 +89,7 @@
     "expected": "estimated_satisfied",
     "correct": true,
     "search_limit_requirements": 0,
-    "best_of_5_ms": 2.87
+    "best_of_5_ms": 2.39
    }
   },
   {
@@ -99,7 +99,7 @@
     "expected": "unresolved",
     "correct": true,
     "search_limit_requirements": 0,
-    "best_of_5_ms": 2.82
+    "best_of_5_ms": 2.68
    }
   },
   {
@@ -109,7 +109,7 @@
     "expected": "unresolved",
     "correct": true,
     "search_limit_requirements": 0,
-    "best_of_5_ms": 2.09
+    "best_of_5_ms": 2.51
    }
   }
  ]

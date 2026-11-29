@@ -1,6 +1,6 @@
 """Concurrency tests for schema.sql V0.2 (PA-02, PA-05). Synthetic data only.
 Runs real concurrent transactions on two connections against an empty database that has schema.sql loaded.
-Usage: python concurrency_test.py "host=/var/tmp port=5433 user=postgres dbname=sua"
+Usage: python concurrency_test.py "host=localhost port=5432 user=postgres dbname=sua"
 Everything is rolled back / cleaned up at the end. Proves database behaviour only, not application code."""
 import sys, threading, time, uuid, json
 import psycopg
