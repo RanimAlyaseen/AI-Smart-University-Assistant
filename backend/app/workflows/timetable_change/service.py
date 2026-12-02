@@ -6,7 +6,11 @@ from app.core.student_lock import acquire_student_lock
 from app.modules.planner.public import get_study_plans_for_dashboard
 from app.modules.planner.schemas import StudySessionOut
 from app.modules.timetable.public import get_timetable_snapshot
-from app.modules.timetable.schemas import TimetableConflictOut, TimetableSlotCreateIn, TimetableSlotOut
+from app.modules.timetable.schemas import (
+    TimetableConflictOut,
+    TimetableSlotCreateIn,
+    TimetableSlotOut,
+)
 from app.modules.timetable.service import create_timetable_slot
 
 
@@ -28,11 +32,11 @@ def apply_timetable_slot_change(
             if plan.get("academic_period_id") != payload.academic_period_id:
                 continue
             for session in plan.get("sessions") or []:  # type: ignore[attr-defined]
-                iso_day = getattr(session, "session_date").isoweekday()
+                iso_day = session.session_date.isoweekday()
                 if iso_day != payload.day_of_week:
                     continue
-                s_start = getattr(session, "start_time")
-                s_end = getattr(session, "end_time")
+                s_start = session.start_time
+                s_end = session.end_time
                 if s_start < payload.end_time and payload.start_time < s_end:
                     overlapping_sessions.append(StudySessionOut.model_validate(session))
 
