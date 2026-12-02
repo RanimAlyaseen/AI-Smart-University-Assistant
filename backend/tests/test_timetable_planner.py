@@ -28,41 +28,6 @@ def test_timetable_conflicts_and_planner_overlap_rules():
         db.add(period)
         db.commit()
 
-        rec_a = create_course
-cd ~/AI-Smart-University-Assistant/backend
-source .venv/bin/activate
-
-cat <<'EOF' > tests/test_timetable_planner.py
-from __future__ import annotations
-
-from datetime import date, time
-from decimal import Decimal
-
-import pytest
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-
-from app.core.http_contract import ProblemDetailError
-from app.core.orm_base import Base
-from app.modules.planner.schemas import StudyPlanCreateIn, StudySessionCreateIn
-from app.modules.planner.service import add_study_session, create_study_plan, save_study_plan
-from app.modules.records.schemas import AttemptCreateIn, CourseRecordCreateIn
-from app.modules.records.service import create_course_record
-from app.modules.reference.models import AcademicPeriod
-from app.modules.timetable.schemas import TimetableSlotCreateIn
-from app.modules.timetable.service import create_timetable_slot, get_student_timetable
-
-
-def test_timetable_conflicts_and_planner_overlap_rules():
-    engine = create_engine("sqlite+pysqlite:///:memory:", future=True)
-    Base.metadata.create_all(engine)
-    SessionLocal = sessionmaker(bind=engine, future=True)
-
-    with SessionLocal() as db:
-        period = AcademicPeriod(academic_year="2026-2027", term="fall")
-        db.add(period)
-        db.commit()
-
         rec_a = create_course_record(
             db,
             "student-1",
