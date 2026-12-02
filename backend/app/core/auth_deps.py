@@ -28,6 +28,14 @@ def get_current_actor(
     return AuthenticatedActor(user_id=x_actor_id, role=x_actor_role)
 
 
+def get_student_actor(
+    x_actor_id: str | None = Header(default=None),
+    x_actor_role: str = Header(default="student"),
+) -> AuthenticatedActor:
+    """Resolve current student/user actor until M1 session/RBAC enforcement is wired."""
+    return get_current_actor(x_actor_id=x_actor_id, x_actor_role=x_actor_role)
+
+
 def require_admin_actor(
     x_actor_id: str | None = Header(default=None),
     x_actor_role: str = Header(default="admin"),

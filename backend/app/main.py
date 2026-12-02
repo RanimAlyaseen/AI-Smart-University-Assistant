@@ -3,6 +3,9 @@ from __future__ import annotations
 from fastapi import FastAPI
 
 from app.core.http_contract import register_problem_exception_handlers
+from app.modules.calculation.api import router as calculation_router
+from app.modules.profile.api import router as profile_router
+from app.modules.records.api import router as records_router
 from app.modules.reference.api import router as reference_router
 
 
@@ -13,6 +16,9 @@ def create_app() -> FastAPI:
     )
     register_problem_exception_handlers(app)
     app.include_router(reference_router)
+    app.include_router(profile_router)
+    app.include_router(records_router)
+    app.include_router(calculation_router)
 
     @app.get("/health", tags=["system"])
     def health() -> dict[str, str]:
