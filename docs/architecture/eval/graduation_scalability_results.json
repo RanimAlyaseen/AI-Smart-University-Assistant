@@ -1,0 +1,193 @@
+{
+ "python": "3.13.18",
+ "machine": "x86_64",
+ "cases": [
+  {
+   "case": "16 completed compulsory courses (flat)",
+   "current": {
+    "status": "estimated_satisfied",
+    "expected": "estimated_satisfied",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 0.2
+   },
+   "v0_2": {
+    "status": "estimated_satisfied",
+    "expected": "estimated_satisfied",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 903.09
+   }
+  },
+  {
+   "case": "18 completed compulsory courses (flat)",
+   "current": {
+    "status": "estimated_satisfied",
+    "expected": "estimated_satisfied",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 0.23
+   },
+   "v0_2": {
+    "status": "unresolved",
+    "expected": "estimated_satisfied",
+    "correct": false,
+    "search_limit_requirements": 18,
+    "best_of_5_ms": 606.45
+   }
+  },
+  {
+   "case": "20 completed compulsory courses (flat)",
+   "current": {
+    "status": "estimated_satisfied",
+    "expected": "estimated_satisfied",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 0.27
+   },
+   "v0_2": {
+    "status": "unresolved",
+    "expected": "estimated_satisfied",
+    "correct": false,
+    "search_limit_requirements": 20,
+    "best_of_5_ms": 733.04
+   }
+  },
+  {
+   "case": "40 completed compulsory courses (flat)",
+   "current": {
+    "status": "estimated_satisfied",
+    "expected": "estimated_satisfied",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 0.62
+   },
+   "v0_2": {
+    "status": "unresolved",
+    "expected": "estimated_satisfied",
+    "correct": false,
+    "search_limit_requirements": 40,
+    "best_of_5_ms": 1105.02
+   }
+  },
+  {
+   "case": "60 completed compulsory courses (flat)",
+   "current": {
+    "status": "estimated_satisfied",
+    "expected": "estimated_satisfied",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 0.99
+   },
+   "v0_2": {
+    "status": "unresolved",
+    "expected": "estimated_satisfied",
+    "correct": false,
+    "search_limit_requirements": 60,
+    "best_of_5_ms": 1610.34
+   }
+  },
+  {
+   "case": "realistic 40+16+1 courses, overlapping tracks, all requirements met",
+   "current": {
+    "status": "estimated_satisfied",
+    "expected": "estimated_satisfied",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 2.1
+   },
+   "v0_2": {
+    "status": "unresolved",
+    "expected": "estimated_satisfied",
+    "correct": false,
+    "search_limit_requirements": 44,
+    "best_of_5_ms": 980.17
+   }
+  },
+  {
+   "case": "realistic 40+16+1 courses, overlapping tracks, equivalencies, complete",
+   "current": {
+    "status": "unresolved",
+    "expected": "unresolved",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 1.46
+   },
+   "v0_2": {
+    "status": "unresolved",
+    "expected": "unresolved",
+    "correct": true,
+    "search_limit_requirements": 44,
+    "best_of_5_ms": 1122.7
+   }
+  },
+  {
+   "case": "realistic 40+16+1 courses, 5 missing, 3 unresolved electives",
+   "current": {
+    "status": "unresolved",
+    "expected": "unresolved",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 1.33
+   },
+   "v0_2": {
+    "status": "unresolved",
+    "expected": "unresolved",
+    "correct": true,
+    "search_limit_requirements": 44,
+    "best_of_5_ms": 1132.99
+   }
+  },
+  {
+   "case": "realistic 60+16+1 courses, overlapping tracks, all requirements met",
+   "current": {
+    "status": "estimated_satisfied",
+    "expected": "estimated_satisfied",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 1.71
+   },
+   "v0_2": {
+    "status": "unresolved",
+    "expected": "estimated_satisfied",
+    "correct": false,
+    "search_limit_requirements": 64,
+    "best_of_5_ms": 1300.03
+   }
+  },
+  {
+   "case": "realistic 60+16+1 courses, overlapping tracks, equivalencies, complete",
+   "current": {
+    "status": "unresolved",
+    "expected": "unresolved",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 1.98
+   },
+   "v0_2": {
+    "status": "unresolved",
+    "expected": "unresolved",
+    "correct": true,
+    "search_limit_requirements": 64,
+    "best_of_5_ms": 1367.11
+   }
+  },
+  {
+   "case": "realistic 60+16+1 courses, 5 missing, 3 unresolved electives",
+   "current": {
+    "status": "unresolved",
+    "expected": "unresolved",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 3.05
+   },
+   "v0_2": {
+    "status": "unresolved",
+    "expected": "unresolved",
+    "correct": true,
+    "search_limit_requirements": 64,
+    "best_of_5_ms": 1630.28
+   }
+  }
+ ]
+}

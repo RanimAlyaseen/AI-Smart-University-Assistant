@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1691" height="1322" viewBox="0 0 1691 1322">
+<rect width="1691" height="1322" fill="#FFFFFF"/>
+<text x="20" y="28" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#102A43">SD-02 Course record management and GPA calculation (FR-02, FR-03, FR-07, FR-08)</text>
+<text x="20" y="46" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#486581">The engine is pure (no I/O). Display rounding is separate from the exact Decimal value (PA-03).</text>
+<line x1="115" y1="122" x2="115" y2="1292" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<circle cx="115" cy="70" r="7" fill="none" stroke="#243B53" stroke-width="1.3"/><line x1="115" y1="77" x2="115" y2="94" stroke="#243B53" stroke-width="1.3"/><line x1="105" y1="83" x2="125" y2="83" stroke="#243B53" stroke-width="1.3"/><line x1="115" y1="94" x2="107" y2="105" stroke="#243B53" stroke-width="1.3"/><line x1="115" y1="94" x2="123" y2="105" stroke="#243B53" stroke-width="1.3"/>
+<text x="115" y="119" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">Student</text>
+<line x1="285" y1="122" x2="285" y2="1292" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="211.0" y="62" width="148" height="56" rx="4" fill="#E8EEF7" stroke="#334E68"/>
+<text x="285" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«boundary»</text>
+<text x="285" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">React SPA</text>
+<line x1="455" y1="122" x2="455" y2="1292" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="381.0" y="62" width="148" height="56" rx="4" fill="#E8EEF7" stroke="#334E68"/>
+<text x="455" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«boundary»</text>
+<text x="455" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M3 records</text>
+<text x="455" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">api router</text>
+<line x1="625" y1="122" x2="625" y2="1292" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="551.0" y="62" width="148" height="56" rx="4" fill="#FFF4E0" stroke="#334E68"/>
+<text x="625" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«control»</text>
+<text x="625" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M3 RecordsService</text>
+<line x1="795" y1="122" x2="795" y2="1292" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="721.0" y="62" width="148" height="56" rx="4" fill="#FFF4E0" stroke="#334E68"/>
+<text x="795" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«control»</text>
+<text x="795" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M5</text>
+<text x="795" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">reference.public</text>
+<line x1="965" y1="122" x2="965" y2="1292" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="891.0" y="62" width="148" height="56" rx="4" fill="#E6F3F5" stroke="#334E68"/>
+<text x="965" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«database»</text>
+<text x="965" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">PostgreSQL</text>
+<line x1="1135" y1="122" x2="1135" y2="1292" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="1061.0" y="62" width="148" height="56" rx="4" fill="#FFF4E0" stroke="#334E68"/>
+<text x="1135" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«control»</text>
+<text x="1135" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M6</text>
+<text x="1135" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">CalculationService</text>
+<line x1="1305" y1="122" x2="1305" y2="1292" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="1227.7" y="62" width="154.6" height="56" rx="4" fill="#E5F2E7" stroke="#334E68"/>
+<text x="1305" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«entity»</text>
+<text x="1305" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">GpaEngine (L3)</text>
+<text x="1305" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">RepeatPolicy strategy</text>
+<rect x="387" y="498" width="656" height="224" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M387,498 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="393" y="511" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">alt</text>
+<line x1="387" y1="554" x2="1043" y2="554" stroke="#7B8794" stroke-dasharray="6,4"/>
+<line x1="387" y1="610" x2="1043" y2="610" stroke="#7B8794" stroke-dasharray="6,4"/>
+<rect x="395" y="358" width="640" height="378" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M395,358 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="401" y="371" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">alt</text>
+<line x1="395" y1="414" x2="1035" y2="414" stroke="#7B8794" stroke-dasharray="6,4"/>
+<rect x="1075" y="1064" width="300" height="108" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M1075,1064 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="1081" y="1077" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">alt</text>
+<line x1="1075" y1="1120" x2="1375" y2="1120" stroke="#7B8794" stroke-dasharray="6,4"/>
+<rect x="960" y="252" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="790" y="312" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="222" width="10" height="174" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="960" y="452" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="222" width="10" height="314" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="222" width="10" height="370" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="960" y="648" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="222" width="10" height="486" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="450" y="192" width="10" height="574" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="890" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="790" y="950" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1310" y="1044" width="10" height="14" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1300" y="1010" width="10" height="92" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1300" y="1010" width="10" height="148" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1130" y="860" width="10" height="342" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="450" y="796" width="10" height="436" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="280" y="162" width="10" height="1100" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<text x="197.5" y="157.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">add attempt: period, ECTS, grade</text>
+<line x1="115.0" y1="162.0" x2="280.0" y2="162.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="271.0,157.0 280.0,162.0 271.0,167.0" fill="#334E68"/>
+<text x="370.0" y="187.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">POST /me/course-records/{id}/attempts  If-Match: "4", X-CSRF-Token</text>
+<line x1="290.0" y1="192.0" x2="450.0" y2="192.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="441.0,187.0 450.0,192.0 441.0,197.0" fill="#334E68"/>
+<text x="540.0" y="217.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">add_attempt(principal.student_id, record_id, expected=4, data)</text>
+<line x1="460.0" y1="222.0" x2="620.0" y2="222.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="611.0,217.0 620.0,222.0 611.0,227.0" fill="#334E68"/>
+<text x="795.0" y="247.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">pg_advisory_xact_lock(student)</text>
+<line x1="630.0" y1="252.0" x2="960.0" y2="252.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="951.0,247.0 960.0,252.0 951.0,257.0" fill="#334E68"/>
+<text x="795.0" y="277.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">locked</text>
+<line x1="960.0" y1="282.0" x2="630.0" y2="282.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,277.0 630.0,282.0 639.0,287.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="710.0" y="307.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">get_grading_scheme()</text>
+<line x1="630.0" y1="312.0" x2="790.0" y2="312.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="781.0,307.0 790.0,312.0 781.0,317.0" fill="#334E68"/>
+<text x="710.0" y="337.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">GradingSchemeDTO (published)</text>
+<line x1="790.0" y1="342.0" x2="630.0" y2="342.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,337.0 630.0,342.0 639.0,347.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="453.0" y="371.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[letter not in the published scheme, ECTS &lt;= 0, duplicate period]</text>
+<text x="540.0" y="391.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">ValidationError -&gt; 422</text>
+<line x1="620.0" y1="396.0" x2="460.0" y2="396.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,391.0 460.0,396.0 469.0,401.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="403.0" y="427.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[valid]</text>
+<text x="795.0" y="447.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">UPDATE course_record SET ... WHERE id AND student_id AND row_version = 4</text>
+<line x1="630.0" y1="452.0" x2="960.0" y2="452.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="951.0,447.0 960.0,452.0 951.0,457.0" fill="#334E68"/>
+<text x="795.0" y="477.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">0 rows | row_version 5</text>
+<line x1="960.0" y1="482.0" x2="630.0" y2="482.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,477.0 630.0,482.0 639.0,487.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="445.0" y="511.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[0 rows and record exists for this student]</text>
+<text x="540.0" y="531.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">Stale -&gt; 412 PRECONDITION_FAILED</text>
+<line x1="620.0" y1="536.0" x2="460.0" y2="536.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,531.0 460.0,536.0 469.0,541.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="395.0" y="567.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[0 rows and no such record for this student]</text>
+<text x="540.0" y="587.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">NotFound -&gt; 404</text>
+<line x1="620.0" y1="592.0" x2="460.0" y2="592.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,587.0 460.0,592.0 469.0,597.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="395.0" y="623.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[updated]</text>
+<text x="795.0" y="643.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">INSERT course_attempt (trigger bumps record to 6)</text>
+<line x1="630.0" y1="648.0" x2="960.0" y2="648.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="951.0,643.0 960.0,648.0 951.0,653.0" fill="#334E68"/>
+<text x="795.0" y="673.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">attempt</text>
+<line x1="960.0" y1="678.0" x2="630.0" y2="678.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,673.0 630.0,678.0 639.0,683.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="540.0" y="703.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">CourseAttempt, record ETag "6"</text>
+<line x1="620.0" y1="708.0" x2="460.0" y2="708.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,703.0 460.0,708.0 469.0,713.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="370.0" y="761.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">201 CourseAttempt | 412 | 404 | 422</text>
+<line x1="450.0" y1="766.0" x2="290.0" y2="766.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="299.0,761.0 290.0,766.0 299.0,771.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="370.0" y="791.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">GET /me/gpa?scope=cumulative</text>
+<line x1="290.0" y1="796.0" x2="450.0" y2="796.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="441.0,791.0 450.0,796.0 441.0,801.0" fill="#334E68"/>
+<path d="M467,808 h185.20000000000002 l8,8 v14 h-193.20000000000002 z" fill="#FFF8DC" stroke="#B7950B" stroke-width="0.8"/>
+<text x="474.0" y="823.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="normal" font-style="normal" fill="#5C4813" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">routed to M6 calculation api</text>
+<text x="795.0" y="855.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">compute_gpa(student_id, cumulative)</text>
+<line x1="460.0" y1="860.0" x2="1130.0" y2="860.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1121.0,855.0 1130.0,860.0 1121.0,865.0" fill="#334E68"/>
+<text x="880.0" y="885.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">records.public.list_attempts(student_id)</text>
+<line x1="1130.0" y1="890.0" x2="630.0" y2="890.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="639.0,885.0 630.0,890.0 639.0,895.0" fill="#334E68"/>
+<text x="880.0" y="915.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">attempts (all kept, BR-07)</text>
+<line x1="630.0" y1="920.0" x2="1130.0" y2="920.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="1121.0,915.0 1130.0,920.0 1121.0,925.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="965.0" y="945.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">get_grading_scheme()</text>
+<line x1="1130.0" y1="950.0" x2="800.0" y2="950.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="809.0,945.0 800.0,950.0 809.0,955.0" fill="#334E68"/>
+<text x="965.0" y="975.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">grade facts with per-fact status, policies</text>
+<line x1="800.0" y1="980.0" x2="1130.0" y2="980.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="1121.0,975.0 1130.0,980.0 1121.0,985.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="1220.0" y="1005.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">compute_gpa(attempts, scheme, policy, scope)</text>
+<line x1="1140.0" y1="1010.0" x2="1300.0" y2="1010.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1291.0,1005.0 1300.0,1010.0 1291.0,1015.0" fill="#334E68"/>
+<polyline points="1310,1032 1338,1032 1338,1048 1320,1048" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1329,1043 1320,1048 1329,1053" fill="#334E68"/>
+<text x="1344.0" y="1038.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">select attempts by repeat policy; Decimal arithmetic</text>
+<text x="1133.0" y="1077.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[every fact and policy used is verified]</text>
+<text x="1220.0" y="1097.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">status=available, gpa=points/ECTS</text>
+<line x1="1300.0" y1="1102.0" x2="1140.0" y2="1102.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="1149.0,1097.0 1140.0,1102.0 1149.0,1107.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="1083.0" y="1133.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[a provisional or unresolved fact or policy affects the result]</text>
+<text x="1220.0" y="1153.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">status=unavailable, gpa=null, partial_estimate{value, exclusions, provisional_facts}</text>
+<line x1="1300.0" y1="1158.0" x2="1140.0" y2="1158.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="1149.0,1153.0 1140.0,1158.0 1149.0,1163.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="795.0" y="1197.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">GpaResult + advisory + grading_scheme stamp</text>
+<line x1="1130.0" y1="1202.0" x2="460.0" y2="1202.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,1197.0 460.0,1202.0 469.0,1207.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="370.0" y="1227.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">200 GpaResult</text>
+<line x1="450.0" y1="1232.0" x2="290.0" y2="1232.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="299.0,1227.0 290.0,1232.0 299.0,1237.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="197.5" y="1257.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">GPA card, or 'unavailable' with a separate estimate panel</text>
+<line x1="280.0" y1="1262.0" x2="115.0" y2="1262.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="124.0,1257.0 115.0,1262.0 124.0,1267.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+</svg>

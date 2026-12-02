@@ -1,0 +1,54 @@
+@startuml
+title SD-02 Course record management and GPA calculation (FR-02, FR-03, FR-07, FR-08)
+autoactivate on
+skinparam shadowing false
+actor "Student" as u
+boundary "React SPA" as spa
+boundary "M3 records\napi router" as r
+control "M3 RecordsService" as s
+control "M5\nreference.public" as ref
+database "PostgreSQL" as db
+control "M6\nCalculationService" as c
+entity "GpaEngine (L3)\nRepeatPolicy strategy" as eng
+u -> spa : add attempt: period, ECTS, grade
+spa -> r : POST /me/course-records/{id}/attempts  If-Match: "4", X-CSRF-Token
+r -> s : add_attempt(principal.student_id, record_id, expected=4, data)
+s -> db : pg_advisory_xact_lock(student)
+db --> s : locked
+s -> ref : get_grading_scheme()
+ref --> s : GradingSchemeDTO (published)
+alt letter not in the published scheme, ECTS <= 0, duplicate period
+  s --> r : ValidationError -> 422
+else valid
+  s -> db : UPDATE course_record SET ... WHERE id AND student_id AND row_version = 4
+  db --> s : 0 rows | row_version 5
+  alt 0 rows and record exists for this student
+    s --> r : Stale -> 412 PRECONDITION_FAILED
+  else 0 rows and no such record for this student
+    s --> r : NotFound -> 404
+  else updated
+    s -> db : INSERT course_attempt (trigger bumps record to 6)
+    db --> s : attempt
+    s --> r : CourseAttempt, record ETag "6"
+  end
+end
+r --> spa : 201 CourseAttempt | 412 | 404 | 422
+spa -> r : GET /me/gpa?scope=cumulative
+note right of r : routed to M6 calculation api
+r -> c : compute_gpa(student_id, cumulative)
+c -> s : records.public.list_attempts(student_id)
+s --> c : attempts (all kept, BR-07)
+c -> ref : get_grading_scheme()
+ref --> c : grade facts with per-fact status, policies
+c -> eng : compute_gpa(attempts, scheme, policy, scope)
+eng -> eng : select attempts by repeat policy; Decimal arithmetic
+return
+alt every fact and policy used is verified
+  eng --> c : status=available, gpa=points/ECTS
+else a provisional or unresolved fact or policy affects the result
+  eng --> c : status=unavailable, gpa=null, partial_estimate{value, exclusions, provisional_facts}
+end
+c --> r : GpaResult + advisory + grading_scheme stamp
+r --> spa : 200 GpaResult
+spa --> u : GPA card, or 'unavailable' with a separate estimate panel
+@enduml

@@ -1,0 +1,353 @@
+{
+ "result": "PASS",
+ "checks": [
+  {
+   "pair": "user_account.role = UserSummary.role",
+   "ok": true,
+   "db": [
+    "admin",
+    "student"
+   ],
+   "api": [
+    "admin",
+    "student"
+   ]
+  },
+  {
+   "pair": "reference_version.kind = ReferenceVersion.kind",
+   "ok": true,
+   "db": [
+    "curriculum",
+    "grading_scheme",
+    "regulation"
+   ],
+   "api": [
+    "curriculum",
+    "grading_scheme",
+    "regulation"
+   ]
+  },
+  {
+   "pair": "reference_version.status = ReferenceVersion.status",
+   "ok": true,
+   "db": [
+    "archived",
+    "draft",
+    "published",
+    "verified"
+   ],
+   "api": [
+    "archived",
+    "draft",
+    "published",
+    "verified"
+   ]
+  },
+  {
+   "pair": "grade_definition.coefficient_status = GradeDefinition.coefficient_status",
+   "ok": true,
+   "db": [
+    "not_applicable",
+    "provisional",
+    "unresolved",
+    "verified"
+   ],
+   "api": [
+    "not_applicable",
+    "provisional",
+    "unresolved",
+    "verified"
+   ]
+  },
+  {
+   "pair": "grade_definition.gpa_inclusion = GradeDefinition.gpa_inclusion",
+   "ok": true,
+   "db": [
+    "excluded",
+    "included",
+    "unresolved"
+   ],
+   "api": [
+    "excluded",
+    "included",
+    "unresolved"
+   ]
+  },
+  {
+   "pair": "grade_definition.gpa_inclusion_status = GradeDefinition.gpa_inclusion_status",
+   "ok": true,
+   "db": [
+    "provisional",
+    "unresolved",
+    "verified"
+   ],
+   "api": [
+    "provisional",
+    "unresolved",
+    "verified"
+   ]
+  },
+  {
+   "pair": "grade_definition.completion_classification = GradeDefinition.completion_classification",
+   "ok": true,
+   "db": [
+    "conditional_pass",
+    "exempt",
+    "failed",
+    "in_progress",
+    "passed",
+    "unresolved",
+    "withdrawn"
+   ],
+   "api": [
+    "conditional_pass",
+    "exempt",
+    "failed",
+    "in_progress",
+    "passed",
+    "unresolved",
+    "withdrawn"
+   ]
+  },
+  {
+   "pair": "grade_definition.completion_classification_status = GradeDefinition.completion_classification_status",
+   "ok": true,
+   "db": [
+    "provisional",
+    "unresolved",
+    "verified"
+   ],
+   "api": [
+    "provisional",
+    "unresolved",
+    "verified"
+   ]
+  },
+  {
+   "pair": "grade_definition.earned_credit = GradeDefinition.earned_credit",
+   "ok": true,
+   "db": [
+    "eligible",
+    "not_eligible",
+    "unresolved"
+   ],
+   "api": [
+    "eligible",
+    "not_eligible",
+    "unresolved"
+   ]
+  },
+  {
+   "pair": "grade_definition.earned_credit_status = GradeDefinition.earned_credit_status",
+   "ok": true,
+   "db": [
+    "provisional",
+    "unresolved",
+    "verified"
+   ],
+   "api": [
+    "provisional",
+    "unresolved",
+    "verified"
+   ]
+  },
+  {
+   "pair": "grading_policy.repeat_policy_status = GradingPolicy.repeat_policy_status",
+   "ok": true,
+   "db": [
+    "provisional",
+    "unresolved",
+    "verified"
+   ],
+   "api": [
+    "provisional",
+    "unresolved",
+    "verified"
+   ]
+  },
+  {
+   "pair": "grading_policy.rounding_mode = GradingPolicy.rounding_mode",
+   "ok": true,
+   "db": [
+    "half_even",
+    "half_up",
+    "truncate"
+   ],
+   "api": [
+    "half_even",
+    "half_up",
+    "truncate"
+   ]
+  },
+  {
+   "pair": "curriculum.language = CurriculumHeader.language",
+   "ok": true,
+   "db": [
+    "en",
+    "tr"
+   ],
+   "api": [
+    "en",
+    "tr"
+   ]
+  },
+  {
+   "pair": "curriculum.total_ects_status = CurriculumHeader.total_ects_status",
+   "ok": true,
+   "db": [
+    "provisional",
+    "unresolved",
+    "verified"
+   ],
+   "api": [
+    "provisional",
+    "unresolved",
+    "verified"
+   ]
+  },
+  {
+   "pair": "curriculum_course.course_type = CurriculumCourse.course_type",
+   "ok": true,
+   "db": [
+    "compulsory",
+    "elective",
+    "other"
+   ],
+   "api": [
+    "compulsory",
+    "elective",
+    "other"
+   ]
+  },
+  {
+   "pair": "course_record.entry_source = CourseRecord.entry_source",
+   "ok": true,
+   "db": [
+    "catalogue",
+    "manual"
+   ],
+   "api": [
+    "catalogue",
+    "manual"
+   ]
+  },
+  {
+   "pair": "course_attempt.grade_state = CourseAttempt.grade_state",
+   "ok": true,
+   "db": [
+    "graded",
+    "pending"
+   ],
+   "api": [
+    "graded",
+    "pending"
+   ]
+  },
+  {
+   "pair": "course_attempt.data_origin = CourseAttempt.data_origin",
+   "ok": true,
+   "db": [
+    "student_entered",
+    "verified"
+   ],
+   "api": [
+    "student_entered",
+    "verified"
+   ]
+  },
+  {
+   "pair": "completion_record.requirement_type = CompletionRecord.requirement_type",
+   "ok": true,
+   "db": [
+    "capstone",
+    "internship",
+    "other",
+    "practical"
+   ],
+   "api": [
+    "capstone",
+    "internship",
+    "other",
+    "practical"
+   ]
+  },
+  {
+   "pair": "completion_record.status = CompletionRecord.status",
+   "ok": true,
+   "db": [
+    "completed",
+    "in_progress",
+    "incomplete",
+    "unresolved"
+   ],
+   "api": [
+    "completed",
+    "in_progress",
+    "incomplete",
+    "unresolved"
+   ]
+  },
+  {
+   "pair": "completion_record.evidence_origin = CompletionRecord.evidence_origin",
+   "ok": true,
+   "db": [
+    "student_entered",
+    "verified"
+   ],
+   "api": [
+    "student_entered",
+    "verified"
+   ]
+  },
+  {
+   "pair": "academic_period.term = AcademicPeriod.term",
+   "ok": true,
+   "db": [
+    "fall",
+    "spring",
+    "summer"
+   ],
+   "api": [
+    "fall",
+    "spring",
+    "summer"
+   ]
+  },
+  {
+   "pair": "study_plan.status = StudyPlan.status",
+   "ok": true,
+   "db": [
+    "draft",
+    "saved"
+   ],
+   "api": [
+    "draft",
+    "saved"
+   ]
+  },
+  {
+   "pair": "study_session.origin = StudySession.origin",
+   "ok": true,
+   "db": [
+    "generated",
+    "manual"
+   ],
+   "api": [
+    "generated",
+    "manual"
+   ]
+  },
+  {
+   "pair": "grade facts: schema.sql columns, OpenAPI GradeDefinition, import file",
+   "ok": true
+  },
+  {
+   "pair": "blueprint dependency table = gen_arch.DEPS (19 edges)",
+   "ok": true
+  },
+  {
+   "pair": "importlinter.ini generated from the same DEPS (19 edges)",
+   "ok": true
+  }
+ ]
+}

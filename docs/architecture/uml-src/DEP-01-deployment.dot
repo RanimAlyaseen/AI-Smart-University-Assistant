@@ -1,0 +1,37 @@
+digraph "DEP-01-deployment" {
+graph [fontname="DejaVu Sans", fontsize=15, labelloc=t, label="DEP-01 UML deployment diagram: demonstration topology and native development option (ADR-007, ADR-017)", rankdir=TB, nodesep=0.45, ranksep=0.6, ];
+node [fontname="DejaVu Sans", fontsize=9.5, color="#334E68"];
+edge [fontname="DejaVu Sans", fontsize=8.5, color="#486581", labeldistance=1.6, labelfontsize=8.5];
+compound=true;
+subgraph cluster_client { label="«device» Student / admin computer (or the demo machine itself)"; style="rounded"; color="#8899AA";
+  browser [shape=box3d, style=filled, fillcolor="#FFFFFF", label="«execution environment»\nWeb browser"];
+  spa_art [shape=note, style=filled, fillcolor="#E8EEF7", label="«artifact»\nSPA bundle (index.html, JS, CSS)"]; }
+subgraph cluster_demo { label="«device» Demo machine: RTX 5070 (8 GB VRAM), 16 GB RAM  (selected demonstration topology, ADR-017 pending)"; style="rounded"; color="#38556C";
+  subgraph cluster_docker { label="«execution environment» Docker Engine / Compose project sua  -  private network sua_internal"; style="rounded,filled"; fillcolor="#F4F9F4"; color="#8899AA";
+    caddy [shape=box3d, style=filled, fillcolor="#FFFFFF", label="«container» caddy\nports 443 (80 -> 443)\nONLY published service\ntls internal for https://localhost"];
+    api [shape=box3d, style=filled, fillcolor="#FFF4E0", label="«container» api\nuvicorn + FastAPI (Python 3.12)\nno published port"];
+    api_art [shape=note, style=filled, fillcolor="#FFF4E0", label="«artifact»\nbackend image (app/, alembic/)"];
+    dbc [shape=box3d, style=filled, fillcolor="#E6F3F5", label="«container» db\nPostgreSQL 16\nno published port\nvolume pgdata"];
+    olc [shape=box3d, style="filled,dashed", fillcolor="#FDEBEA", label="«container» ollama (Option B)\nGPU reservation, no ports:\nvolume ollama_models"];
+  }
+  olh [shape=box3d, style=filled, fillcolor="#FDEBEA", label="«execution environment» Ollama on host (Option A, recommended)\nbound to 127.0.0.1:11434 (or Docker bridge only)\nartifacts: qwen3:4b, qwen3:8b"];
+  gpu [shape=box3d, style=filled, fillcolor="#FFFFFF", label="«device» NVIDIA GPU\n8 GB VRAM"];
+  bak [shape=note, style=filled, fillcolor="#FFFFFF", label="«artifact»\npg_dump backups (7-day rotation)"];
+}
+subgraph cluster_dev { label="«device» Developer laptop (native development option)"; style="rounded,dashed"; color="#8899AA";
+  devapi [shape=box3d, style=filled, fillcolor="#FFF4E0", label="uvicorn --reload\n(native Python)"];
+  devol [shape=box3d, style=filled, fillcolor="#FDEBEA", label="Ollama native\nhttp://127.0.0.1:11434"];
+  devdb [shape=box3d, style=filled, fillcolor="#E6F3F5", label="PostgreSQL (Docker)\n127.0.0.1:5432 only"];
+  vite [shape=box3d, style=filled, fillcolor="#E8EEF7", label="Vite dev server\nhttp://localhost:5173"]; }
+browser -> caddy [label="HTTPS 443", arrowhead=none];
+spa_art -> browser [style=dashed, arrowhead=vee, label="«deploy»"];
+caddy -> api [label="HTTP /api/v1\n(internal)", arrowhead=none];
+api_art -> api [style=dashed, arrowhead=vee, label="«deploy»"];
+api -> dbc [label="PostgreSQL protocol 5432\n(internal)", arrowhead=none];
+api -> olh [label="HTTP host.docker.internal:11434\n(host-gateway, not public)", arrowhead=none];
+api -> olc [label="HTTP ollama:11434 (Option B)", style=dashed, arrowhead=none];
+olh -> gpu [arrowhead=none]; olc -> gpu [arrowhead=none, style=dashed];
+dbc -> bak [style=dashed, arrowhead=vee, label="pg_dump"];
+vite -> devapi [label="proxy /api", arrowhead=none]; devapi -> devol [label="HTTP 127.0.0.1:11434", arrowhead=none]; devapi -> devdb [arrowhead=none];
+"nd" [shape=note, style=filled, fillcolor="#FFF8DC", fontsize=8.5, label="Never published: PostgreSQL 5432 and Ollama 11434 (no ports: entries,\nno OLLAMA_HOST=0.0.0.0, host firewall blocks 11434 from other interfaces).\nPublic cloud hosting is not required by the brief (PA-15): local-first demo.\nBackup plan: second laptop with the same compose file + seeded database dump,\nassistant in degraded mode if no GPU (reported as degraded, not as RAG)."];
+}

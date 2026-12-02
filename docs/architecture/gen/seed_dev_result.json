@@ -1,0 +1,30 @@
+{
+ "published": [
+  [
+   "curriculum",
+   "SYN-SE-DEMO",
+   "synthetic-demo-2",
+   "DEV SEED - NOT HUMAN VERIFIED"
+  ],
+  [
+   "grading_scheme",
+   "ISU-GRADING",
+   "ba-v1.1-provisional-v0.2",
+   "DEV SEED - NOT HUMAN VERIFIED"
+  ],
+  [
+   "regulation",
+   "SYN-REG-EN",
+   "synthetic-demo-1",
+   "DEV SEED - NOT HUMAN VERIFIED"
+  ]
+ ],
+ "loaded": {
+  "students": 2,
+  "courses": 7,
+  "attempts": 8,
+  "slots": 3,
+  "completions": 1
+ },
+ "timetable_conflicts_seeded": 1
+}

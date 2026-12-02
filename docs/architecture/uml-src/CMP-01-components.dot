@@ -1,0 +1,60 @@
+digraph "CMP-01-components" {
+graph [fontname="DejaVu Sans", fontsize=15, labelloc=t, label="CMP-01 UML component diagram: provided and required interfaces (ADR-001, PA-01, PA-13)", rankdir=TB, nodesep=0.45, ranksep=0.6, splines=true, ranksep=0.55, nodesep=0.35];
+node [fontname="DejaVu Sans", fontsize=9.5, color="#334E68"];
+edge [fontname="DejaVu Sans", fontsize=8.5, color="#486581", labeldistance=1.6, labelfontsize=8.5];
+compound=true; newrank=true;
+subgraph cluster_client { label="«device» Browser"; style="rounded"; color="#8899AA";
+  spa [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#334E68" bgcolor="#E8EEF7"><tr><td align="left"><font point-size="8" color="#486581">&#171;component&#187;</font></td><td align="right">&#9636;</td></tr><tr><td colspan="2"><b>React SPA (TypeScript, Vite, Tailwind)</b></td></tr><tr><td colspan="2" align="left"><font point-size="8">&#9675;&#8212; UI routes; requires REST /api/v1</font></td></tr><tr><td colspan="2" align="left"><font point-size="7.5" color="#52606D">data: none (no persistent student data)</font></td></tr></table>>]; }
+subgraph cluster_api { label="«component» Backend API (FastAPI): one deployable, modular monolith"; style="rounded,filled"; fillcolor="#F7FAF7"; color="#8899AA";
+  l1 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#334E68" bgcolor="#E8EEF7"><tr><td align="left"><font point-size="8" color="#486581">&#171;component&#187;</font></td><td align="right">&#9636;</td></tr><tr><td colspan="2"><b>L1 API layer (routers, Pydantic, CSRF/Origin, ETag, problem+json)</b></td></tr><tr><td colspan="2" align="left"><font point-size="8">&#9675;&#8212; REST /api/v1 (OpenAPI 0.2.1)</font></td></tr><tr><td colspan="2" align="left"><font point-size="7.5" color="#52606D">data: none</font></td></tr></table>>];
+  w1 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#334E68" bgcolor="#FFF4E0"><tr><td align="left"><font point-size="8" color="#486581">&#171;component&#187;</font></td><td align="right">&#9636;</td></tr><tr><td colspan="2"><b>W1 Timetable change workflow</b></td></tr><tr><td colspan="2" align="left"><font point-size="8">&#9675;&#8212; timetable_change.save_slot()</font></td></tr><tr><td colspan="2" align="left"><font point-size="7.5" color="#52606D">data: none (orchestrates M4 then M10 in one transaction)</font></td></tr></table>>];
+  M1 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#334E68" bgcolor="#F0F5FA"><tr><td align="left"><font point-size="8" color="#486581">&#171;component&#187;</font></td><td align="right">&#9636;</td></tr><tr><td colspan="2"><b>M1 Identity and Access</b></td></tr><tr><td colspan="2" align="left"><font point-size="8">&#9675;&#8212; identity.public</font></td></tr><tr><td colspan="2" align="left"><font point-size="7.5" color="#52606D">data: user_account, auth_session</font></td></tr></table>>];
+  M2 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#334E68" bgcolor="#F0F5FA"><tr><td align="left"><font point-size="8" color="#486581">&#171;component&#187;</font></td><td align="right">&#9636;</td></tr><tr><td colspan="2"><b>M2 Student Profile</b></td></tr><tr><td colspan="2" align="left"><font point-size="8">&#9675;&#8212; profile.public</font></td></tr><tr><td colspan="2" align="left"><font point-size="7.5" color="#52606D">data: student_profile</font></td></tr></table>>];
+  M3 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#334E68" bgcolor="#F0F5FA"><tr><td align="left"><font point-size="8" color="#486581">&#171;component&#187;</font></td><td align="right">&#9636;</td></tr><tr><td colspan="2"><b>M3 Academic Records</b></td></tr><tr><td colspan="2" align="left"><font point-size="8">&#9675;&#8212; records.public</font></td></tr><tr><td colspan="2" align="left"><font point-size="7.5" color="#52606D">data: course_record, course_attempt, completion_record</font></td></tr></table>>];
+  M4 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#334E68" bgcolor="#F0F5FA"><tr><td align="left"><font point-size="8" color="#486581">&#171;component&#187;</font></td><td align="right">&#9636;</td></tr><tr><td colspan="2"><b>M4 Timetable</b></td></tr><tr><td colspan="2" align="left"><font point-size="8">&#9675;&#8212; timetable.public</font></td></tr><tr><td colspan="2" align="left"><font point-size="7.5" color="#52606D">data: timetable_slot, academic_period</font></td></tr></table>>];
+  M5 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#334E68" bgcolor="#F0F5FA"><tr><td align="left"><font point-size="8" color="#486581">&#171;component&#187;</font></td><td align="right">&#9636;</td></tr><tr><td colspan="2"><b>M5 Academic Reference</b></td></tr><tr><td colspan="2" align="left"><font point-size="8">&#9675;&#8212; reference.public</font></td></tr><tr><td colspan="2" align="left"><font point-size="7.5" color="#52606D">data: reference_version + 10 content tables</font></td></tr></table>>];
+  M6 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#334E68" bgcolor="#E5F2E7"><tr><td align="left"><font point-size="8" color="#486581">&#171;component&#187;</font></td><td align="right">&#9636;</td></tr><tr><td colspan="2"><b>M6 Academic Calculation</b></td></tr><tr><td colspan="2" align="left"><font point-size="8">&#9675;&#8212; calculation.public</font></td></tr><tr><td colspan="2" align="left"><font point-size="7.5" color="#52606D">data: (no tables; computes)</font></td></tr></table>>];
+  M7 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#334E68" bgcolor="#FDEBEA"><tr><td align="left"><font point-size="8" color="#486581">&#171;component&#187;</font></td><td align="right">&#9636;</td></tr><tr><td colspan="2"><b>M7 Knowledge Retrieval</b></td></tr><tr><td colspan="2" align="left"><font point-size="8">&#9675;&#8212; retrieval.public</font></td></tr><tr><td colspan="2" align="left"><font point-size="7.5" color="#52606D">data: (reads published regulation sections via M5)</font></td></tr></table>>];
+  M8 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#334E68" bgcolor="#FDEBEA"><tr><td align="left"><font point-size="8" color="#486581">&#171;component&#187;</font></td><td align="right">&#9636;</td></tr><tr><td colspan="2"><b>M8 AI Gateway</b></td></tr><tr><td colspan="2" align="left"><font point-size="8">&#9675;&#8212; ai_gateway.public</font></td></tr><tr><td colspan="2" align="left"><font point-size="7.5" color="#52606D">data: (no tables)</font></td></tr></table>>];
+  M9 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#334E68" bgcolor="#FDEBEA"><tr><td align="left"><font point-size="8" color="#486581">&#171;component&#187;</font></td><td align="right">&#9636;</td></tr><tr><td colspan="2"><b>M9 Assistant</b></td></tr><tr><td colspan="2" align="left"><font point-size="8">&#9675;&#8212; assistant.public</font></td></tr><tr><td colspan="2" align="left"><font point-size="7.5" color="#52606D">data: (no tables)</font></td></tr></table>>];
+  M10 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#334E68" bgcolor="#E5F2E7"><tr><td align="left"><font point-size="8" color="#486581">&#171;component&#187;</font></td><td align="right">&#9636;</td></tr><tr><td colspan="2"><b>M10 Study Planner</b></td></tr><tr><td colspan="2" align="left"><font point-size="8">&#9675;&#8212; planner.public</font></td></tr><tr><td colspan="2" align="left"><font point-size="7.5" color="#52606D">data: study_plan, study_session</font></td></tr></table>>];
+  M11 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#334E68" bgcolor="#F0F5FA"><tr><td align="left"><font point-size="8" color="#486581">&#171;component&#187;</font></td><td align="right">&#9636;</td></tr><tr><td colspan="2"><b>M11 Dashboard</b></td></tr><tr><td colspan="2" align="left"><font point-size="8">&#9675;&#8212; dashboard.public</font></td></tr><tr><td colspan="2" align="left"><font point-size="7.5" color="#52606D">data: (no tables; composes)</font></td></tr></table>>];
+  M12 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#334E68" bgcolor="#F0F5FA"><tr><td align="left"><font point-size="8" color="#486581">&#171;component&#187;</font></td><td align="right">&#9636;</td></tr><tr><td colspan="2"><b>M12 Security Events</b></td></tr><tr><td colspan="2" align="left"><font point-size="8">&#9675;&#8212; audit.public</font></td></tr><tr><td colspan="2" align="left"><font point-size="7.5" color="#52606D">data: security_event</font></td></tr></table>>];
+  { rank=same; l1; }
+  { rank=same; w1; M11; }
+  { rank=same; M10; }
+  { rank=same; M4; M6; M9; }
+  { rank=same; M2; M3; M7; }
+  { rank=same; M1; M5; }
+  { rank=same; M8; M12; }
+  l1 -> w1 [style=invis]; l1 -> M11 [style=invis];
+}
+db [shape=cylinder, style=filled, fillcolor="#E6F3F5", label="«component»\nPostgreSQL 16\n22 tables, FTS\nprovides: SQL (psycopg 3)"];
+olm [shape=component, style=filled, fillcolor="#FDEBEA", label="«component»\nOllama\nqwen3:4b | qwen3:8b\nprovides: HTTP /api/chat (private only)"];
+spa -> l1 [style=dashed, arrowhead=vee, penwidth=1.4, label="«use» REST /api/v1\nHTTPS via Caddy", lhead=cluster_api];
+w1 -> M4 [style=dashed, arrowhead=vee, color="#B07A1F", penwidth=1.6, label="1 save slot"];
+w1 -> M10 [style=dashed, arrowhead=vee, color="#B07A1F", penwidth=1.6, label="2 affected_saved_plan_ids"];
+M8 -> olm [style=dashed, arrowhead=vee, penwidth=1.4, label="«use» only M8\ncalls the provider"];
+M12 -> db [style=dotted, arrowhead=vee, color="#7B8794", ltail=cluster_api, label="«use» SQL: each module\naccesses only its own tables"];
+M1 -> M12 [style=dashed, arrowhead=vee, color="#486581"];
+M2 -> M5 [style=dashed, arrowhead=vee, color="#486581"];
+M3 -> M5 [style=dashed, arrowhead=vee, color="#486581"];
+M4 -> M3 [style=dashed, arrowhead=vee, color="#486581"];
+M4 -> M5 [style=dashed, arrowhead=vee, color="#486581"];
+M5 -> M12 [style=dashed, arrowhead=vee, color="#486581"];
+M6 -> M2 [style=dashed, arrowhead=vee, color="#486581"];
+M6 -> M3 [style=dashed, arrowhead=vee, color="#486581"];
+M6 -> M5 [style=dashed, arrowhead=vee, color="#486581"];
+M7 -> M5 [style=dashed, arrowhead=vee, color="#486581"];
+M9 -> M7 [style=dashed, arrowhead=vee, color="#486581"];
+M9 -> M8 [style=dashed, arrowhead=vee, color="#486581"];
+M10 -> M3 [style=dashed, arrowhead=vee, color="#486581"];
+M10 -> M4 [style=dashed, arrowhead=vee, color="#486581"];
+M10 -> M5 [style=dashed, arrowhead=vee, color="#486581"];
+M11 -> M3 [style=dashed, arrowhead=vee, color="#486581"];
+M11 -> M4 [style=dashed, arrowhead=vee, color="#486581"];
+M11 -> M6 [style=dashed, arrowhead=vee, color="#486581"];
+M11 -> M10 [style=dashed, arrowhead=vee, color="#486581"];
+"nc" [shape=note, style=filled, fillcolor="#FFF8DC", fontsize=8.5, label="Notation: &#9675;&#8212; = provided public interface; dashed arrow = required interface («use»), pointing at the provider.\nModules are layered by dependency depth: every arrow points downwards, so the 19 module edges are acyclic.\nW1 (PA-13) calls M4 then M10; no module imports W1, and M4 never calls M10.\nL1 routers call each module's public service and M1 current_principal()/require_role().\nChecked by import-linter: 15 contracts (gen/check_importlinter.py)."];
+{ rank=same; db; olm; nc; }
+}

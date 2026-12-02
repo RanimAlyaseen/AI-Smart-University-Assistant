@@ -1,0 +1,66 @@
+@startuml
+title SD-05 Study plan generation, revision and saving (FR-13, FR-14, BR-11, PA-05)
+autoactivate on
+skinparam shadowing false
+actor "Student" as u
+boundary "React SPA" as spa
+control "M10\nPlannerService" as s
+control "M5\nreference.public" as ref
+control "M4\ntimetable.public" as t
+control "M3\nrecords.public" as rec
+entity "Planner (L3, pure)" as eng
+database "PostgreSQL" as db
+spa -> s : POST /me/study-plans {period, dates, priorities}
+s --> spa : 201 StudyPlan(draft), ETag "1"
+u -> spa : Generate
+spa -> s : POST /me/study-plans/{id}/generate  If-Match: "1"
+s -> db : lock student; compare-and-update plan row_version = 1
+db --> s : ok | 0 rows
+alt 0 rows (stale)
+  s --> spa : 412 PRECONDITION_FAILED
+else duplicate course in priorities
+  s --> spa : 422 duplicate_course_priority
+else current version
+  s -> ref : get_period(period_id)
+  ref --> s : PeriodDTO
+  opt period has no dates
+    s --> spa : 422 PERIOD_DATES_REQUIRED
+  end
+  s -> t : busy_intervals(student, period)
+  t --> s : weekly class slots
+  s -> rec : list_current_courses(student, period)
+  rec --> s : courses
+  s -> eng : plan(dates, priorities, availability, classes, other saved sessions)
+  eng -> eng : merge availability windows (PA-11); subtract busy time
+  return
+  eng -> eng : explicit targets first, then weights; chronological placement
+  return
+  eng --> s : sessions, warnings (unmet_target, insufficient_time)
+  s -> db : replace draft sessions (bumps plan to "2")
+  db --> s : ok
+  s --> spa : 200 StudyPlan, ETag "2", warnings
+end
+spa --> u : proposed sessions and warnings
+opt student edits a session
+  spa -> s : PATCH .../sessions/{sid}  If-Match: "2"
+  s --> spa : 200, ETag "3" | 412 | 422 PLAN_CONFLICT (overlap)
+end
+u -> spa : Save
+spa -> s : POST /me/study-plans/{id}/save  If-Match: "3"
+s -> db : lock; validate sessions vs classes and other saved sessions
+alt session overlaps a class or another saved session
+  db --> s : conflict
+  s --> spa : 422 PLAN_CONFLICT
+else another saved plan overlaps these dates (exclusion constraint)
+  db --> s : exclusion_violation
+  s --> spa : 409 PLAN_PERIOD_OVERLAP
+else valid
+  db --> s : status = saved, row_version 4
+  s --> spa : 200 StudyPlan(saved), ETag "4"
+end
+spa --> u : saved, or the conflict to fix
+opt later revision
+  spa -> s : POST /me/study-plans/{id}/revise  If-Match: "4"
+  s --> spa : 200 StudyPlan(draft), ETag "5"
+end
+@enduml

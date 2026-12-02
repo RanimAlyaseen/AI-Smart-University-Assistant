@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1630" height="1236" viewBox="0 0 1630 1236">
+<rect width="1630" height="1236" fill="#FFFFFF"/>
+<text x="20" y="28" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#102A43">SD-06 Regulation question answering with RAG (FR-10 to FR-12, ADR-007, ADR-014)</text>
+<text x="20" y="46" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#486581">Only the question and public excerpts reach the model. Nothing is stored (PR-17). Only 'answered' with llm_grounded counts for FR-11.</text>
+<line x1="115" y1="122" x2="115" y2="1206" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<circle cx="115" cy="70" r="7" fill="none" stroke="#243B53" stroke-width="1.3"/><line x1="115" y1="77" x2="115" y2="94" stroke="#243B53" stroke-width="1.3"/><line x1="105" y1="83" x2="125" y2="83" stroke="#243B53" stroke-width="1.3"/><line x1="115" y1="94" x2="107" y2="105" stroke="#243B53" stroke-width="1.3"/><line x1="115" y1="94" x2="123" y2="105" stroke="#243B53" stroke-width="1.3"/>
+<text x="115" y="119" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">Student</text>
+<line x1="285" y1="122" x2="285" y2="1206" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="211.0" y="62" width="148" height="56" rx="4" fill="#E8EEF7" stroke="#334E68"/>
+<text x="285" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«boundary»</text>
+<text x="285" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">React SPA</text>
+<line x1="455" y1="122" x2="455" y2="1206" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="381.0" y="62" width="148" height="56" rx="4" fill="#FFF4E0" stroke="#334E68"/>
+<text x="455" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«control»</text>
+<text x="455" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M9</text>
+<text x="455" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">AssistantService</text>
+<line x1="625" y1="122" x2="625" y2="1206" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="551.0" y="62" width="148" height="56" rx="4" fill="#FFF4E0" stroke="#334E68"/>
+<text x="625" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«control»</text>
+<text x="625" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M7</text>
+<text x="625" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">retrieval.public</text>
+<line x1="795" y1="122" x2="795" y2="1206" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="721.0" y="62" width="148" height="56" rx="4" fill="#E6F3F5" stroke="#334E68"/>
+<text x="795" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«database»</text>
+<text x="795" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">PostgreSQL</text>
+<text x="795" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">(FTS)</text>
+<line x1="965" y1="122" x2="965" y2="1206" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="891.0" y="62" width="148" height="56" rx="4" fill="#FFF4E0" stroke="#334E68"/>
+<text x="965" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«control»</text>
+<text x="965" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M8 LLMProvider</text>
+<text x="965" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">OllamaAdapter</text>
+<line x1="1135" y1="122" x2="1135" y2="1206" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="1061.0" y="62" width="148" height="56" rx="4" fill="#FDEBEA" stroke="#334E68"/>
+<text x="1135" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«external»</text>
+<text x="1135" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">Ollama</text>
+<text x="1135" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">qwen3 (local)</text>
+<line x1="1305" y1="122" x2="1305" y2="1206" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="1231.0" y="62" width="148" height="56" rx="4" fill="#E5F2E7" stroke="#334E68"/>
+<text x="1305" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«entity»</text>
+<text x="1305" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">ClaimValidator</text>
+<text x="1305" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">(deterministic)</text>
+<rect x="193" y="888" width="364" height="202" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M193,888 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="199" y="901" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">alt</text>
+<line x1="193" y1="944" x2="557" y2="944" stroke="#7B8794" stroke-dasharray="6,4"/>
+<line x1="193" y1="1000" x2="557" y2="1000" stroke="#7B8794" stroke-dasharray="6,4"/>
+<rect x="201" y="748" width="1198" height="356" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M201,748 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="207" y="761" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">alt</text>
+<line x1="201" y1="804" x2="1399" y2="804" stroke="#7B8794" stroke-dasharray="6,4"/>
+<rect x="209" y="548" width="1182" height="570" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M209,548 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="215" y="561" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">alt</text>
+<line x1="209" y1="664" x2="1391" y2="664" stroke="#7B8794" stroke-dasharray="6,4"/>
+<rect x="217" y="408" width="1166" height="724" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M217,408 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="223" y="421" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">alt</text>
+<line x1="217" y1="464" x2="1383" y2="464" stroke="#7B8794" stroke-dasharray="6,4"/>
+<rect x="225" y="208" width="1150" height="938" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M225,208 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="231" y="221" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">alt</text>
+<line x1="225" y1="264" x2="1375" y2="264" stroke="#7B8794" stroke-dasharray="6,4"/>
+<rect x="450" y="192" width="10" height="54" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="790" y="332" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="302" width="10" height="90" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="450" y="192" width="10" height="254" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1130" y="532" width="10" height="54" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="960" y="502" width="10" height="114" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="450" y="192" width="10" height="454" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1130" y="532" width="10" height="170" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="960" y="502" width="10" height="230" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="450" y="192" width="10" height="594" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1300" y="842" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="450" y="192" width="10" height="734" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="450" y="192" width="10" height="790" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="460" y="1042" width="10" height="14" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="450" y="192" width="10" height="884" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="280" y="162" width="10" height="1014" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<text x="197.5" y="157.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">ask a question</text>
+<line x1="115.0" y1="162.0" x2="280.0" y2="162.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="271.0,157.0 280.0,162.0 271.0,167.0" fill="#334E68"/>
+<text x="370.0" y="187.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">POST /assistant/questions {question, language}  X-CSRF-Token</text>
+<line x1="290.0" y1="192.0" x2="450.0" y2="192.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="441.0,187.0 450.0,192.0 441.0,197.0" fill="#334E68"/>
+<text x="283.0" y="221.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[e-mail, 11-digit or student-number pattern]</text>
+<text x="370.0" y="241.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">422 PERSONAL_DATA_DETECTED (nothing sent to the model)</text>
+<line x1="450.0" y1="246.0" x2="290.0" y2="246.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="299.0,241.0 290.0,246.0 299.0,251.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="233.0" y="277.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[question accepted]</text>
+<text x="540.0" y="297.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">search(question, language, k=6)</text>
+<line x1="460.0" y1="302.0" x2="620.0" y2="302.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="611.0,297.0 620.0,302.0 611.0,307.0" fill="#334E68"/>
+<text x="710.0" y="327.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">OR query over lexemes; published, in-force versions only; ts_rank_cd</text>
+<line x1="630.0" y1="332.0" x2="790.0" y2="332.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="781.0,327.0 790.0,332.0 781.0,337.0" fill="#334E68"/>
+<text x="710.0" y="357.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">ranked sections</text>
+<line x1="790.0" y1="362.0" x2="630.0" y2="362.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,357.0 630.0,362.0 639.0,367.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="540.0" y="387.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">candidates &gt;= tau</text>
+<line x1="620.0" y1="392.0" x2="460.0" y2="392.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,387.0 460.0,392.0 469.0,397.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="275.0" y="421.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[no candidate &gt;= tau]</text>
+<text x="370.0" y="441.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">200 insufficient_evidence, generation_mode=none</text>
+<line x1="450.0" y1="446.0" x2="290.0" y2="446.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="299.0,441.0 290.0,446.0 299.0,451.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="225.0" y="477.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[candidates S1..S6]</text>
+<text x="710.0" y="497.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">generate_structured(messages, output_schema, timeout=30 s)</text>
+<line x1="460.0" y1="502.0" x2="960.0" y2="502.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="951.0,497.0 960.0,502.0 951.0,507.0" fill="#334E68"/>
+<text x="1050.0" y="527.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">POST /api/chat {format: schema, stream: false, temperature 0, think false}</text>
+<line x1="970.0" y1="532.0" x2="1130.0" y2="532.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1121.0,527.0 1130.0,532.0 1121.0,537.0" fill="#334E68"/>
+<text x="267.0" y="561.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[timeout, connection refused, model missing, invalid JSON after retry]</text>
+<text x="1050.0" y="581.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">error / no response</text>
+<line x1="1130.0" y1="586.0" x2="970.0" y2="586.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="979.0,581.0 970.0,586.0 979.0,591.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="710.0" y="611.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">ProviderUnavailable(reason)</text>
+<line x1="960.0" y1="616.0" x2="460.0" y2="616.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,611.0 460.0,616.0 469.0,621.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="370.0" y="641.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">200 degraded_cited_passages: retrieved_passages P1..P3, no generated text</text>
+<line x1="450.0" y1="646.0" x2="290.0" y2="646.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="299.0,641.0 290.0,646.0 299.0,651.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="217.0" y="677.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[valid JSON]</text>
+<text x="1050.0" y="697.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">{status, claims[], conflict?}</text>
+<line x1="1130.0" y1="702.0" x2="970.0" y2="702.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="979.0,697.0 970.0,702.0 979.0,707.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="710.0" y="727.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">model output</text>
+<line x1="960.0" y1="732.0" x2="460.0" y2="732.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,727.0 460.0,732.0 469.0,737.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="259.0" y="761.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[model status = clarification_needed (ambiguous question)]</text>
+<text x="370.0" y="781.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">200 clarification_needed, llm_grounded, clarification_question; no claims, citations or passages</text>
+<line x1="450.0" y1="786.0" x2="290.0" y2="786.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="299.0,781.0 290.0,786.0 299.0,791.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="209.0" y="817.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[model returned claims, or insufficient]</text>
+<text x="880.0" y="837.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">validate(claims, supplied sections)</text>
+<line x1="460.0" y1="842.0" x2="1300.0" y2="842.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1291.0,837.0 1300.0,842.0 1291.0,847.0" fill="#334E68"/>
+<text x="880.0" y="867.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">citation integrity, verbatim quotes, numbers, conflict check</text>
+<line x1="1300.0" y1="872.0" x2="460.0" y2="872.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,867.0 460.0,872.0 469.0,877.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="251.0" y="901.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[any check fails, or model says insufficient]</text>
+<text x="370.0" y="921.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">200 insufficient_evidence, generation_mode=llm_grounded</text>
+<line x1="450.0" y1="926.0" x2="290.0" y2="926.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="299.0,921.0 290.0,926.0 299.0,931.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="201.0" y="957.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[verified conflict between two applicable sections]</text>
+<text x="370.0" y="977.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">200 conflicting_evidence + both citations</text>
+<line x1="450.0" y1="982.0" x2="290.0" y2="982.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="299.0,977.0 290.0,982.0 299.0,987.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="201.0" y="1013.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[all claims valid]</text>
+<polyline points="460,1030 488,1030 488,1046 470,1046" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="479,1041 470,1046 479,1051" fill="#334E68"/>
+<text x="494.0" y="1036.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">answer_text = join(claim [C1, C2])</text>
+<text x="370.0" y="1071.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">200 answered, llm_grounded, citations, advisory</text>
+<line x1="450.0" y1="1076.0" x2="290.0" y2="1076.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="299.0,1071.0 290.0,1076.0 299.0,1081.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="197.5" y="1171.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">answer with citations, a clarification question, or an insufficiency / degraded banner</text>
+<line x1="280.0" y1="1176.0" x2="115.0" y2="1176.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="124.0,1171.0 115.0,1176.0 124.0,1181.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+</svg>

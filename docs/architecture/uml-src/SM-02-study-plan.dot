@@ -1,0 +1,23 @@
+digraph "SM-02-study-plan" {
+graph [fontname="DejaVu Sans", fontsize=15, labelloc=t, label="SM-02 Study plan lifecycle (FR-13, FR-14, BR-11, PA-05)", rankdir=LR, nodesep=0.45, ranksep=0.6, ];
+node [fontname="DejaVu Sans", fontsize=9.5, color="#334E68"];
+edge [fontname="DejaVu Sans", fontsize=8.5, color="#486581", labeldistance=1.6, labelfontsize=8.5];
+node [shape=box, style="rounded,filled", fillcolor="#F0F5FA", fontsize=10];
+init [shape=circle, width=0.22, label="", style=filled, fillcolor="#102A43"];
+final [shape=doublecircle, width=0.18, label="", style=filled, fillcolor="#102A43"];
+subgraph cluster_draft { label="Draft"; style="rounded"; color="#8899AA";
+  editing [label="Editing\ndo: sessions editable"]; }
+subgraph cluster_saved { label="Saved (sessions read-only; revalidated on every read)"; style="rounded"; color="#8899AA";
+  valid [label="Valid\nrevalidation.status = valid", fillcolor="#E5F2E7"];
+  stale [label="Stale\nrevalidation.status =\nconflicts_with_current_timetable", fillcolor="#FDEBEA"]; }
+init -> editing [label="create [period has dates]"];
+editing -> editing [label="generate | add/edit/remove session\n[If-Match current; no overlap inside plan]\n/ row_version++"];
+editing -> valid [label="save [If-Match current and no overlap with classes,\nother saved sessions or another saved plan's dates]"];
+valid -> stale [label="timetable slot added or moved\n(detected on read; W1 reports plan id)"];
+stale -> valid [label="timetable change undone\n(detected on read)"];
+valid -> editing [label="revise [If-Match current]"];
+stale -> editing [label="revise [If-Match current]\n(UI offers regenerate)"];
+editing -> final [label="delete [If-Match current]"];
+valid -> final [label="delete"];
+"inv2" [shape=note, style=filled, fillcolor="#FFF8DC", fontsize=8.5, label="Invalid (state unchanged):\n- edit sessions while Saved -> 409 (revise first)\n- save with an overlap -> 422 PLAN_CONFLICT\n- save when another saved plan overlaps the dates -> 409 PLAN_PERIOD_OVERLAP\n- duplicate course in priorities -> 422\n- stale If-Match -> 412; missing -> 428\nValid/Stale are derived, not stored (ADR-010)."];
+}

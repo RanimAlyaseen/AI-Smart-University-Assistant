@@ -1,0 +1,116 @@
+{
+ "python": "3.13.18",
+ "machine": "x86_64",
+ "cases": [
+  {
+   "case": "16 completed compulsory courses (flat)",
+   "current": {
+    "status": "estimated_satisfied",
+    "expected": "estimated_satisfied",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 0.2
+   }
+  },
+  {
+   "case": "18 completed compulsory courses (flat)",
+   "current": {
+    "status": "estimated_satisfied",
+    "expected": "estimated_satisfied",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 0.23
+   }
+  },
+  {
+   "case": "20 completed compulsory courses (flat)",
+   "current": {
+    "status": "estimated_satisfied",
+    "expected": "estimated_satisfied",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 0.26
+   }
+  },
+  {
+   "case": "40 completed compulsory courses (flat)",
+   "current": {
+    "status": "estimated_satisfied",
+    "expected": "estimated_satisfied",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 0.54
+   }
+  },
+  {
+   "case": "60 completed compulsory courses (flat)",
+   "current": {
+    "status": "estimated_satisfied",
+    "expected": "estimated_satisfied",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 0.96
+   }
+  },
+  {
+   "case": "realistic 40+16+1 courses, overlapping tracks, all requirements met",
+   "current": {
+    "status": "estimated_satisfied",
+    "expected": "estimated_satisfied",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 1.44
+   }
+  },
+  {
+   "case": "realistic 40+16+1 courses, overlapping tracks, equivalencies, complete",
+   "current": {
+    "status": "unresolved",
+    "expected": "unresolved",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 2.29
+   }
+  },
+  {
+   "case": "realistic 40+16+1 courses, 5 missing, 3 unresolved electives",
+   "current": {
+    "status": "unresolved",
+    "expected": "unresolved",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 2.3
+   }
+  },
+  {
+   "case": "realistic 60+16+1 courses, overlapping tracks, all requirements met",
+   "current": {
+    "status": "estimated_satisfied",
+    "expected": "estimated_satisfied",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 2.39
+   }
+  },
+  {
+   "case": "realistic 60+16+1 courses, overlapping tracks, equivalencies, complete",
+   "current": {
+    "status": "unresolved",
+    "expected": "unresolved",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 2.68
+   }
+  },
+  {
+   "case": "realistic 60+16+1 courses, 5 missing, 3 unresolved electives",
+   "current": {
+    "status": "unresolved",
+    "expected": "unresolved",
+    "correct": true,
+    "search_limit_requirements": 0,
+    "best_of_5_ms": 2.51
+   }
+  }
+ ]
+}

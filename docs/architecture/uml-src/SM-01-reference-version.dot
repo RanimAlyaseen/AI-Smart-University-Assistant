@@ -1,0 +1,20 @@
+digraph "SM-01-reference-version" {
+graph [fontname="DejaVu Sans", fontsize=15, labelloc=t, label="SM-01 Academic reference version lifecycle (FR-15, ADR-009, ADR-021)", rankdir=TB, nodesep=0.45, ranksep=0.6, ];
+node [fontname="DejaVu Sans", fontsize=9.5, color="#334E68"];
+edge [fontname="DejaVu Sans", fontsize=8.5, color="#486581", labeldistance=1.6, labelfontsize=8.5];
+node [shape=box, style="rounded,filled", fillcolor="#F0F5FA", fontsize=10];
+init [shape=circle, width=0.22, label="", style=filled, fillcolor="#102A43"];
+final [shape=doublecircle, width=0.18, label="", style=filled, fillcolor="#102A43"];
+draft [label="Draft\nentry / row_version = 1\ndo: content editable"];
+verified [label="Verified\ncontent frozen\nverifier + evidence recorded"];
+published [label="Published\nimmutable; visible to M2, M3, M6, M7\none per (kind, reference_key)", fillcolor="#E5F2E7"];
+archived [label="Archived\nhistorical; results keep their stamp", fillcolor="#EFEFEF"];
+init -> draft [label="create / import / copy"];
+draft -> draft [label="edit content [If-Match current]\n/ row_version++"];
+draft -> verified [label="verify [valid content and\nverifier, evidence, citation, confirmed\nand If-Match current]"];
+verified -> draft [label="return_to_draft [If-Match current]"];
+verified -> published [label="publish [If-Match current]\n/ archive previous published of same key\n(same transaction)"];
+published -> archived [label="archive [If-Match current]\nor another version of the key is published"];
+draft -> final [label="delete [If-Match current]"];
+"inv1" [shape=note, style=filled, fillcolor="#FFF8DC", fontsize=8.5, label="Invalid transitions (rejected, state unchanged):\n- edit content when not Draft -> 409 (database trigger)\n- publish when not Verified -> 409\n- verify when not Draft -> 409\n- any action with stale If-Match -> 412; without If-Match -> 428\n- concurrent publish of one key -> 409 (unique index)\n- student role -> 403\nEvery accepted transition writes security_event reference_version_changed."];
+}

@@ -1,0 +1,74 @@
+digraph ERD {
+graph [rankdir=LR, fontname="Helvetica", fontsize=20, labelloc=t, nodesep=0.35, ranksep=1.1, pad=0.3,
+ label="AI Smart University Assistant - Physical ERD overview V0.2 (tables and foreign keys; crow foot = many, bar = one, 1:1 labelled)"];
+node [shape=plain, fontname="Helvetica", fontsize=10]; edge [color="#5A6B7B", arrowhead=crow, arrowtail=tee, dir=both, penwidth=1.1];
+subgraph "cluster_M1" { label="M1 Identity and Access"; fontsize=14; style="rounded,filled"; fillcolor="#E8EEF7"; color="#8899AA";
+"user_account" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>user_account</b></font></td></tr></table>>];
+"auth_session" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>auth_session</b></font></td></tr></table>>];
+}
+subgraph "cluster_M2" { label="M2 Student Profile"; fontsize=14; style="rounded,filled"; fillcolor="#EAF4EA"; color="#8899AA";
+"student_profile" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>student_profile</b></font></td></tr></table>>];
+}
+subgraph "cluster_M3" { label="M3 Academic Records"; fontsize=14; style="rounded,filled"; fillcolor="#FFF4E0"; color="#8899AA";
+"course_record" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>course_record</b></font></td></tr></table>>];
+"course_attempt" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>course_attempt</b></font></td></tr></table>>];
+"completion_record" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>completion_record</b></font></td></tr></table>>];
+}
+subgraph "cluster_M4" { label="M4 Timetable"; fontsize=14; style="rounded,filled"; fillcolor="#F3E9F7"; color="#8899AA";
+"timetable_slot" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>timetable_slot</b></font></td></tr></table>>];
+}
+subgraph "cluster_M5" { label="M5 Academic Reference"; fontsize=14; style="rounded,filled"; fillcolor="#E6F3F5"; color="#8899AA";
+"academic_period" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>academic_period</b></font></td></tr></table>>];
+"reference_version" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>reference_version</b></font></td></tr></table>>];
+"grading_policy" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>grading_policy</b></font></td></tr></table>>];
+"grade_definition" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>grade_definition</b></font></td></tr></table>>];
+"curriculum" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>curriculum</b></font></td></tr></table>>];
+"curriculum_course" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>curriculum_course</b></font></td></tr></table>>];
+"elective_group" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>elective_group</b></font></td></tr></table>>];
+"elective_group_course" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>elective_group_course</b></font></td></tr></table>>];
+"curriculum_requirement" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>curriculum_requirement</b></font></td></tr></table>>];
+"course_equivalency" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>course_equivalency</b></font></td></tr></table>>];
+"regulation_document" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>regulation_document</b></font></td></tr></table>>];
+"regulation_section" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>regulation_section</b></font></td></tr></table>>];
+}
+subgraph "cluster_M10" { label="M10 Study Planner"; fontsize=14; style="rounded,filled"; fillcolor="#FDEBEA"; color="#8899AA";
+"study_plan" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>study_plan</b></font></td></tr></table>>];
+"study_session" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>study_session</b></font></td></tr></table>>];
+}
+subgraph "cluster_M12" { label="M12 Security Events"; fontsize=14; style="rounded,filled"; fillcolor="#EFEFEF"; color="#8899AA";
+"security_event" [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white"><tr><td bgcolor="#2F4A66"><font color="white"><b>security_event</b></font></td></tr></table>>];
+}
+"user_account" -> "auth_session" [tooltip="auth_session(user_id) -> user_account"];
+"reference_version" -> "reference_version" [tooltip="reference_version(supersedes_id) -> reference_version"];
+"user_account" -> "reference_version" [tooltip="reference_version(verified_by) -> user_account"];
+"user_account" -> "reference_version" [tooltip="reference_version(published_by) -> user_account"];
+"user_account" -> "reference_version" [tooltip="reference_version(created_by) -> user_account"];
+"reference_version" -> "grading_policy" [tooltip="grading_policy(reference_version_id) -> reference_version", arrowhead=tee, label="1:1", fontsize=9];
+"user_account" -> "student_profile" [tooltip="student_profile(student_id) -> user_account", arrowhead=tee, label="1:1", fontsize=9];
+"reference_version" -> "grade_definition" [tooltip="grade_definition(reference_version_id) -> reference_version"];
+"reference_version" -> "curriculum" [tooltip="curriculum(reference_version_id) -> reference_version", arrowhead=tee, label="1:1", fontsize=9];
+"reference_version" -> "student_profile" [tooltip="student_profile(curriculum_version_id) -> reference_version"];
+"reference_version" -> "curriculum_course" [tooltip="curriculum_course(reference_version_id) -> reference_version"];
+"reference_version" -> "elective_group" [tooltip="elective_group(reference_version_id) -> reference_version"];
+"elective_group" -> "elective_group_course" [tooltip="elective_group_course(reference_version_id,elective_group_id) -> elective_group"];
+"curriculum_course" -> "elective_group_course" [tooltip="elective_group_course(reference_version_id,course_code) -> curriculum_course"];
+"reference_version" -> "curriculum_requirement" [tooltip="curriculum_requirement(reference_version_id) -> reference_version"];
+"curriculum_course" -> "curriculum_requirement" [tooltip="curriculum_requirement(reference_version_id,course_code) -> curriculum_course"];
+"elective_group" -> "curriculum_requirement" [tooltip="curriculum_requirement(reference_version_id,elective_group_id) -> elective_group"];
+"reference_version" -> "course_equivalency" [tooltip="course_equivalency(reference_version_id) -> reference_version"];
+"curriculum_course" -> "course_equivalency" [tooltip="course_equivalency(reference_version_id,to_course_code) -> curriculum_course"];
+"reference_version" -> "regulation_document" [tooltip="regulation_document(reference_version_id) -> reference_version", arrowhead=tee, label="1:1", fontsize=9];
+"regulation_document" -> "regulation_section" [tooltip="regulation_section(reference_version_id) -> regulation_document"];
+"user_account" -> "course_record" [tooltip="course_record(student_id) -> user_account"];
+"academic_period" -> "timetable_slot" [tooltip="timetable_slot(academic_period_id) -> academic_period"];
+"academic_period" -> "course_attempt" [tooltip="course_attempt(academic_period_id) -> academic_period"];
+"course_record" -> "course_attempt" [tooltip="course_attempt(student_id,course_record_id) -> course_record"];
+"course_record" -> "timetable_slot" [tooltip="timetable_slot(student_id,course_record_id) -> course_record"];
+"user_account" -> "completion_record" [tooltip="completion_record(student_id) -> user_account"];
+"reference_version" -> "completion_record" [tooltip="completion_record(curriculum_version_id) -> reference_version"];
+"user_account" -> "study_plan" [tooltip="study_plan(student_id) -> user_account"];
+"academic_period" -> "study_plan" [tooltip="study_plan(academic_period_id) -> academic_period"];
+"study_plan" -> "study_session" [tooltip="study_session(student_id,study_plan_id) -> study_plan"];
+"course_record" -> "study_session" [tooltip="study_session(student_id,course_record_id) -> course_record"];
+"user_account" -> "security_event" [tooltip="security_event(actor_user_id) -> user_account"];
+}

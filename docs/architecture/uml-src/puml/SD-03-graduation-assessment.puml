@@ -1,0 +1,52 @@
+@startuml
+title SD-03 Graduation assessment (FR-09, PA-04, PA-12, PA-17, PA-18)
+autoactivate on
+skinparam shadowing false
+actor "Student" as u
+boundary "React SPA" as spa
+control "M6\nCalculationService" as c
+control "M2\nprofile.public" as p
+control "M5\nreference.public" as ref
+control "M3\nrecords.public" as rec
+entity "GpaEngine (L3)" as g
+entity "GraduationEngine (L3)" as ge
+u -> spa : open graduation page
+spa -> c : GET /me/graduation-assessment (via M6 router)
+c -> p : get_pinned_curriculum_version_id(student_id)
+p --> c : version_id | none
+alt no curriculum pinned, or version not published/archived
+  c --> spa : 200 status=unavailable (no_curriculum_selected)
+else curriculum pinned
+  c -> ref : get_curriculum(version_id)
+  ref --> c : CurriculumDTO: courses, groups, requirements, equivalencies
+  c -> rec : list_attempts(student_id)
+  rec --> c : attempts
+  c -> rec : list_completions(student_id, version_id)
+  rec --> c : records for this version; others flagged
+  c -> g : compute_gpa(...) then meets_minimum(gpa, min_gpa)
+  g --> c : satisfied | outstanding | unresolved
+  c -> ge : assess(curriculum, outcomes, completions, gpa_check)
+  ge -> ge : exclude credit = not_eligible (ineligible ECTS, PA-17)
+  return
+  ge -> ge : map equivalencies to canonical codes; ignore duplicate credit
+  return
+  ge -> ge : split eligibility graph into components (PA-12)
+  return
+  loop each component
+    alt one requirement, or every course fits only one requirement
+      ge -> ge : assign directly
+      return
+    else overlapping groups
+      ge -> ge : exact memoised search (node budget)
+      return
+    end
+  end
+  ge -> ge : one witness maximising (met if unresolved count, met with certain only)
+  return
+  ge -> ge : status of each requirement read from the witness (PA-18)
+  return
+  ge --> c : requirements + allocated_course_codes, credit_progress, ignored records
+  c --> spa : 200 GraduationAssessment: estimated_satisfied | outstanding | unresolved
+end
+spa --> u : requirement list, progress bar from certain credits only
+@enduml

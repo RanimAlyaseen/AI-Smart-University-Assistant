@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="1310" viewBox="0 0 1460 1310">
+<rect width="1460" height="1310" fill="#FFFFFF"/>
+<text x="20" y="28" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#102A43">SD-07 Academic reference verification and publication (FR-15, ADR-009, ADR-021)</text>
+<text x="20" y="46" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#486581">Published content is immutable in the database. Corrections use a new draft version (copy), then verify and publish again.</text>
+<line x1="115" y1="122" x2="115" y2="1280" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<circle cx="115" cy="70" r="7" fill="none" stroke="#243B53" stroke-width="1.3"/><line x1="115" y1="77" x2="115" y2="94" stroke="#243B53" stroke-width="1.3"/><line x1="105" y1="83" x2="125" y2="83" stroke="#243B53" stroke-width="1.3"/><line x1="115" y1="94" x2="107" y2="105" stroke="#243B53" stroke-width="1.3"/><line x1="115" y1="94" x2="123" y2="105" stroke="#243B53" stroke-width="1.3"/>
+<text x="115" y="119" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">Administrator</text>
+<line x1="285" y1="122" x2="285" y2="1280" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="211.0" y="62" width="148" height="56" rx="4" fill="#E8EEF7" stroke="#334E68"/>
+<text x="285" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«boundary»</text>
+<text x="285" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">React SPA</text>
+<text x="285" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">admin pages</text>
+<line x1="455" y1="122" x2="455" y2="1280" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="381.0" y="62" width="148" height="56" rx="4" fill="#E8EEF7" stroke="#334E68"/>
+<text x="455" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«boundary»</text>
+<text x="455" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M5 admin</text>
+<text x="455" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">api router</text>
+<line x1="625" y1="122" x2="625" y2="1280" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="551.0" y="62" width="148" height="56" rx="4" fill="#FFF4E0" stroke="#334E68"/>
+<text x="625" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«control»</text>
+<text x="625" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M5</text>
+<text x="625" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">ReferenceService</text>
+<line x1="795" y1="122" x2="795" y2="1280" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="721.0" y="62" width="148" height="56" rx="4" fill="#E5F2E7" stroke="#334E68"/>
+<text x="795" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«entity»</text>
+<text x="795" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">ContentValidator</text>
+<line x1="965" y1="122" x2="965" y2="1280" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="891.0" y="62" width="148" height="56" rx="4" fill="#E6F3F5" stroke="#334E68"/>
+<text x="965" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«database»</text>
+<text x="965" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">PostgreSQL</text>
+<line x1="1135" y1="122" x2="1135" y2="1280" stroke="#9FB3C8" stroke-dasharray="4,4"/>
+<rect x="1061.0" y="62" width="148" height="56" rx="4" fill="#FFF4E0" stroke="#334E68"/>
+<text x="1135" y="76" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#486581">«control»</text>
+<text x="1135" y="91" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">M12</text>
+<text x="1135" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="bold" fill="#102A43">audit.public</text>
+<rect x="387" y="472" width="826" height="224" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M387,472 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="393" y="485" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">alt</text>
+<line x1="387" y1="528" x2="1213" y2="528" stroke="#7B8794" stroke-dasharray="6,4"/>
+<line x1="387" y1="584" x2="1213" y2="584" stroke="#7B8794" stroke-dasharray="6,4"/>
+<rect x="395" y="332" width="810" height="378" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M395,332 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="401" y="345" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">alt</text>
+<line x1="395" y1="388" x2="1205" y2="388" stroke="#7B8794" stroke-dasharray="6,4"/>
+<rect x="395" y="906" width="810" height="314" fill="none" stroke="#7B8794" stroke-width="1"/>
+<path d="M395,906 h46 v12 l-7,7 h-39 z" fill="#E4E7EB" stroke="#7B8794" stroke-width="0.8"/>
+<text x="401" y="919" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#102A43">alt</text>
+<line x1="395" y1="992" x2="1205" y2="992" stroke="#7B8794" stroke-dasharray="6,4"/>
+<line x1="395" y1="1078" x2="1205" y2="1078" stroke="#7B8794" stroke-dasharray="6,4"/>
+<rect x="790" y="286" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="256" width="10" height="114" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="960" y="426" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="256" width="10" height="254" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="256" width="10" height="310" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1130" y="622" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="256" width="10" height="426" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="450" y="192" width="10" height="548" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="965" y="890" width="10" height="54" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="830" width="10" height="144" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="965" y="890" width="10" height="140" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="830" width="10" height="230" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="965" y="890" width="10" height="226" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="1130" y="1146" width="10" height="30" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="620" y="830" width="10" height="376" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="450" y="800" width="10" height="450" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="285" y="770" width="10" height="490" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="280" y="162" width="10" height="1098" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<rect x="960" y="860" width="10" height="400" fill="#D9E2EC" stroke="#334E68" stroke-width="0.8"/>
+<text x="197.5" y="157.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">compare draft with the official source; Verify</text>
+<line x1="115.0" y1="162.0" x2="280.0" y2="162.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="271.0,157.0 280.0,162.0 271.0,167.0" fill="#334E68"/>
+<text x="370.0" y="187.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">POST /admin/reference-versions/{id}/verify  If-Match: "7" {verifier, evidence, citation, confirmed}</text>
+<line x1="290.0" y1="192.0" x2="450.0" y2="192.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="441.0,187.0 450.0,192.0 441.0,197.0" fill="#334E68"/>
+<path d="M467,204 h242.8 l8,8 v14 h-250.8 z" fill="#FFF8DC" stroke="#B7950B" stroke-width="0.8"/>
+<text x="474.0" y="219.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="normal" font-style="normal" fill="#5C4813" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">require_role(admin); students get 403</text>
+<text x="540.0" y="251.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">verify(id, expected=7, evidence)</text>
+<line x1="460.0" y1="256.0" x2="620.0" y2="256.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="611.0,251.0 620.0,256.0 611.0,261.0" fill="#334E68"/>
+<text x="710.0" y="281.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">validate(content)</text>
+<line x1="630.0" y1="286.0" x2="790.0" y2="286.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="781.0,281.0 790.0,286.0 781.0,291.0" fill="#334E68"/>
+<text x="710.0" y="311.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">report (errors, provisional and unresolved counts)</text>
+<line x1="790.0" y1="316.0" x2="630.0" y2="316.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,311.0 630.0,316.0 639.0,321.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="453.0" y="345.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[validation errors, or confirmation missing]</text>
+<text x="540.0" y="365.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">422</text>
+<line x1="620.0" y1="370.0" x2="460.0" y2="370.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,365.0 460.0,370.0 469.0,375.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="403.0" y="401.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[valid]</text>
+<text x="795.0" y="421.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">UPDATE reference_version SET status='verified', verified_* WHERE id AND status='draft' AND row_version=7</text>
+<line x1="630.0" y1="426.0" x2="960.0" y2="426.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="951.0,421.0 960.0,426.0 951.0,431.0" fill="#334E68"/>
+<text x="795.0" y="451.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">1 row | 0 rows</text>
+<line x1="960.0" y1="456.0" x2="630.0" y2="456.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,451.0 630.0,456.0 639.0,461.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="445.0" y="485.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[0 rows, version changed]</text>
+<text x="540.0" y="505.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">412</text>
+<line x1="620.0" y1="510.0" x2="460.0" y2="510.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,505.0 460.0,510.0 469.0,515.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="395.0" y="541.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[0 rows, not a draft]</text>
+<text x="540.0" y="561.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">409 INVALID_STATE_TRANSITION</text>
+<line x1="620.0" y1="566.0" x2="460.0" y2="566.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,561.0 460.0,566.0 469.0,571.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="395.0" y="597.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[1 row]</text>
+<text x="880.0" y="617.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">record(reference_version_changed, verified)</text>
+<line x1="630.0" y1="622.0" x2="1130.0" y2="622.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1121.0,617.0 1130.0,622.0 1121.0,627.0" fill="#334E68"/>
+<text x="880.0" y="647.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">ok</text>
+<line x1="1130.0" y1="652.0" x2="630.0" y2="652.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,647.0 630.0,652.0 639.0,657.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="540.0" y="677.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">ReferenceVersion(verified), ETag "8"</text>
+<line x1="620.0" y1="682.0" x2="460.0" y2="682.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,677.0 460.0,682.0 469.0,687.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="370.0" y="735.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">200 | 409 | 412 | 422</text>
+<line x1="450.0" y1="740.0" x2="290.0" y2="740.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="299.0,735.0 290.0,740.0 299.0,745.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="197.5" y="765.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">Publish</text>
+<line x1="115.0" y1="770.0" x2="280.0" y2="770.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="271.0,765.0 280.0,770.0 271.0,775.0" fill="#334E68"/>
+<text x="370.0" y="795.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">POST /admin/reference-versions/{id}/publish  If-Match: "8"</text>
+<line x1="290.0" y1="800.0" x2="450.0" y2="800.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="441.0,795.0 450.0,800.0 441.0,805.0" fill="#334E68"/>
+<text x="540.0" y="825.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">publish(id, expected=8)</text>
+<line x1="460.0" y1="830.0" x2="620.0" y2="830.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="611.0,825.0 620.0,830.0 611.0,835.0" fill="#334E68"/>
+<text x="795.0" y="855.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">BEGIN; archive current published version of the same key</text>
+<line x1="630.0" y1="860.0" x2="960.0" y2="860.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="951.0,855.0 960.0,860.0 951.0,865.0" fill="#334E68"/>
+<text x="795.0" y="885.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">UPDATE status='published' WHERE status='verified' AND row_version=8</text>
+<line x1="630.0" y1="890.0" x2="960.0" y2="890.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="951.0,885.0 960.0,890.0 951.0,895.0" fill="#334E68"/>
+<text x="453.0" y="919.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[not verified]</text>
+<text x="795.0" y="939.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">0 rows</text>
+<line x1="960.0" y1="944.0" x2="630.0" y2="944.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,939.0 630.0,944.0 639.0,949.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="540.0" y="969.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">409 (publishing unverified content is rejected)</text>
+<line x1="620.0" y1="974.0" x2="460.0" y2="974.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,969.0 460.0,974.0 469.0,979.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="403.0" y="1005.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[concurrent publish of the same key]</text>
+<text x="795.0" y="1025.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">unique_violation (one published per key)</text>
+<line x1="960.0" y1="1030.0" x2="630.0" y2="1030.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,1025.0 630.0,1030.0 639.0,1035.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="540.0" y="1055.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">409</text>
+<line x1="620.0" y1="1060.0" x2="460.0" y2="1060.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,1055.0 460.0,1060.0 469.0,1065.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="403.0" y="1091.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" font-style="normal" fill="#7B341E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">[ok]</text>
+<text x="795.0" y="1111.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">COMMIT</text>
+<line x1="960.0" y1="1116.0" x2="630.0" y2="1116.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,1111.0 630.0,1116.0 639.0,1121.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="880.0" y="1141.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1F2933" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">record(reference_version_changed, published)</text>
+<line x1="630.0" y1="1146.0" x2="1130.0" y2="1146.0" stroke="#334E68" stroke-width="1.2"/>
+<polygon points="1121.0,1141.0 1130.0,1146.0 1121.0,1151.0" fill="#334E68"/>
+<text x="880.0" y="1171.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">ok</text>
+<line x1="1130.0" y1="1176.0" x2="630.0" y2="1176.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="639.0,1171.0 630.0,1176.0 639.0,1181.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="540.0" y="1201.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">ReferenceVersion(published)</text>
+<line x1="620.0" y1="1206.0" x2="460.0" y2="1206.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="469.0,1201.0 460.0,1206.0 469.0,1211.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+<text x="370.0" y="1245.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#486581" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">200 | 409 | 412</text>
+<line x1="450.0" y1="1250.0" x2="290.0" y2="1250.0" stroke="#334E68" stroke-width="1.2" stroke-dasharray="6,4"/>
+<polyline points="299.0,1245.0 290.0,1250.0 299.0,1255.0" fill="none" stroke="#334E68" stroke-width="1.2"/>
+</svg>
