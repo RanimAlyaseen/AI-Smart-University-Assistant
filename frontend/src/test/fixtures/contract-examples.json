@@ -1,0 +1,520 @@
+{
+ "assistant": {
+  "answered": {
+   "answer_status": "answered",
+   "generation_mode": "llm_grounded",
+   "answer_text": "When you repeat a course, only the grade of your latest attempt is used in the cumulative GPA. [C1]",
+   "claims": [
+    {
+     "claim_id": "K1",
+     "text": "When you repeat a course, only the grade of your latest attempt is used in the cumulative GPA.",
+     "citation_ids": [
+      "C1"
+     ]
+    }
+   ],
+   "citations": [
+    {
+     "citation_id": "C1",
+     "section_id": "9a9a0000-0000-4000-8000-000000000030",
+     "section_key": "ART-30",
+     "article_no": "30",
+     "heading": "SYNTHETIC: Repeated courses",
+     "quote": "only the grade of the latest attempt is used in the cumulative grade point average",
+     "document_title": "Synthetic test regulation (not official text)",
+     "document": {
+      "reference_version_id": "7f1c2b9e-0000-4000-8000-000000000003",
+      "kind": "regulation",
+      "reference_key": "SYN-REG-EN",
+      "version_label": "synthetic-demo-1",
+      "status": "published",
+      "is_synthetic": true
+     },
+     "source_url": null,
+     "retrieval_score": 0.42
+    }
+   ],
+   "retrieved_passages": [],
+   "conflict": null,
+   "clarification_question": null,
+   "degradation_reason": null,
+   "uncertainty_notice": null,
+   "checks": {
+    "retrieval_relevance": "passed",
+    "source_status": "passed",
+    "applicability": "passed",
+    "evidence_sufficiency": "passed",
+    "citation_integrity": "passed",
+    "quote_support": "passed",
+    "numeric_consistency": "passed",
+    "conflict_check": "none_detected"
+   },
+   "advisory": {
+    "is_advisory": true,
+    "notice": "Advisory estimate. Not an official university record or decision."
+   }
+  },
+  "insufficient_evidence_before_generation": {
+   "answer_status": "insufficient_evidence",
+   "generation_mode": "none",
+   "answer_text": null,
+   "claims": [],
+   "citations": [],
+   "retrieved_passages": [],
+   "conflict": null,
+   "clarification_question": null,
+   "degradation_reason": null,
+   "uncertainty_notice": "The approved sources do not answer this question. Please contact the Student Affairs Office or your academic advisor.",
+   "checks": {
+    "retrieval_relevance": "failed",
+    "source_status": "passed",
+    "applicability": "passed",
+    "evidence_sufficiency": "not_evaluated",
+    "citation_integrity": "not_evaluated",
+    "quote_support": "not_evaluated",
+    "numeric_consistency": "not_evaluated",
+    "conflict_check": "not_evaluated"
+   },
+   "advisory": {
+    "is_advisory": true,
+    "notice": "Advisory estimate. Not an official university record or decision."
+   }
+  },
+  "insufficient_evidence_model_declined": {
+   "answer_status": "insufficient_evidence",
+   "generation_mode": "llm_grounded",
+   "answer_text": null,
+   "claims": [],
+   "citations": [],
+   "retrieved_passages": [],
+   "conflict": null,
+   "clarification_question": null,
+   "degradation_reason": null,
+   "uncertainty_notice": "The approved sources do not answer this question. Please contact the Student Affairs Office or your academic advisor.",
+   "checks": {
+    "retrieval_relevance": "passed",
+    "source_status": "passed",
+    "applicability": "passed",
+    "evidence_sufficiency": "failed",
+    "citation_integrity": "not_evaluated",
+    "quote_support": "not_evaluated",
+    "numeric_consistency": "not_evaluated",
+    "conflict_check": "not_evaluated"
+   },
+   "advisory": {
+    "is_advisory": true,
+    "notice": "Advisory estimate. Not an official university record or decision."
+   }
+  },
+  "conflicting_evidence": {
+   "answer_status": "conflicting_evidence",
+   "generation_mode": "llm_grounded",
+   "answer_text": null,
+   "claims": [],
+   "citations": [
+    {
+     "citation_id": "C1",
+     "section_id": "9a9a0000-0000-4000-8000-000000000030",
+     "section_key": "ART-30",
+     "article_no": "30",
+     "heading": "SYNTHETIC: Repeated courses",
+     "quote": "only the grade of the latest attempt is used in the cumulative grade point average",
+     "document_title": "Synthetic test regulation (not official text)",
+     "document": {
+      "reference_version_id": "7f1c2b9e-0000-4000-8000-000000000003",
+      "kind": "regulation",
+      "reference_key": "SYN-REG-EN",
+      "version_label": "synthetic-demo-1",
+      "status": "published",
+      "is_synthetic": true
+     },
+     "source_url": null,
+     "retrieval_score": 0.42
+    },
+    {
+     "citation_id": "C2",
+     "section_id": "9a9a0000-0000-4000-8000-000000000104",
+     "section_key": "DIR-4",
+     "article_no": "4",
+     "heading": "SYNTHETIC: Repeated courses (faculty directive)",
+     "quote": "the highest grade obtained in any attempt is used in the cumulative grade point average",
+     "document_title": "Synthetic faculty directive (not official text)",
+     "document": {
+      "reference_version_id": "7f1c2b9e-0000-4000-8000-000000000004",
+      "kind": "regulation",
+      "reference_key": "SYN-FACULTY-DIRECTIVE-EN",
+      "version_label": "synthetic-demo-1",
+      "status": "published",
+      "is_synthetic": true
+     },
+     "source_url": null,
+     "retrieval_score": 0.39
+    }
+   ],
+   "retrieved_passages": [],
+   "conflict": {
+    "citation_ids": [
+     "C1",
+     "C2"
+    ],
+    "explanation": "Both applicable sources address repeated courses: C1 uses only the latest attempt's grade, C2 uses the highest grade from any attempt. These rules give different results when a later grade is lower."
+   },
+   "clarification_question": null,
+   "degradation_reason": null,
+   "uncertainty_notice": "The approved sources conflict on this point. Please confirm with the Student Affairs Office.",
+   "checks": {
+    "retrieval_relevance": "passed",
+    "source_status": "passed",
+    "applicability": "passed",
+    "evidence_sufficiency": "passed",
+    "citation_integrity": "passed",
+    "quote_support": "passed",
+    "numeric_consistency": "passed",
+    "conflict_check": "conflict_detected"
+   },
+   "advisory": {
+    "is_advisory": true,
+    "notice": "Advisory estimate. Not an official university record or decision."
+   }
+  },
+  "degraded_provider_timeout": {
+   "answer_status": "degraded_cited_passages",
+   "generation_mode": "fallback_cited_passages",
+   "answer_text": null,
+   "claims": [],
+   "citations": [],
+   "retrieved_passages": [
+    {
+     "passage_id": "P1",
+     "section_id": "9a9a0000-0000-4000-8000-000000000030",
+     "section_key": "ART-30",
+     "article_no": "30",
+     "heading": "SYNTHETIC: Repeated courses",
+     "excerpt": "SYNTHETIC PLACEHOLDER. Article 30. When a student repeats a course, only the grade of the latest attempt is used in the cumulative grade point average; earlier grades remain on the transcript.",
+     "document_title": "Synthetic test regulation (not official text)",
+     "document": {
+      "reference_version_id": "7f1c2b9e-0000-4000-8000-000000000003",
+      "kind": "regulation",
+      "reference_key": "SYN-REG-EN",
+      "version_label": "synthetic-demo-1",
+      "status": "published",
+      "is_synthetic": true
+     },
+     "retrieval_score": 0.42
+    }
+   ],
+   "conflict": null,
+   "clarification_question": null,
+   "degradation_reason": "provider_timeout",
+   "uncertainty_notice": "The AI service is unavailable. The passages below were found by search and may be relevant. No answer was generated.",
+   "checks": {
+    "retrieval_relevance": "passed",
+    "source_status": "passed",
+    "applicability": "passed",
+    "evidence_sufficiency": "not_evaluated",
+    "citation_integrity": "not_evaluated",
+    "quote_support": "not_evaluated",
+    "numeric_consistency": "not_evaluated",
+    "conflict_check": "not_evaluated"
+   },
+   "advisory": {
+    "is_advisory": true,
+    "notice": "Advisory estimate. Not an official university record or decision."
+   }
+  }
+ },
+ "gpa": {
+  "complete_gpa_available": {
+   "scope": "cumulative",
+   "academic_period_id": null,
+   "status": "available",
+   "gpa": {
+    "value": "3.0666666667",
+    "display": "3.07",
+    "weighted_points": 46,
+    "gpa_ects": 15
+   },
+   "unavailable_reasons": [],
+   "excluded_attempts": [
+    {
+     "attempt_id": "5d0e0000-0000-4000-8000-0000000000a1",
+     "course_code": "SWE101",
+     "letter_grade": "BB",
+     "reason": "superseded_by_later_attempt"
+    }
+   ],
+   "provisional_policies": [
+    "rounding"
+   ],
+   "grading_scheme": {
+    "reference_version_id": "7f1c2b9e-0000-4000-8000-000000000001",
+    "kind": "grading_scheme",
+    "reference_key": "ISU-GRADING",
+    "version_label": "synthetic-demo-1",
+    "status": "published",
+    "is_synthetic": true
+   },
+   "advisory": {
+    "is_advisory": true,
+    "notice": "Advisory estimate. Not an official university record or decision."
+   }
+  },
+  "complete_gpa_unavailable_partial_estimate_shown": {
+   "scope": "cumulative",
+   "academic_period_id": null,
+   "status": "unavailable",
+   "gpa": null,
+   "unavailable_reasons": [
+    "unresolved_grade_affects_gpa"
+   ],
+   "partial_estimate": {
+    "estimate": {
+     "value": "2.9500000000",
+     "display": "2.95",
+     "weighted_points": 59,
+     "gpa_ects": 20
+    },
+    "excluded_attempts": [
+     {
+      "attempt_id": "5d0e0000-0000-4000-8000-0000000000b2",
+      "course_code": "SWE399",
+      "letter_grade": "BI",
+      "reason": "gpa_inclusion_unresolved"
+     }
+    ],
+    "provisional_facts_used": [],
+    "warning": "Partial estimate only. Not a complete GPA and never used for graduation assessment.",
+    "is_complete": false
+   },
+   "excluded_attempts": [
+    {
+     "attempt_id": "5d0e0000-0000-4000-8000-0000000000b2",
+     "course_code": "SWE399",
+     "letter_grade": "BI",
+     "reason": "gpa_inclusion_unresolved"
+    }
+   ],
+   "provisional_policies": [
+    "rounding"
+   ],
+   "grading_scheme": {
+    "reference_version_id": "7f1c2b9e-0000-4000-8000-000000000001",
+    "kind": "grading_scheme",
+    "reference_key": "ISU-GRADING",
+    "version_label": "synthetic-demo-1",
+    "status": "published",
+    "is_synthetic": true
+   },
+   "advisory": {
+    "is_advisory": true,
+    "notice": "Advisory estimate. Not an official university record or decision."
+   }
+  }
+ },
+ "graduation": {
+  "unresolved": {
+   "status": "unresolved",
+   "unavailable_reason": null,
+   "credit_progress": {
+    "eligible_completed_ects": 180,
+    "unresolved_ects": 5,
+    "required_ects": 240,
+    "percent": 75,
+    "outstanding_ects": 60
+   },
+   "cumulative_gpa_status": "available",
+   "requirements": [
+    {
+     "requirement_code": "TOTAL_ECTS",
+     "requirement_type": "total_ects",
+     "description": "Minimum total ECTS",
+     "status": "outstanding",
+     "required": "240 ECTS",
+     "achieved": "180 ECTS (5 ECTS unresolved)",
+     "evidence_origin": "derived",
+     "reason": null,
+     "allocated_course_codes": []
+    },
+    {
+     "requirement_code": "INTERNSHIP-1",
+     "requirement_type": "internship",
+     "description": "SYNTHETIC internship requirement",
+     "status": "outstanding",
+     "required": null,
+     "achieved": null,
+     "evidence_origin": "student_entered",
+     "reason": "Recorded as in progress",
+     "allocated_course_codes": []
+    },
+    {
+     "requirement_code": "GRP-A",
+     "requirement_type": "elective_group",
+     "description": "SYNTHETIC one course from group A",
+     "status": "satisfied",
+     "required": "1 course",
+     "achieved": "1 course",
+     "evidence_origin": "derived",
+     "reason": null,
+     "allocated_course_codes": [
+      "SYN404"
+     ]
+    },
+    {
+     "requirement_code": "GRP-B",
+     "requirement_type": "elective_group",
+     "description": "SYNTHETIC one course from group B",
+     "status": "satisfied",
+     "required": "1 course",
+     "achieved": "1 course",
+     "evidence_origin": "derived",
+     "reason": null,
+     "allocated_course_codes": [
+      "SYN403"
+     ]
+    },
+    {
+     "requirement_code": "C-SYN101",
+     "requirement_type": "compulsory_course",
+     "description": "SYNTHETIC Programming I",
+     "status": "unresolved",
+     "required": "SYN101",
+     "achieved": "SYN099 (equivalency not verified)",
+     "evidence_origin": "derived",
+     "reason": "depends_on_unresolved_course",
+     "allocated_course_codes": []
+    }
+   ],
+   "ignored_completion_records": [],
+   "outstanding_count": 2,
+   "unresolved_count": 1,
+   "curriculum": {
+    "reference_version_id": "7f1c2b9e-0000-4000-8000-000000000002",
+    "kind": "curriculum",
+    "reference_key": "SYN-SE-DEMO",
+    "version_label": "synthetic-demo-2",
+    "status": "published",
+    "is_synthetic": true
+   },
+   "grading_scheme": {
+    "reference_version_id": "7f1c2b9e-0000-4000-8000-000000000001",
+    "kind": "grading_scheme",
+    "reference_key": "ISU-GRADING",
+    "version_label": "synthetic-demo-1",
+    "status": "published",
+    "is_synthetic": true
+   },
+   "advisory": {
+    "is_advisory": true,
+    "notice": "Advisory estimate. Not an official university record or decision."
+   }
+  }
+ },
+ "dashboard": {
+  "partial_gpa_and_stale_plan": {
+   "current_period": {
+    "id": "3c3c0000-0000-4000-8000-000000000001",
+    "academic_year": "2026-2027",
+    "term": "fall",
+    "start_date": "2026-09-21",
+    "end_date": "2027-01-15",
+    "dates_are_synthetic": true,
+    "row_version": 1
+   },
+   "current_courses": [
+    {
+     "course_record_id": "1a1a0000-0000-4000-8000-000000000001",
+     "course_code": "SYN307",
+     "course_title": "SYNTHETIC Systems Analysis and Design",
+     "grade_state": "pending",
+     "letter_grade": null
+    }
+   ],
+   "cumulative_gpa": {
+    "scope": "cumulative",
+    "academic_period_id": null,
+    "status": "unavailable",
+    "gpa": null,
+    "unavailable_reasons": [
+     "unresolved_grade_affects_gpa"
+    ],
+    "partial_estimate": {
+     "estimate": {
+      "value": "2.9500000000",
+      "display": "2.95",
+      "weighted_points": 59,
+      "gpa_ects": 20
+     },
+     "excluded_attempts": [
+      {
+       "attempt_id": "5d0e0000-0000-4000-8000-0000000000b2",
+       "course_code": "SWE399",
+       "letter_grade": "BI",
+       "reason": "gpa_inclusion_unresolved"
+      }
+     ],
+     "provisional_facts_used": [],
+     "warning": "Partial estimate only. Not a complete GPA and never used for graduation assessment.",
+     "is_complete": false
+    },
+    "excluded_attempts": [
+     {
+      "attempt_id": "5d0e0000-0000-4000-8000-0000000000b2",
+      "course_code": "SWE399",
+      "letter_grade": "BI",
+      "reason": "gpa_inclusion_unresolved"
+     }
+    ],
+    "provisional_policies": [
+     "rounding"
+    ],
+    "grading_scheme": {
+     "reference_version_id": "7f1c2b9e-0000-4000-8000-000000000001",
+     "kind": "grading_scheme",
+     "reference_key": "ISU-GRADING",
+     "version_label": "synthetic-demo-1",
+     "status": "published",
+     "is_synthetic": true
+    },
+    "advisory": {
+     "is_advisory": true,
+     "notice": "Advisory estimate. Not an official university record or decision."
+    }
+   },
+   "timetable_conflict_count": 1,
+   "graduation": {
+    "status": "unresolved",
+    "credit_percent": 75,
+    "outstanding_count": 2,
+    "unresolved_count": 1
+   },
+   "next_study_sessions": [
+    {
+     "id": "6c6c0000-0000-4000-8000-000000000001",
+     "study_plan_id": "6b6b0000-0000-4000-8000-000000000001",
+     "session_date": "2026-12-01",
+     "start_time": "19:00",
+     "end_time": "20:00",
+     "course_record_id": "1a1a0000-0000-4000-8000-000000000001",
+     "activity": "Revise UML sequence diagrams",
+     "origin": "generated",
+     "conflicts_with_timetable": false
+    },
+    {
+     "id": "6c6c0000-0000-4000-8000-000000000002",
+     "study_plan_id": "6b6b0000-0000-4000-8000-000000000001",
+     "session_date": "2026-12-02",
+     "start_time": "13:00",
+     "end_time": "14:00",
+     "course_record_id": "1a1a0000-0000-4000-8000-000000000001",
+     "activity": "Revise UML sequence diagrams",
+     "origin": "generated",
+     "conflicts_with_timetable": true
+    }
+   ],
+   "advisory": {
+    "is_advisory": true,
+    "notice": "Advisory estimate. Not an official university record or decision."
+   }
+  }
+ }
+}
