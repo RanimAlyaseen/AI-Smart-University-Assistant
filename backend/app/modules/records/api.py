@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Header, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.auth_deps import AuthenticatedActor, get_student_actor
+from app.core.db import get_db
 from app.modules.records.schemas import (
     AttemptCreateIn,
     AttemptOut,
@@ -21,7 +22,6 @@ from app.modules.records.service import (
     list_student_course_records,
     update_attempt,
 )
-from app.modules.reference.api import get_db
 
 router = APIRouter(tags=["records"])
 

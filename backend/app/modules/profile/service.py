@@ -46,9 +46,7 @@ def update_profile(
             )
 
         if payload.curriculum_version_id is not None:
-            published_ids = {
-                v.id for v in get_published_curricula_for_consumers(db)
-            }
+            published_ids = {v.id for v in get_published_curricula_for_consumers(db)}
             if payload.curriculum_version_id not in published_ids:
                 raise ProblemDetailError(
                     status=422,

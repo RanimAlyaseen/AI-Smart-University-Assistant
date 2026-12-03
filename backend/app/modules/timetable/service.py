@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.http_contract import ProblemDetailError
 from app.core.student_lock import acquire_student_lock
-from app.modules.records.models import CourseRecord
+from app.modules.records.public import get_student_records_for_calculation
 from app.modules.timetable.models import TimetableSlot
 from app.modules.timetable.schemas import (
     TimetableConflictOut,
@@ -52,11 +52,12 @@ def create_timetable_slot(
     db: Session, student_id: str, payload: TimetableSlotCreateIn
 ) -> TimetableSlot:
     with acquire_student_lock(db, student_id):
-        record = db.get(CourseRecord, payload.course_record_id)
-        if record is None or record.student_id != student_id:
+        owned_records = get_student_records_for_calculation(db, student_id)
+        owned_ids = {str(r.get("id") or r.get("course_record_id") or "") for r in owned_records}
+        if payload.course_record_id not in owned_ids:
             raise ProblemDetailError(
-                status=404 if record is None else 403,
-                title="Not Found" if record is None else "Forbidden",
+                status=404,
+                title="Not Found",
                 detail="Course record is missing or not owned by student.",
                 code="INVALID_COURSE_RECORD",
             )

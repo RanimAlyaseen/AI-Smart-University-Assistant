@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.auth_deps import AuthenticatedActor, get_student_actor
-from app.modules.reference.api import get_db
+from app.core.db import get_db
 from app.modules.timetable.schemas import (
     TimetableSlotCreateIn,
     TimetableSlotOut,

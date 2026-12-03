@@ -6,9 +6,9 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.core.auth_deps import AuthenticatedActor, get_student_actor
+from app.core.db import get_db
 from app.modules.dashboard.schemas import DashboardSummaryOut
 from app.modules.dashboard.service import compose_student_dashboard
-from app.modules.reference.api import get_db
 
 router = APIRouter(prefix="/me/dashboard", tags=["dashboard"])
 

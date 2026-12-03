@@ -6,9 +6,9 @@ from fastapi import APIRouter, Depends, Header
 from sqlalchemy.orm import Session
 
 from app.core.auth_deps import AuthenticatedActor, get_student_actor
+from app.core.db import get_db
 from app.modules.profile.schemas import StudentProfileOut, StudentProfileUpdateIn
 from app.modules.profile.service import get_or_create_profile, update_profile
-from app.modules.reference.api import get_db
 
 router = APIRouter(prefix="/me/profile", tags=["profile"])
 

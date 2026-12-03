@@ -65,8 +65,7 @@ def route_list_curriculum_courses(version_id: str, db: DbSession) -> list[Curric
 @router.get("/grading-schemes/current", response_model=list[GradeDefinitionOut])
 def route_current_grading_scheme(db: DbSession) -> list[GradeDefinitionOut]:
     return [
-        GradeDefinitionOut.model_validate(item)
-        for item in get_current_grading_scheme_grades(db)
+        GradeDefinitionOut.model_validate(item) for item in get_current_grading_scheme_grades(db)
     ]
 
 

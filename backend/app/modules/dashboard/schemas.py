@@ -1,16 +1,21 @@
 from __future__ import annotations
 
+from typing import Any
+
 from pydantic import BaseModel
 
-from app.modules.calculation.schemas import GpaSummaryOut, GraduationAssessmentOut
-from app.modules.planner.schemas import StudyPlanOut
-from app.modules.profile.schemas import StudentProfileOut
-from app.modules.timetable.schemas import TimetableViewOut
+
+class DashboardProfileSummary(BaseModel):
+    student_id: str
+    display_name: str | None = None
+    curriculum_version_id: str | None = None
+    weekly_study_hours_target: int | None = None
+    row_version: int = 1
 
 
 class DashboardSummaryOut(BaseModel):
-    profile: StudentProfileOut
-    gpa: GpaSummaryOut
-    graduation: GraduationAssessmentOut
-    timetable: TimetableViewOut
-    study_plans: list[StudyPlanOut]
+    profile: DashboardProfileSummary
+    gpa: Any
+    graduation: Any
+    timetable: Any
+    study_plans: list[Any]

@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.core.auth_deps import AuthenticatedActor, get_student_actor
+from app.core.db import get_db
 from app.modules.planner.schemas import (
     StudyPlanCreateIn,
     StudyPlanOut,
@@ -18,7 +19,6 @@ from app.modules.planner.service import (
     list_study_plans,
     save_study_plan,
 )
-from app.modules.reference.api import get_db
 
 router = APIRouter(prefix="/me/study-plans", tags=["planner"])
 

@@ -136,10 +136,7 @@ def add_attempt_to_record(
 ) -> CourseAttempt:
     with acquire_student_lock(db, student_id):
         record = get_owned_course_record(db, student_id, record_id)
-        if (
-            expected_record_version is not None
-            and expected_record_version != record.row_version
-        ):
+        if expected_record_version is not None and expected_record_version != record.row_version:
             raise ProblemDetailError(
                 status=409,
                 title="Conflict",
@@ -239,8 +236,6 @@ def delete_course_record(db: Session, student_id: str, record_id: str) -> None:
 
 def count_student_course_records(db: Session, student_id: str) -> int:
     stmt = (
-        select(func.count())
-        .select_from(CourseRecord)
-        .where(CourseRecord.student_id == student_id)
+        select(func.count()).select_from(CourseRecord).where(CourseRecord.student_id == student_id)
     )
     return int(db.scalar(stmt) or 0)

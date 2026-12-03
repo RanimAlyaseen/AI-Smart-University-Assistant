@@ -6,9 +6,9 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.core.auth_deps import AuthenticatedActor, get_student_actor
+from app.core.db import get_db
 from app.modules.calculation.schemas import GpaSummaryOut, GraduationAssessmentOut
 from app.modules.calculation.service import calculate_student_gpa, evaluate_student_graduation
-from app.modules.reference.api import get_db
 
 router = APIRouter(prefix="/me", tags=["calculation"])
 

@@ -1,9 +1,15 @@
 from __future__ import annotations
 
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
+from app.core.http_contract import ProblemDetailError
+from app.modules.calculation.domain import (
+    AttemptInput,
+    GradeRuleInput,
+    compute_gpa_from_attempts,
+)
 from app.modules.calculation.schemas import GpaSummaryOut, GraduationAssessmentOut
 from app.modules.records.public import get_student_records_for_calculation
 from app.modules.reference.public import (
@@ -15,66 +21,47 @@ from app.modules.reference.public import (
 
 def calculate_student_gpa(db: Session, student_id: str) -> GpaSummaryOut:
     records = get_student_records_for_calculation(db, student_id)
+    grade_rules: dict[str, GradeRuleInput] = {}
     try:
-        grade_defs = {g.letter_code: g for g in get_active_grade_definitions(db)}
-    except Exception:
-        grade_defs = {}
+        active_grades = get_active_grade_definitions(db)
+    except ProblemDetailError as exc:
+        if exc.code != "GRADING_SCHEME_NOT_PUBLISHED":
+            raise
+        active_grades = []
 
-    weighted_points = Decimal("0.00")
-    included_ects = Decimal("0.0")
-    earned_ects = Decimal("0.0")
-    pending_count = 0
-    unresolved_count = 0
+    for g in active_grades:
+        grade_rules[g.letter_code] = GradeRuleInput(
+            letter_code=g.letter_code,
+            coefficient=Decimal(str(g.coefficient)) if g.coefficient is not None else None,
+            earned_credit=g.earned_credit,
+            earned_credit_status=g.earned_credit_status,
+            gpa_inclusion=g.gpa_inclusion,
+            gpa_inclusion_status=g.gpa_inclusion_status,
+        )
 
+    attempts_by_record: list[list[AttemptInput]] = []
     for rec in records:
-        attempts = list(rec.get("attempts") or [])  # type: ignore[arg-type]
-        graded_attempts = [a for a in attempts if getattr(a, "grade_state", None) == "graded"]
-        pending_count += sum(1 for a in attempts if getattr(a, "grade_state", None) == "pending")
-        effective_attempt = graded_attempts[-1] if graded_attempts else None
-        if effective_attempt is None:
-            continue
+        raw_attempts = list(rec.get("attempts") or [])  # type: ignore[arg-type]
+        attempts_by_record.append(
+            [
+                AttemptInput(
+                    grade_state=getattr(a, "grade_state", None),
+                    letter_grade=getattr(a, "letter_grade", None),
+                    ects=Decimal(str(getattr(a, "ects", 0))),
+                )
+                for a in raw_attempts
+            ]
+        )
 
-        letter = getattr(effective_attempt, "letter_grade", None)
-        ects = Decimal(str(getattr(effective_attempt, "ects", 0)))
-        grade_def = grade_defs.get(str(letter)) if letter else None
-
-        if grade_def is None:
-            unresolved_count += 1
-            continue
-
-        if grade_def.earned_credit == "eligible" and grade_def.earned_credit_status == "verified":
-            earned_ects += ects
-
-        if (
-            grade_def.gpa_inclusion == "included"
-            and grade_def.gpa_inclusion_status == "verified"
-            and grade_def.coefficient is not None
-        ):
-            weighted_points += Decimal(str(grade_def.coefficient)) * ects
-            included_ects += ects
-        elif grade_def.gpa_inclusion_status != "verified":
-            unresolved_count += 1
-
-    gpa_value: Decimal | None = None
-    if included_ects > Decimal("0.0"):
-        raw_gpa = weighted_points / included_ects
-        gpa_value = raw_gpa.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-
-    if unresolved_count > 0 or pending_count > 0:
-        completeness = "partial_or_unresolved"
-    elif gpa_value is None:
-        completeness = "no_graded_credits"
-    else:
-        completeness = "complete"
-
+    result = compute_gpa_from_attempts(attempts_by_record, grade_rules)
     return GpaSummaryOut(
         student_id=student_id,
-        gpa=gpa_value,
-        included_ects=included_ects,
-        earned_ects=earned_ects,
-        pending_attempts_count=pending_count,
-        unresolved_grades_count=unresolved_count,
-        completeness_status=completeness,
+        gpa=result.gpa,
+        included_ects=result.included_ects,
+        earned_ects=result.earned_ects,
+        pending_attempts_count=result.pending_attempts_count,
+        unresolved_grades_count=result.unresolved_grades_count,
+        completeness_status=result.completeness_status,
     )
 
 
