@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { background: #F8FAFC; color: #1E2A2F; }
+html[lang='en'] body { font-family: Inter, system-ui, sans-serif; }
+html[lang='ar'] body { font-family: Almarai, sans-serif; font-weight: 400; }
+html[lang='ar'] h1, html[lang='ar'] h2, html[lang='ar'] h3 { font-family: Cairo, sans-serif; font-weight: 800; }
+h1, h2, h3 { font-weight: 800; }
+:focus-visible { outline: 3px solid #0B6B66; outline-offset: 2px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner { width: 24px; height: 24px; border: 3px solid #E7F5F3; border-top-color: #0B6B66; border-radius: 9999px; animation: spin .8s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
