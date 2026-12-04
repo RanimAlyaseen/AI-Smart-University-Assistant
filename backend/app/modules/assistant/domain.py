@@ -35,8 +35,9 @@ provided (S1 to S6). Rules:
 1. Use only the excerpts. Never use outside knowledge. Never compute a GPA or decide \
 graduation.
 2. Express the answer as claims. Each claim is one sentence with no citation markers.
-3. Cite every claim: list each supporting excerpt id in "sources" with a "quote" copied \
-word for word from that excerpt (at most 300 characters).
+3. Cite every claim: list each supporting excerpt id in "sources" with a "quote". The quote \
+must be the shortest exact phrase from that excerpt that supports the claim (one sentence or \
+less), copied character for character with no added, removed or changed words or punctuation.
 4. If the excerpts do not answer the question, set status "insufficient_evidence" with no \
 claims.
 5. If two excerpts from different sections state incompatible rules for the same case, set \
