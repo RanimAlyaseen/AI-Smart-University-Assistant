@@ -1,0 +1,877 @@
+{
+ "run_at": "2026-12-04T20:53:47+03:00",
+ "commit": "bb831d1",
+ "model": "qwen3:4b",
+ "notice": "MEAS-03/04 use the SYNTHETIC paraphrase corpus (17 items) as a provisional stand-in; not the 30-item evaluation set.",
+ "MEAS-01": {
+  "ollama_version": "ollama version is 0.40.21",
+  "driver": "NVIDIA GeForce RTX 5070 Laptop GPU, 621.24, 8151 MiB",
+  "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+  "model_size_bytes": 2497293931,
+  "details": {
+   "parent_model": "",
+   "format": "gguf",
+   "family": "qwen3",
+   "families": [
+    "qwen3"
+   ],
+   "parameter_size": "4.0B",
+   "quantization_level": "Q4_K_M",
+   "context_length": 262144,
+   "embedding_length": 2560,
+   "runner": "ggml"
+  }
+ },
+ "MEAS-02": {
+  "ollama_ps": "NAME        ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL               \nqwen3:4b    359d7dd4bcda    3.9 GB    100% GPU     8192       llamacpp    29 minutes from now",
+  "size_vram_mb": [
+   3697
+  ],
+  "size_total_mb": [
+   3697
+  ],
+  "gpu_mem_used_mb_max_during_runs": 3836,
+  "ram_available_gb": 1.9
+ },
+ "MEAS-03": {
+  "n_generations": 39,
+  "first_try_valid": 39,
+  "rate": 1.0
+ },
+ "MEAS-04": {
+  "cold_start_s": 6.8,
+  "n_warm": 39,
+  "p50_s": 1.41,
+  "p95_s": 2.27,
+  "max_s": 5.44
+ },
+ "status_summary_synthetic": {
+  "direct": {
+   "n": 18,
+   "answered": 18,
+   "answered_with_expected_section": 18
+  },
+  "paraphrase": {
+   "n": 24,
+   "answered": 9,
+   "answered_with_expected_section": 9
+  },
+  "unanswerable": {
+   "n": 9,
+   "answered": 0,
+   "answered_with_expected_section": 0
+  }
+ },
+ "deterministic_across_runs": true,
+ "runs": [
+  {
+   "run": 1,
+   "q": "Which grade is used in the GPA when a course is repeated?",
+   "type": "direct",
+   "expected": "S-REPEAT",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-REPEAT"
+   ],
+   "answer_text": "Only the grade of the latest attempt is used in the cumulative grade point average when a course is repeated. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.66
+  },
+  {
+   "run": 1,
+   "q": "What is the attendance requirement for practical sessions?",
+   "type": "direct",
+   "expected": "S-ATTEND",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-ATTEND"
+   ],
+   "answer_text": "Students must attend at least seventy percent of practical sessions. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.37
+  },
+  {
+   "run": 1,
+   "q": "When can I take a make-up examination?",
+   "type": "direct",
+   "expected": "S-MAKEUP",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-MAKEUP"
+   ],
+   "answer_text": "A student who cannot sit a midterm examination for a documented excuse accepted by the board may take a make-up examination on a date announced by the faculty. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.9
+  },
+  {
+   "run": 1,
+   "q": "How many ECTS are required to graduate?",
+   "type": "direct",
+   "expected": "S-GRADUATE",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-GRADUATE"
+   ],
+   "answer_text": "To graduate, a student must obtain at least two hundred forty ECTS. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.37
+  },
+  {
+   "run": 1,
+   "q": "How long must the internship be?",
+   "type": "direct",
+   "expected": "S-INTERN",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-INTERN"
+   ],
+   "answer_text": "The internship must be at least twenty working days long. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.38
+  },
+  {
+   "run": 1,
+   "q": "How do I object to an examination result?",
+   "type": "direct",
+   "expected": "S-OBJECT",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-OBJECT"
+   ],
+   "answer_text": "A student may submit a written objection to an examination result within five working days after the results are announced. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.57
+  },
+  {
+   "run": 1,
+   "q": "If I retake a class, which mark counts?",
+   "type": "paraphrase",
+   "expected": "S-REPEAT",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "evidence_sufficiency"
+   ],
+   "first_try_json_valid": true,
+   "latency_s": 0.54
+  },
+  {
+   "run": 1,
+   "q": "How many lectures am I allowed to skip?",
+   "type": "paraphrase",
+   "expected": "S-ATTEND",
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "first_try_json_valid": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 1,
+   "q": "I was sick during my midterm, can I sit it later?",
+   "type": "paraphrase",
+   "expected": "S-MAKEUP",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-MAKEUP"
+   ],
+   "answer_text": "A student who cannot sit a midterm examination for a documented excuse accepted by the board may take a make-up examination on a date announced by the faculty. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.8
+  },
+  {
+   "run": 1,
+   "q": "Can I drop a class after the semester starts?",
+   "type": "paraphrase",
+   "expected": "S-WITHDRAW",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "quote_support"
+   ],
+   "first_try_json_valid": true,
+   "latency_s": 1.53
+  },
+  {
+   "run": 1,
+   "q": "What is the maximum number of credits I can take in one term?",
+   "type": "paraphrase",
+   "expected": "S-LOAD",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "evidence_sufficiency"
+   ],
+   "first_try_json_valid": true,
+   "latency_s": 0.54
+  },
+  {
+   "run": 1,
+   "q": "What do I need to finish my degree?",
+   "type": "paraphrase",
+   "expected": "S-GRADUATE",
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "first_try_json_valid": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 1,
+   "q": "Do transferred courses affect my average?",
+   "type": "paraphrase",
+   "expected": "S-EXEMPT",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-EXEMPT"
+   ],
+   "answer_text": "Transferred courses do not affect the grade point average. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.42
+  },
+  {
+   "run": 1,
+   "q": "Can I pause my studies for a semester?",
+   "type": "paraphrase",
+   "expected": "S-LEAVE",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-LEAVE",
+    "S-LEAVE"
+   ],
+   "answer_text": "Students may request a leave of absence for health, military service or financial reasons. [C1] Approved leave periods are not counted in the maximum study duration. [C2]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 2.26
+  },
+  {
+   "run": 1,
+   "q": "What time does the library close?",
+   "type": "unanswerable",
+   "expected": null,
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "first_try_json_valid": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 1,
+   "q": "How much is the tuition fee for international students?",
+   "type": "unanswerable",
+   "expected": null,
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "evidence_sufficiency"
+   ],
+   "first_try_json_valid": true,
+   "latency_s": 0.56
+  },
+  {
+   "run": 1,
+   "q": "Where is the cafeteria?",
+   "type": "unanswerable",
+   "expected": null,
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "first_try_json_valid": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 2,
+   "q": "Which grade is used in the GPA when a course is repeated?",
+   "type": "direct",
+   "expected": "S-REPEAT",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-REPEAT"
+   ],
+   "answer_text": "Only the grade of the latest attempt is used in the cumulative grade point average when a course is repeated. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.65
+  },
+  {
+   "run": 2,
+   "q": "What is the attendance requirement for practical sessions?",
+   "type": "direct",
+   "expected": "S-ATTEND",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-ATTEND"
+   ],
+   "answer_text": "Students must attend at least seventy percent of practical sessions. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.37
+  },
+  {
+   "run": 2,
+   "q": "When can I take a make-up examination?",
+   "type": "direct",
+   "expected": "S-MAKEUP",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-MAKEUP"
+   ],
+   "answer_text": "A student who cannot sit a midterm examination for a documented excuse accepted by the board may take a make-up examination on a date announced by the faculty. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.87
+  },
+  {
+   "run": 2,
+   "q": "How many ECTS are required to graduate?",
+   "type": "direct",
+   "expected": "S-GRADUATE",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-GRADUATE"
+   ],
+   "answer_text": "To graduate, a student must obtain at least two hundred forty ECTS. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.33
+  },
+  {
+   "run": 2,
+   "q": "How long must the internship be?",
+   "type": "direct",
+   "expected": "S-INTERN",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-INTERN"
+   ],
+   "answer_text": "The internship must be at least twenty working days long. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.36
+  },
+  {
+   "run": 2,
+   "q": "How do I object to an examination result?",
+   "type": "direct",
+   "expected": "S-OBJECT",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-OBJECT"
+   ],
+   "answer_text": "A student may submit a written objection to an examination result within five working days after the results are announced. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.58
+  },
+  {
+   "run": 2,
+   "q": "If I retake a class, which mark counts?",
+   "type": "paraphrase",
+   "expected": "S-REPEAT",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "evidence_sufficiency"
+   ],
+   "first_try_json_valid": true,
+   "latency_s": 0.56
+  },
+  {
+   "run": 2,
+   "q": "How many lectures am I allowed to skip?",
+   "type": "paraphrase",
+   "expected": "S-ATTEND",
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "first_try_json_valid": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 2,
+   "q": "I was sick during my midterm, can I sit it later?",
+   "type": "paraphrase",
+   "expected": "S-MAKEUP",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-MAKEUP"
+   ],
+   "answer_text": "A student who cannot sit a midterm examination for a documented excuse accepted by the board may take a make-up examination on a date announced by the faculty. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.78
+  },
+  {
+   "run": 2,
+   "q": "Can I drop a class after the semester starts?",
+   "type": "paraphrase",
+   "expected": "S-WITHDRAW",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "quote_support"
+   ],
+   "first_try_json_valid": true,
+   "latency_s": 1.55
+  },
+  {
+   "run": 2,
+   "q": "What is the maximum number of credits I can take in one term?",
+   "type": "paraphrase",
+   "expected": "S-LOAD",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "evidence_sufficiency"
+   ],
+   "first_try_json_valid": true,
+   "latency_s": 0.55
+  },
+  {
+   "run": 2,
+   "q": "What do I need to finish my degree?",
+   "type": "paraphrase",
+   "expected": "S-GRADUATE",
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "first_try_json_valid": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 2,
+   "q": "Do transferred courses affect my average?",
+   "type": "paraphrase",
+   "expected": "S-EXEMPT",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-EXEMPT"
+   ],
+   "answer_text": "Transferred courses do not affect the grade point average. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.4
+  },
+  {
+   "run": 2,
+   "q": "Can I pause my studies for a semester?",
+   "type": "paraphrase",
+   "expected": "S-LEAVE",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-LEAVE",
+    "S-LEAVE"
+   ],
+   "answer_text": "Students may request a leave of absence for health, military service or financial reasons. [C1] Approved leave periods are not counted in the maximum study duration. [C2]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 2.27
+  },
+  {
+   "run": 2,
+   "q": "What time does the library close?",
+   "type": "unanswerable",
+   "expected": null,
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "first_try_json_valid": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 2,
+   "q": "How much is the tuition fee for international students?",
+   "type": "unanswerable",
+   "expected": null,
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "evidence_sufficiency"
+   ],
+   "first_try_json_valid": true,
+   "latency_s": 0.57
+  },
+  {
+   "run": 2,
+   "q": "Where is the cafeteria?",
+   "type": "unanswerable",
+   "expected": null,
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "first_try_json_valid": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 3,
+   "q": "Which grade is used in the GPA when a course is repeated?",
+   "type": "direct",
+   "expected": "S-REPEAT",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-REPEAT"
+   ],
+   "answer_text": "Only the grade of the latest attempt is used in the cumulative grade point average when a course is repeated. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.61
+  },
+  {
+   "run": 3,
+   "q": "What is the attendance requirement for practical sessions?",
+   "type": "direct",
+   "expected": "S-ATTEND",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-ATTEND"
+   ],
+   "answer_text": "Students must attend at least seventy percent of practical sessions. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.41
+  },
+  {
+   "run": 3,
+   "q": "When can I take a make-up examination?",
+   "type": "direct",
+   "expected": "S-MAKEUP",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-MAKEUP"
+   ],
+   "answer_text": "A student who cannot sit a midterm examination for a documented excuse accepted by the board may take a make-up examination on a date announced by the faculty. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.85
+  },
+  {
+   "run": 3,
+   "q": "How many ECTS are required to graduate?",
+   "type": "direct",
+   "expected": "S-GRADUATE",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-GRADUATE"
+   ],
+   "answer_text": "To graduate, a student must obtain at least two hundred forty ECTS. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.34
+  },
+  {
+   "run": 3,
+   "q": "How long must the internship be?",
+   "type": "direct",
+   "expected": "S-INTERN",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-INTERN"
+   ],
+   "answer_text": "The internship must be at least twenty working days long. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.38
+  },
+  {
+   "run": 3,
+   "q": "How do I object to an examination result?",
+   "type": "direct",
+   "expected": "S-OBJECT",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-OBJECT"
+   ],
+   "answer_text": "A student may submit a written objection to an examination result within five working days after the results are announced. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.57
+  },
+  {
+   "run": 3,
+   "q": "If I retake a class, which mark counts?",
+   "type": "paraphrase",
+   "expected": "S-REPEAT",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "evidence_sufficiency"
+   ],
+   "first_try_json_valid": true,
+   "latency_s": 0.54
+  },
+  {
+   "run": 3,
+   "q": "How many lectures am I allowed to skip?",
+   "type": "paraphrase",
+   "expected": "S-ATTEND",
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "first_try_json_valid": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 3,
+   "q": "I was sick during my midterm, can I sit it later?",
+   "type": "paraphrase",
+   "expected": "S-MAKEUP",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-MAKEUP"
+   ],
+   "answer_text": "A student who cannot sit a midterm examination for a documented excuse accepted by the board may take a make-up examination on a date announced by the faculty. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.76
+  },
+  {
+   "run": 3,
+   "q": "Can I drop a class after the semester starts?",
+   "type": "paraphrase",
+   "expected": "S-WITHDRAW",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "quote_support"
+   ],
+   "first_try_json_valid": true,
+   "latency_s": 1.53
+  },
+  {
+   "run": 3,
+   "q": "What is the maximum number of credits I can take in one term?",
+   "type": "paraphrase",
+   "expected": "S-LOAD",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "evidence_sufficiency"
+   ],
+   "first_try_json_valid": true,
+   "latency_s": 0.56
+  },
+  {
+   "run": 3,
+   "q": "What do I need to finish my degree?",
+   "type": "paraphrase",
+   "expected": "S-GRADUATE",
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "first_try_json_valid": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 3,
+   "q": "Do transferred courses affect my average?",
+   "type": "paraphrase",
+   "expected": "S-EXEMPT",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-EXEMPT"
+   ],
+   "answer_text": "Transferred courses do not affect the grade point average. [C1]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 1.4
+  },
+  {
+   "run": 3,
+   "q": "Can I pause my studies for a semester?",
+   "type": "paraphrase",
+   "expected": "S-LEAVE",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "cited": [
+    "S-LEAVE",
+    "S-LEAVE"
+   ],
+   "answer_text": "Students may request a leave of absence for health, military service or financial reasons. [C1] Approved leave periods are not counted in the maximum study duration. [C2]",
+   "failed_checks": [],
+   "first_try_json_valid": true,
+   "latency_s": 5.44
+  },
+  {
+   "run": 3,
+   "q": "What time does the library close?",
+   "type": "unanswerable",
+   "expected": null,
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "first_try_json_valid": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 3,
+   "q": "How much is the tuition fee for international students?",
+   "type": "unanswerable",
+   "expected": null,
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "evidence_sufficiency"
+   ],
+   "first_try_json_valid": true,
+   "latency_s": 1.13
+  },
+  {
+   "run": 3,
+   "q": "Where is the cafeteria?",
+   "type": "unanswerable",
+   "expected": null,
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "cited": [],
+   "answer_text": null,
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "first_try_json_valid": null,
+   "latency_s": 0.0
+  }
+ ],
+ "MEAS-08": {
+  "missing": {
+   "scenario": "missing",
+   "status": "degraded_cited_passages",
+   "mode": "fallback_cited_passages",
+   "degradation_reason": "provider_error",
+   "passages": 3,
+   "seconds": 0.02,
+   "within_32s": true,
+   "health": {
+    "llm_provider": "model_missing",
+    "llm_model": "qwen3:8b"
+   }
+  },
+  "timeout1s": {
+   "scenario": "timeout1s",
+   "status": "degraded_cited_passages",
+   "mode": "fallback_cited_passages",
+   "degradation_reason": "provider_timeout",
+   "passages": 3,
+   "seconds": 1.03,
+   "within_32s": true,
+   "health": {
+    "llm_provider": "ok",
+    "llm_model": "qwen3:4b"
+   }
+  },
+  "stopped": {
+   "scenario": "stopped",
+   "status": "degraded_cited_passages",
+   "mode": "fallback_cited_passages",
+   "degradation_reason": "provider_error",
+   "passages": 3,
+   "seconds": 2.07,
+   "within_32s": true,
+   "health": {
+    "llm_provider": "unreachable",
+    "llm_model": "qwen3:4b"
+   }
+  }
+ }
+}
