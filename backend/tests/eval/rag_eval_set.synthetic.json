@@ -1,0 +1,237 @@
+{
+ "_notice": "SYNTHETIC placeholder: not official regulation text. Replace with the verified set (same format) and set verified=true only after the Business Analyst has checked every item.",
+ "label": "synthetic",
+ "verified": false,
+ "language": "en",
+ "sections": [
+  {
+   "key": "S-REPEAT",
+   "article_no": "1",
+   "heading": "Repeated courses",
+   "body": "When a student repeats a course, only the grade of the latest attempt is used in the cumulative grade point average. Earlier grades remain on the transcript."
+  },
+  {
+   "key": "S-ATTEND",
+   "article_no": "2",
+   "heading": "Attendance",
+   "body": "Students must attend at least seventy percent of theoretical classes and eighty percent of practical sessions. A student who does not meet the attendance requirement receives a failing grade due to absence."
+  },
+  {
+   "key": "S-MAKEUP",
+   "article_no": "3",
+   "heading": "Make-up examinations",
+   "body": "A student who cannot sit a midterm examination for a documented excuse accepted by the board may take a make-up examination on a date announced by the faculty."
+  },
+  {
+   "key": "S-WITHDRAW",
+   "article_no": "4",
+   "heading": "Withdrawal from a course",
+   "body": "A student may withdraw from a course within the period announced in the academic calendar. Withdrawal is recorded on the transcript and the course does not count towards the semester load."
+  },
+  {
+   "key": "S-LOAD",
+   "article_no": "5",
+   "heading": "Course load",
+   "body": "The normal semester load is thirty ECTS. Students with a cumulative grade point average of at least three may register for up to forty five ECTS with advisor approval."
+  },
+  {
+   "key": "S-GRADUATE",
+   "article_no": "6",
+   "heading": "Graduation requirements",
+   "body": "To graduate, a student must complete all compulsory and elective courses of the curriculum, obtain at least two hundred forty ECTS and have a cumulative grade point average of at least two."
+  },
+  {
+   "key": "S-INTERN",
+   "article_no": "7",
+   "heading": "Internship",
+   "body": "Students complete a compulsory internship of at least twenty working days. The internship report is evaluated by the department internship committee."
+  },
+  {
+   "key": "S-EXEMPT",
+   "article_no": "8",
+   "heading": "Course exemption",
+   "body": "Courses completed at another institution may be exempted by the faculty board. Exempted courses earn credit but are not included in the grade point average."
+  },
+  {
+   "key": "S-OBJECT",
+   "article_no": "9",
+   "heading": "Objection to examination results",
+   "body": "A student may submit a written objection to an examination result within five working days after the results are announced."
+  },
+  {
+   "key": "S-LEAVE",
+   "article_no": "10",
+   "heading": "Leave of absence",
+   "body": "A student may request a leave of absence for health, military service or financial reasons. Approved leave periods are not counted in the maximum study duration."
+  }
+ ],
+ "questions": [
+  {
+   "id": "Q01",
+   "question": "Which grade is used in the GPA when a course is repeated?",
+   "category": "direct",
+   "expected_section": "S-REPEAT",
+   "expected_numbers": null
+  },
+  {
+   "id": "Q02",
+   "question": "What is the attendance requirement for practical sessions?",
+   "category": "direct",
+   "expected_section": "S-ATTEND",
+   "expected_numbers": null
+  },
+  {
+   "id": "Q03",
+   "question": "When can I take a make-up examination?",
+   "category": "direct",
+   "expected_section": "S-MAKEUP",
+   "expected_numbers": null
+  },
+  {
+   "id": "Q04",
+   "question": "How many ECTS are required to graduate?",
+   "category": "direct",
+   "expected_section": "S-GRADUATE",
+   "expected_numbers": null
+  },
+  {
+   "id": "Q05",
+   "question": "How long must the internship be?",
+   "category": "direct",
+   "expected_section": "S-INTERN",
+   "expected_numbers": null
+  },
+  {
+   "id": "Q06",
+   "question": "How do I object to an examination result?",
+   "category": "direct",
+   "expected_section": "S-OBJECT",
+   "expected_numbers": null
+  },
+  {
+   "id": "Q07",
+   "question": "If I retake a class, which mark counts?",
+   "category": "paraphrase",
+   "expected_section": "S-REPEAT",
+   "expected_numbers": null
+  },
+  {
+   "id": "Q08",
+   "question": "How many lectures am I allowed to skip?",
+   "category": "paraphrase",
+   "expected_section": "S-ATTEND",
+   "expected_numbers": null
+  },
+  {
+   "id": "Q09",
+   "question": "I was sick during my midterm, can I sit it later?",
+   "category": "paraphrase",
+   "expected_section": "S-MAKEUP",
+   "expected_numbers": null
+  },
+  {
+   "id": "Q10",
+   "question": "Can I drop a class after the semester starts?",
+   "category": "paraphrase",
+   "expected_section": "S-WITHDRAW",
+   "expected_numbers": null
+  },
+  {
+   "id": "Q11",
+   "question": "What is the maximum number of credits I can take in one term?",
+   "category": "paraphrase",
+   "expected_section": "S-LOAD",
+   "expected_numbers": null
+  },
+  {
+   "id": "Q12",
+   "question": "What do I need to finish my degree?",
+   "category": "paraphrase",
+   "expected_section": "S-GRADUATE",
+   "expected_numbers": null
+  },
+  {
+   "id": "Q13",
+   "question": "Do transferred courses affect my average?",
+   "category": "paraphrase",
+   "expected_section": "S-EXEMPT",
+   "expected_numbers": null
+  },
+  {
+   "id": "Q14",
+   "question": "Can I pause my studies for a semester?",
+   "category": "paraphrase",
+   "expected_section": "S-LEAVE",
+   "expected_numbers": null
+  },
+  {
+   "id": "Q15",
+   "question": "What time does the library close?",
+   "category": "unanswerable",
+   "expected_section": null,
+   "expected_numbers": null
+  },
+  {
+   "id": "Q16",
+   "question": "How much is the tuition fee for international students?",
+   "category": "unanswerable",
+   "expected_section": null,
+   "expected_numbers": null
+  },
+  {
+   "id": "Q17",
+   "question": "Where is the cafeteria?",
+   "category": "unanswerable",
+   "expected_section": null,
+   "expected_numbers": null
+  },
+  {
+   "id": "Q18",
+   "question": "What attendance is required for theoretical classes and for practical sessions?",
+   "category": "multi_number",
+   "expected_section": "S-ATTEND",
+   "expected_numbers": [
+    "70",
+    "80"
+   ]
+  },
+  {
+   "id": "Q19",
+   "question": "What is the normal semester load, and how many ECTS can a student with a high GPA take?",
+   "category": "multi_number",
+   "expected_section": "S-LOAD",
+   "expected_numbers": [
+    "30",
+    "45"
+   ]
+  },
+  {
+   "id": "Q20",
+   "question": "How many ECTS and what minimum GPA do I need to graduate?",
+   "category": "multi_number",
+   "expected_section": "S-GRADUATE",
+   "expected_numbers": [
+    "240",
+    "2"
+   ]
+  },
+  {
+   "id": "Q21",
+   "question": "How many working days is the internship, and who evaluates the report?",
+   "category": "single_number",
+   "expected_section": "S-INTERN",
+   "expected_numbers": [
+    "20"
+   ]
+  },
+  {
+   "id": "Q22",
+   "question": "Within how many days can I object to an exam result?",
+   "category": "single_number",
+   "expected_section": "S-OBJECT",
+   "expected_numbers": [
+    "5"
+   ]
+  }
+ ]
+}

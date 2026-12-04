@@ -718,3 +718,31 @@ def test_rag04_conflict_explanation_is_backend_generated(sections):
 def test_rag07_quote_boundaries_and_canonical_source(quote, ok):
     v = validate_output(_out(claims=[_claim("You may take two exams.", ("S1", quote))]), [EXAMS])
     assert (v.quote_support == "passed") is ok
+
+
+# --- fail-closed rule for ambiguous numeric claims (known limitation of RAG-02) -------------
+
+
+@pytest.mark.parametrize(
+    ("claim", "ok"),
+    [
+        ("You may take two exams in one day.", True),
+        ("You may take one exam in two days.", False),  # same numbers, swapped pairing
+        ("In one day you may take two exams.", False),  # reordered: withheld, fail closed
+        ("Article 5 allows two exams in one day.", True),  # article number ignored
+        ("You may take two exams.", True),
+    ],
+)
+def test_numbers_must_keep_the_source_order(claim, ok):
+    v = validate_output(
+        _out(claims=[_claim(claim, ("S1", "may take two exams in one day"))]), [EXAMS]
+    )
+    assert (v.numeric_consistency == "passed") is ok
+
+
+def test_reordered_numbers_withhold_the_answer(sections):
+    sections["value"] = [EXAMS]
+    out = _out(claims=[_claim("You may take one exam in two days.", ("S1", "may take two exams"))])
+    a = _ask(FakeProvider([out]))
+    assert (a.answer_status, a.checks.numeric_consistency) == ("insufficient_evidence", "failed")
+    assert_semantics(a)

@@ -144,14 +144,14 @@ def _canonical(value: Decimal) -> str:
     return "0" if text in ("-0", "0") else text
 
 
-def _digit_numbers(text: str) -> list[str]:
-    found: list[str] = []
+def _digit_numbers(text: str) -> list[tuple[int, str]]:
+    found: list[tuple[int, str]] = []
     for m in _DIGITS.finditer(text.translate(_TRANSLATE)):
         number = m.group("int").replace(",", "")
         if m.group("frac"):
             number += "." + m.group("frac")
         value = Decimal(number)
-        found.append(_canonical(-value if m.group("sign") else value))
+        found.append((m.start(), _canonical(-value if m.group("sign") else value)))
     return found
 
 
@@ -161,7 +161,7 @@ def _takes_unit(current: int, unit: int) -> bool:
     return tail == 0 or (tail >= 20 and tail % 10 == 0 and 1 <= unit <= 9)
 
 
-def _word_numbers(text: str) -> list[str]:
+def _word_numbers(text: str) -> list[tuple[int, str]]:
     """English number words, including "and" ("one hundred and twenty"), decimals ("two point
     five"), signs ("minus two") and ordinals ("second", "twenty-first")."""
     lowered = text.translate(_TRANSLATE).lower()
@@ -171,10 +171,10 @@ def _word_numbers(text: str) -> list[str]:
         gap = lowered[tokens[i - 1][2] : tokens[i][1]]
         return i > 0 and re.fullmatch(r"[\s-]+", gap) is not None
 
-    found: list[str] = []
+    found: list[tuple[int, str]] = []
     i = 0
     while i < len(tokens):
-        sign = 1
+        start, sign = tokens[i][1], 1
         if tokens[i][0] in ("minus", "negative") and i + 1 < len(tokens) and joined(i + 1):
             if tokens[i + 1][0] in _NUMBER_WORDS:
                 sign, i = -1, i + 1
@@ -228,14 +228,20 @@ def _word_numbers(text: str) -> list[str]:
         value = Decimal(total + current)
         if frac:
             value += Decimal("0." + frac)
-        found.append(_canonical(value * sign))
+        found.append((start, _canonical(value * sign)))
         i = max(j, i + 1)
     return found
 
 
+def numbers_in_order(text: str) -> list[str]:
+    """Every number in the text, written as digits or English words, in canonical form and in
+    the order it appears."""
+    return [n for _, n in sorted(_digit_numbers(text) + _word_numbers(text))]
+
+
 def number_counts(text: str) -> Counter[str]:
-    """How often each number occurs, written as digits or English words, in canonical form."""
-    return Counter(_digit_numbers(text) + _word_numbers(text))
+    """How often each number occurs."""
+    return Counter(numbers_in_order(text))
 
 
 def numbers_in(text: str) -> set[str]:
@@ -322,7 +328,28 @@ def _check_numbers(text: str, cited: list[ValidatedCitation], v: Validation) -> 
     available: Counter[str] = Counter()
     for section in {c.section.section_id: c.section for c in cited}.values():
         available += number_counts(f"{section.body} {section.article_no or ''}")
-    v.numeric_consistency = _merge(v.numeric_consistency, number_counts(text) <= available)
+    ok = number_counts(text) <= available and _numbers_keep_source_order(text, cited)
+    v.numeric_consistency = _merge(v.numeric_consistency, ok)
+
+
+def _is_subsequence(needle: list[str], haystack: list[str]) -> bool:
+    it = iter(haystack)
+    return all(n in it for n in needle)
+
+
+def _numbers_keep_source_order(text: str, cited: list[ValidatedCitation]) -> bool:
+    """Fail closed on numbers that may be paired with the wrong thing (known limitation: the
+    check cannot tell which noun a number belongs to). A claim with two or more numbers must
+    state them in the order one cited section states them, so "one exam in two days" is not
+    supported by "two exams in one day". Article numbers are ignored here. A claim that this
+    rule rejects is withheld (insufficient_evidence), never answered."""
+    articles = set()
+    for c in cited:
+        articles |= numbers_in(c.section.article_no or "")
+    claim = [n for n in numbers_in_order(text) if n not in articles]
+    if len(claim) < 2:
+        return True
+    return any(_is_subsequence(claim, numbers_in_order(c.section.body)) for c in cited)
 
 
 def _check_claim(
