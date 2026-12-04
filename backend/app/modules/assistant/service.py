@@ -7,15 +7,14 @@ logged (PR-08, PR-17).
 from __future__ import annotations
 
 import logging
-import threading
 import time
-from collections import deque
 from collections.abc import Sequence
 from datetime import date
 
 from sqlalchemy.orm import Session
 
 from app.core.http_contract import ProblemDetailError
+from app.core.rate_limit import RateLimiter as _SharedRateLimiter
 from app.modules.ai_gateway.public import (
     GenerationRequest,
     LLMProvider,
@@ -66,31 +65,11 @@ MAX_EXCERPT = 1200
 # --- rate limit (10 questions per minute per user, Blueprint 7.1 step 1) ----------------
 
 
-class RateLimiter:
-    """In-process sliding window. Interim until the shared rate-limit helper exists."""
+class RateLimiter(_SharedRateLimiter):
+    """10 questions per minute per user (Blueprint 7.1 step 1)."""
 
     def __init__(self, limit: int = 10, window_s: float = 60.0) -> None:
-        self.limit, self.window_s = limit, window_s
-        self._hits: dict[str, deque[float]] = {}
-        self._lock = threading.Lock()
-
-    def check(self, key: str, now: float | None = None) -> None:
-        now = time.monotonic() if now is None else now
-        with self._lock:
-            hits = self._hits.setdefault(key, deque())
-            while hits and now - hits[0] >= self.window_s:
-                hits.popleft()
-            if len(hits) >= self.limit:
-                retry_after = max(1, int(self.window_s - (now - hits[0])) + 1)
-                raise ProblemDetailError(
-                    status=429,
-                    title="Too many requests",
-                    detail="Too many questions. Please wait before asking again.",
-                    problem_type="https://sua.example/problems/rate-limited",
-                    code="RATE_LIMITED",
-                    extra={"retry_after": retry_after},
-                )
-            hits.append(now)
+        super().__init__(limit, window_s, "Too many questions. Please wait before asking again.")
 
 
 rate_limiter = RateLimiter()

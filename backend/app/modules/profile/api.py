@@ -1,47 +1,35 @@
+"""M2 routes: GET and PATCH /me/profile (openapi.yaml 0.2.2)."""
+
 from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends, Response
 
-from app.core.auth_deps import AuthenticatedActor, get_student_actor
-from app.core.db import get_db
-from app.modules.profile.schemas import StudentProfileOut, StudentProfileUpdateIn
-from app.modules.profile.service import get_or_create_profile, update_profile
+from app.core.db import DbSession
+from app.core.etag import IfMatch, required_version, set_etag
+from app.modules.identity.public import Principal, require_student
+from app.modules.profile import service
+from app.modules.profile.schemas import Profile, ProfileUpdate
 
-router = APIRouter(prefix="/me/profile", tags=["profile"])
-
-StudentActor = Annotated[AuthenticatedActor, Depends(get_student_actor)]
-DbSession = Annotated[Session, Depends(get_db)]
+router = APIRouter(prefix="/me", tags=["M2 Student Profile"])
+Student = Annotated[Principal, Depends(require_student)]
 
 
-def _parse_if_match(if_match: str | None) -> int | None:
-    if not if_match:
-        return None
-    cleaned = if_match.strip().strip('"')
-    if cleaned.startswith("W/"):
-        cleaned = cleaned[2:].strip().strip('"')
-    return int(cleaned) if cleaned.isdigit() else None
+@router.get("/profile", response_model=Profile)
+def get_profile(response: Response, student: Student, db: DbSession) -> dict:
+    view = service.get_profile(db, student.student_id)
+    set_etag(response, view["row_version"])
+    return view
 
 
-@router.get("", response_model=StudentProfileOut)
-def route_get_my_profile(actor: StudentActor, db: DbSession) -> StudentProfileOut:
-    profile = get_or_create_profile(db, actor.user_id)
-    return StudentProfileOut.model_validate(profile)
-
-
-@router.put("", response_model=StudentProfileOut)
-def route_update_my_profile(
-    payload: StudentProfileUpdateIn,
-    actor: StudentActor,
-    db: DbSession,
-    if_match: Annotated[str | None, Header(alias="If-Match")] = None,
-) -> StudentProfileOut:
-    profile = update_profile(
-        db,
-        student_id=actor.user_id,
-        payload=payload,
-        if_match_version=_parse_if_match(if_match),
+@router.patch("/profile", response_model=Profile)
+def update_profile(
+    body: ProfileUpdate, response: Response, if_match: IfMatch, student: Student, db: DbSession
+) -> dict:
+    expected = required_version(if_match)
+    view = service.update_profile(
+        db, student.student_id, expected, body.model_dump(mode="json", exclude_unset=True)
     )
-    return StudentProfileOut.model_validate(profile)
+    set_etag(response, view["row_version"])
+    return view

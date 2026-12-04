@@ -1,60 +1,171 @@
+"""M10 routes: /me/study-plans... (openapi.yaml 0.2.2). Session changes use the plan's ETag."""
+
 from __future__ import annotations
 
 from typing import Annotated
+from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends, Response
 
-from app.core.auth_deps import AuthenticatedActor, get_student_actor
-from app.core.db import get_db
+from app.core.db import DbSession
+from app.core.etag import IfMatch, required_version, set_etag
+from app.modules.identity.public import Principal, require_student
+from app.modules.planner import service
 from app.modules.planner.schemas import (
-    StudyPlanCreateIn,
-    StudyPlanOut,
-    StudySessionCreateIn,
-    StudySessionOut,
-)
-from app.modules.planner.service import (
-    add_study_session,
-    create_study_plan,
-    list_study_plans,
-    save_study_plan,
+    StudyPlan,
+    StudyPlanCreate,
+    StudyPlanSummary,
+    StudyPlanUpdate,
+    StudySessionWrite,
 )
 
-router = APIRouter(prefix="/me/study-plans", tags=["planner"])
-
-StudentActor = Annotated[AuthenticatedActor, Depends(get_student_actor)]
-DbSession = Annotated[Session, Depends(get_db)]
+router = APIRouter(prefix="/me/study-plans", tags=["M10 Study Planner"])
+Student = Annotated[Principal, Depends(require_student)]
 
 
-@router.get("", response_model=list[StudyPlanOut])
-def route_list_plans(actor: StudentActor, db: DbSession) -> list[StudyPlanOut]:
-    return [StudyPlanOut.model_validate(item) for item in list_study_plans(db, actor.user_id)]
+def _with_etag(response: Response, view: dict) -> dict:
+    set_etag(response, view["row_version"])
+    return view
 
 
-@router.post("", response_model=StudyPlanOut, status_code=status.HTTP_201_CREATED)
-def route_create_plan(
-    payload: StudyPlanCreateIn,
-    actor: StudentActor,
+@router.get("", response_model=list[StudyPlanSummary])
+def list_study_plans(student: Student, db: DbSession) -> list[dict]:
+    return service.list_plans(db, student.student_id)
+
+
+@router.post("", status_code=201, response_model=StudyPlan)
+def create_study_plan(
+    body: StudyPlanCreate, response: Response, student: Student, db: DbSession
+) -> dict:
+    return _with_etag(
+        response, service.create_plan(db, student.student_id, body.model_dump(mode="json"))
+    )
+
+
+@router.get("/{planId}", response_model=StudyPlan)
+def get_study_plan(
+    planId: UUID,
+    response: Response,
+    student: Student,
+    db: DbSession,  # noqa: N803
+) -> dict:
+    return _with_etag(response, service.get_plan(db, student.student_id, str(planId)))
+
+
+@router.patch("/{planId}", response_model=StudyPlan)
+def update_study_plan(
+    planId: UUID,  # noqa: N803
+    body: StudyPlanUpdate,
+    response: Response,
+    if_match: IfMatch,
+    student: Student,
     db: DbSession,
-) -> StudyPlanOut:
-    return StudyPlanOut.model_validate(create_study_plan(db, actor.user_id, payload))
+) -> dict:
+    expected = required_version(if_match)
+    view = service.update_plan(
+        db,
+        student.student_id,
+        str(planId),
+        expected,
+        body.model_dump(mode="json", exclude_unset=True),
+    )
+    return _with_etag(response, view)
 
 
-@router.post(
-    "/{plan_id}/sessions",
-    response_model=StudySessionOut,
-    status_code=status.HTTP_201_CREATED,
-)
-def route_add_session(
-    plan_id: str,
-    payload: StudySessionCreateIn,
-    actor: StudentActor,
+@router.delete("/{planId}", status_code=204, response_class=Response)
+def delete_study_plan(
+    planId: UUID,
+    if_match: IfMatch,
+    student: Student,
+    db: DbSession,  # noqa: N803
+) -> Response:
+    service.delete_plan(db, student.student_id, str(planId), required_version(if_match))
+    return Response(status_code=204)
+
+
+@router.post("/{planId}/generate", response_model=StudyPlan)
+def generate_study_plan(
+    planId: UUID,
+    response: Response,
+    if_match: IfMatch,
+    student: Student,
+    db: DbSession,  # noqa: N803
+) -> dict:
+    expected = required_version(if_match)
+    return _with_etag(response, service.generate(db, student.student_id, str(planId), expected))
+
+
+@router.post("/{planId}/sessions", status_code=201, response_model=StudyPlan)
+def add_study_session(
+    planId: UUID,  # noqa: N803
+    body: StudySessionWrite,
+    response: Response,
+    if_match: IfMatch,
+    student: Student,
     db: DbSession,
-) -> StudySessionOut:
-    session = add_study_session(db, actor.user_id, plan_id, payload)
-    return StudySessionOut.model_validate(session)
+) -> dict:
+    expected = required_version(if_match)
+    view = service.add_session(
+        db, student.student_id, str(planId), expected, body.model_dump(mode="json")
+    )
+    return _with_etag(response, view)
 
 
-@router.post("/{plan_id}/save", response_model=StudyPlanOut)
-def route_save_plan(plan_id: str, actor: StudentActor, db: DbSession) -> StudyPlanOut:
-    return StudyPlanOut.model_validate(save_study_plan(db, actor.user_id, plan_id))
+@router.patch("/{planId}/sessions/{sessionId}", response_model=StudyPlan)
+def update_study_session(
+    planId: UUID,  # noqa: N803
+    sessionId: UUID,  # noqa: N803
+    body: StudySessionWrite,
+    response: Response,
+    if_match: IfMatch,
+    student: Student,
+    db: DbSession,
+) -> dict:
+    expected = required_version(if_match)
+    view = service.update_session(
+        db,
+        student.student_id,
+        str(planId),
+        str(sessionId),
+        expected,
+        body.model_dump(mode="json"),
+    )
+    return _with_etag(response, view)
+
+
+@router.delete("/{planId}/sessions/{sessionId}", response_model=StudyPlan)
+def delete_study_session(
+    planId: UUID,  # noqa: N803
+    sessionId: UUID,  # noqa: N803
+    response: Response,
+    if_match: IfMatch,
+    student: Student,
+    db: DbSession,
+) -> dict:
+    expected = required_version(if_match)
+    view = service.delete_session(db, student.student_id, str(planId), str(sessionId), expected)
+    return _with_etag(response, view)
+
+
+@router.post("/{planId}/save", response_model=StudyPlan)
+def save_study_plan(
+    planId: UUID,
+    response: Response,
+    if_match: IfMatch,
+    student: Student,
+    db: DbSession,  # noqa: N803
+) -> dict:
+    expected = required_version(if_match)
+    return _with_etag(response, service.save(db, student.student_id, str(planId), expected))
+
+
+@router.post("/{planId}/revise", response_model=StudyPlan)
+def revise_study_plan(
+    planId: UUID,
+    response: Response,
+    if_match: IfMatch,
+    student: Student,
+    db: DbSession,  # noqa: N803
+) -> dict:
+    expected = required_version(if_match)
+    return _with_etag(response, service.revise(db, student.student_id, str(planId), expected))

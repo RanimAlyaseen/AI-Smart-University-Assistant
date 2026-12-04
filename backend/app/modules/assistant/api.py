@@ -5,20 +5,18 @@ from __future__ import annotations
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
 
-from app.core.auth_deps import AuthenticatedActor, get_student_actor
-from app.core.db import get_db
+from app.core.db import DbSession
 from app.modules.assistant import service
 from app.modules.assistant.schemas import AssistantAnswer, AssistantQuestion
+from app.modules.identity.public import Principal, require_student
 
 router = APIRouter(prefix="/assistant", tags=["M9 Assistant"])
 
-StudentActor = Annotated[AuthenticatedActor, Depends(get_student_actor)]
-DbSession = Annotated[Session, Depends(get_db)]
+Student = Annotated[Principal, Depends(require_student)]
 
 
 @router.post("/questions", response_model=AssistantAnswer)
-def ask_assistant(body: AssistantQuestion, actor: StudentActor, db: DbSession) -> AssistantAnswer:
-    service.rate_limiter.check(actor.user_id)
+def ask_assistant(body: AssistantQuestion, student: Student, db: DbSession) -> AssistantAnswer:
+    service.rate_limiter.check(student.user_id)
     return service.answer_question(db, body.question, language=body.language)

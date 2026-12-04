@@ -1,21 +1,21 @@
+"""M11 route: GET /me/dashboard."""
+
 from __future__ import annotations
 
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
 
-from app.core.auth_deps import AuthenticatedActor, get_student_actor
-from app.core.db import get_db
-from app.modules.dashboard.schemas import DashboardSummaryOut
-from app.modules.dashboard.service import compose_student_dashboard
+from app.contract.models import Dashboard
+from app.core.clock import local_today
+from app.core.db import DbSession
+from app.modules.dashboard import service
+from app.modules.identity.public import Principal, require_student
 
-router = APIRouter(prefix="/me/dashboard", tags=["dashboard"])
-
-StudentActor = Annotated[AuthenticatedActor, Depends(get_student_actor)]
-DbSession = Annotated[Session, Depends(get_db)]
+router = APIRouter(prefix="/me", tags=["M11 Dashboard"])
+Student = Annotated[Principal, Depends(require_student)]
 
 
-@router.get("", response_model=DashboardSummaryOut)
-def route_get_dashboard(actor: StudentActor, db: DbSession) -> DashboardSummaryOut:
-    return compose_student_dashboard(db, actor.user_id)
+@router.get("/dashboard", response_model=Dashboard, response_model_exclude_unset=True)
+def get_dashboard(student: Student, db: DbSession) -> dict:
+    return service.dashboard(db, student.student_id, local_today())

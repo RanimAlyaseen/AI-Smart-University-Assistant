@@ -1,32 +1,31 @@
+"""M6 routes: GET /me/gpa and GET /me/graduation-assessment."""
+
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
+from uuid import UUID
 
-from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends, Query
 
-from app.core.auth_deps import AuthenticatedActor, get_student_actor
-from app.core.db import get_db
-from app.modules.calculation.schemas import GpaSummaryOut, GraduationAssessmentOut
-from app.modules.calculation.service import calculate_student_gpa, evaluate_student_graduation
+from app.contract.models import GpaResult, GraduationAssessment
+from app.core.db import DbSession
+from app.modules.calculation import service
+from app.modules.identity.public import Principal, require_student
 
-router = APIRouter(prefix="/me", tags=["calculation"])
-
-StudentActor = Annotated[AuthenticatedActor, Depends(get_student_actor)]
-DbSession = Annotated[Session, Depends(get_db)]
+router = APIRouter(prefix="/me", tags=["M6 Academic Calculation"])
+Student = Annotated[Principal, Depends(require_student)]
 
 
-@router.get("/gpa", response_model=GpaSummaryOut)
-def route_get_my_gpa(actor: StudentActor, db: DbSession) -> GpaSummaryOut:
-    return calculate_student_gpa(db, actor.user_id)
-
-
-@router.get("/graduation", response_model=GraduationAssessmentOut)
-def route_get_my_graduation(
-    actor: StudentActor,
+@router.get("/gpa", response_model=GpaResult, response_model_exclude_unset=True)
+def get_gpa(
+    student: Student,
     db: DbSession,
-    curriculum_version_id: str | None = None,
-) -> GraduationAssessmentOut:
-    return evaluate_student_graduation(
-        db, actor.user_id, curriculum_version_id=curriculum_version_id
-    )
+    scope: Annotated[Literal["cumulative", "semester"], Query()],
+    period_id: Annotated[UUID | None, Query(alias="periodId")] = None,
+) -> dict:
+    return service.get_gpa(db, student.student_id, scope, str(period_id) if period_id else None)
+
+
+@router.get("/graduation-assessment", response_model=GraduationAssessment)
+def get_graduation_assessment(student: Student, db: DbSession) -> dict:
+    return service.graduation_assessment(db, student.student_id)

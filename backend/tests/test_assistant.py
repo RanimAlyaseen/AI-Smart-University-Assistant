@@ -9,11 +9,8 @@ import logging
 import re
 
 import pytest
-from fastapi.testclient import TestClient
 
-from app.core.db import get_db
 from app.core.http_contract import ProblemDetailError
-from app.main import create_app
 from app.modules.ai_gateway.public import FakeProvider, ProviderUnavailable
 from app.modules.ai_gateway.public import configure as configure_gateway
 from app.modules.assistant import service
@@ -486,29 +483,47 @@ def test_numbers_in():
 
 
 @pytest.fixture
-def client(sections):
-    app = create_app()
-    app.dependency_overrides[get_db] = lambda: None
-    return TestClient(app)
+def api(sections, user_client):
+    """A logged-in student on the real app and PostgreSQL session store (no header identity)."""
+    return user_client("student-secret@example.edu")
 
 
-HEADERS = {"x-actor-id": "student-7f3a-SECRET-ID", "x-actor-role": "student"}
+URL = "/api/v1/assistant/questions"
 
 
-def test_api_answer_and_no_user_identifier_in_model_payload(client):
+@pytest.mark.pg
+def test_api_answer_and_no_user_identifier_in_model_payload(api):
     fake = FakeProvider([GOOD])
     configure_gateway(fake)
-    r = client.post("/assistant/questions", json={"question": Q}, headers=HEADERS)
+    r = api.post(URL, json={"question": Q})
     assert r.status_code == 200
     assert r.json()["answer_status"] == "answered"
     sent = fake.requests[0]
-    assert "SECRET-ID" not in sent.system_prompt + sent.user_prompt  # TC-33
+    payload = sent.system_prompt + sent.user_prompt
+    assert "student-secret" not in payload  # TC-33: no e-mail
+    session = api.get("/api/v1/auth/session").json()
+    assert session["user"]["id"] not in payload  # TC-33: no user id
 
 
-def test_api_requires_authentication(client):
-    assert client.post("/assistant/questions", json={"question": Q}).status_code == 401
+@pytest.mark.pg
+def test_api_requires_authentication(sections, client):
+    r = client.post(URL, json={"question": Q})
+    assert r.status_code == 401 and r.json()["code"] == "UNAUTHENTICATED"
 
 
+@pytest.mark.pg
+def test_api_rejects_admin(sections, user_client):
+    admin = user_client("admin@example.edu", "admin")
+    assert admin.post(URL, json={"question": Q}).status_code == 403
+
+
+@pytest.mark.pg
+def test_api_requires_csrf(api):
+    r = api.post(URL, json={"question": Q}, headers={"X-CSRF-Token": "wrong"})
+    assert r.status_code == 403 and r.json()["code"] == "CSRF_FAILED"
+
+
+@pytest.mark.pg
 @pytest.mark.parametrize(
     "body",
     [
@@ -518,30 +533,25 @@ def test_api_requires_authentication(client):
         {"question": Q, "x": 1},
     ],
 )
-def test_api_input_validation(client, body):
-    assert client.post("/assistant/questions", json=body, headers=HEADERS).status_code == 422
+def test_api_input_validation(api, body):
+    assert api.post(URL, json=body).status_code == 422
 
 
-def test_api_personal_data_problem_json(client):
+@pytest.mark.pg
+def test_api_personal_data_problem_json(api):
     configure_gateway(FakeProvider([GOOD]))
-    r = client.post(
-        "/assistant/questions", json={"question": "mail me at a@b.co please"}, headers=HEADERS
-    )
+    r = api.post(URL, json={"question": "mail me at a@b.co please"})
     assert r.status_code == 422 and r.json()["code"] == "PERSONAL_DATA_DETECTED"
     assert r.headers["content-type"].startswith("application/problem+json")
 
 
-def test_api_rate_limit_ten_per_minute(client):
+@pytest.mark.pg
+def test_api_rate_limit_ten_per_minute(api, user_client):
     configure_gateway(FakeProvider([_out("insufficient_evidence")] * 11))
-    codes = [
-        client.post("/assistant/questions", json={"question": Q}, headers=HEADERS).status_code
-        for _ in range(11)
-    ]
+    codes = [api.post(URL, json={"question": Q}).status_code for _ in range(11)]
     assert codes == [200] * 10 + [429]
-    other = {"x-actor-id": "another-student"}
-    assert (
-        client.post("/assistant/questions", json={"question": Q}, headers=other).status_code == 200
-    )
+    other = user_client("other-student@example.edu")
+    assert other.post(URL, json={"question": Q}).status_code == 200
 
 
 def test_rate_limiter_window_slides():

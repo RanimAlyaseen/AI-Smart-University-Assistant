@@ -1,113 +1,178 @@
+"""M4 Timetable service: weekly slots per academic period, conflicts flagged on read."""
+
 from __future__ import annotations
 
-from sqlalchemy import select
+from datetime import date, time
+from typing import Any
+
 from sqlalchemy.orm import Session
 
-from app.core.http_contract import ProblemDetailError
-from app.core.student_lock import acquire_student_lock
-from app.modules.records.public import get_student_records_for_calculation
-from app.modules.timetable.models import TimetableSlot
-from app.modules.timetable.schemas import (
-    TimetableConflictOut,
-    TimetableSlotCreateIn,
-    TimetableViewOut,
-)
+from app.core.clock import local_today
+from app.core.concurrency import lock_for_write
+from app.core.http_contract import not_found, problem
+from app.modules.records.public import get_owned_course_record
+from app.modules.reference.public import current_academic_period, get_academic_period
+from app.modules.timetable import repository as repo
+from app.modules.timetable.domain import SlotWindow, find_conflicts, valid_interval
 
 
-def _detect_conflicts(slots: list[TimetableSlot]) -> list[TimetableConflictOut]:
-    conflicts: list[TimetableConflictOut] = []
-    for i in range(len(slots)):
-        for j in range(i + 1, len(slots)):
-            a, b = slots[i], slots[j]
-            if a.day_of_week != b.day_of_week:
-                continue
-            if a.start_time < b.end_time and b.start_time < a.end_time:
-                conflicts.append(
-                    TimetableConflictOut(
-                        slot_a_id=a.id,
-                        slot_b_id=b.id,
-                        day_of_week=a.day_of_week,
-                    )
-                )
-    return conflicts
+def hhmm(value: time) -> str:
+    return value.strftime("%H:%M")
 
 
-def get_student_timetable(
-    db: Session, student_id: str, academic_period_id: str | None = None
-) -> TimetableViewOut:
-    stmt = select(TimetableSlot).where(TimetableSlot.student_id == student_id)
-    if academic_period_id is not None:
-        stmt = stmt.where(TimetableSlot.academic_period_id == academic_period_id)
-    stmt = stmt.order_by(TimetableSlot.day_of_week, TimetableSlot.start_time)
-    slots = list(db.scalars(stmt).all())
-    return TimetableViewOut(
-        student_id=student_id,
-        academic_period_id=academic_period_id,
-        slots=slots,
-        conflicts=_detect_conflicts(slots),
+def _parse(value: str) -> time:
+    h, m = value.split(":")
+    return time(int(h), int(m))
+
+
+def _views(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    windows = [SlotWindow(r["id"], r["day_of_week"], r["start_time"], r["end_time"]) for r in rows]
+    conflicts = find_conflicts(windows)
+    involved = {c.slot_a_id for c in conflicts} | {c.slot_b_id for c in conflicts}
+    slots = [
+        {
+            "id": r["id"],
+            "course_record_id": r["course_record_id"],
+            "course_code": r["course_code"],
+            "academic_period_id": r["academic_period_id"],
+            "day_of_week": r["day_of_week"],
+            "start_time": hhmm(r["start_time"]),
+            "end_time": hhmm(r["end_time"]),
+            "location": r["location"],
+            "has_conflict": r["id"] in involved,
+            "row_version": r["row_version"],
+        }
+        for r in rows
+    ]
+    conflict_views = [
+        {
+            "slot_a_id": c.slot_a_id,
+            "slot_b_id": c.slot_b_id,
+            "day_of_week": c.day_of_week,
+            "overlap_start": hhmm(c.overlap_start),
+            "overlap_end": hhmm(c.overlap_end),
+        }
+        for c in conflicts
+    ]
+    return slots, conflict_views
+
+
+def get_timetable(db: Session, student_id: str, period_id: str | None) -> dict[str, Any]:
+    if period_id is None:
+        current = current_academic_period(db, local_today())
+        if current is None:
+            raise not_found("No academic period exists yet.")
+        period_id = current["id"]
+    elif get_academic_period(db, period_id) is None:
+        raise not_found("Unknown academic period.")
+    slots, conflicts = _views(repo.list_slots(db, student_id, period_id))
+    return {"academic_period_id": period_id, "slots": slots, "conflicts": conflicts}
+
+
+def _values(db: Session, student_id: str, body: dict[str, Any]) -> dict[str, Any]:
+    record_id = str(body["course_record_id"])
+    if get_owned_course_record(db, student_id, record_id) is None:
+        raise not_found("Course record not found.")
+    period_id = str(body["academic_period_id"])
+    if get_academic_period(db, period_id) is None:
+        raise not_found("Academic period not found.")
+    start, end = _parse(body["start_time"]), _parse(body["end_time"])
+    if not valid_interval(start, end):
+        raise problem(
+            422,
+            "VALIDATION_FAILED",
+            "The end time must be after the start time.",
+            errors=[
+                {
+                    "field": "body.end_time",
+                    "code": "after_start",
+                    "message": "end_time must be after start_time.",
+                }
+            ],
+        )
+    return {
+        "course_record_id": record_id,
+        "academic_period_id": period_id,
+        "day_of_week": body["day_of_week"],
+        "start_time": start,
+        "end_time": end,
+        "location": (body.get("location") or None),
+    }
+
+
+def _duplicate() -> Exception:
+    return problem(
+        422,
+        "VALIDATION_FAILED",
+        "This course already has a slot starting at that time on that day.",
+        errors=[
+            {"field": "body.start_time", "code": "duplicate_slot", "message": "Duplicate slot."}
+        ],
     )
 
 
-def create_timetable_slot(
-    db: Session, student_id: str, payload: TimetableSlotCreateIn
-) -> TimetableSlot:
-    with acquire_student_lock(db, student_id):
-        owned_records = get_student_records_for_calculation(db, student_id)
-        owned_ids = {str(r.get("id") or r.get("course_record_id") or "") for r in owned_records}
-        if payload.course_record_id not in owned_ids:
-            raise ProblemDetailError(
-                status=404,
-                title="Not Found",
-                detail="Course record is missing or not owned by student.",
-                code="INVALID_COURSE_RECORD",
-            )
+def _result(db: Session, student_id: str, slot_id: str) -> dict[str, Any]:
+    row = repo.get_slot(db, student_id, slot_id)
+    assert row is not None
+    slots, conflicts = _views(repo.list_slots(db, student_id, row["academic_period_id"]))
+    slot = next(s for s in slots if s["id"] == slot_id)
+    mine = [c for c in conflicts if slot_id in (c["slot_a_id"], c["slot_b_id"])]
+    return {"slot": slot, "conflicts": mine}
 
-        duplicate = db.scalar(
-            select(TimetableSlot).where(
-                TimetableSlot.student_id == student_id,
-                TimetableSlot.course_record_id == payload.course_record_id,
-                TimetableSlot.academic_period_id == payload.academic_period_id,
-                TimetableSlot.day_of_week == payload.day_of_week,
-                TimetableSlot.start_time == payload.start_time,
-            )
+
+def save_slot(
+    db: Session,
+    student_id: str,
+    body: dict[str, Any],
+    slot_id: str | None = None,
+    expected: int | None = None,
+) -> tuple[dict[str, Any], dict[str, Any] | None]:
+    """Create (slot_id None) or update a slot. Returns (result, previous slot row or None).
+    The caller (W1) holds the per-student lock and owns the transaction."""
+    previous = None
+    if slot_id is not None:
+        assert expected is not None
+        lock_for_write(
+            db, "timetable_slot", slot_id, expected, owner_column="student_id", owner_id=student_id
         )
-        if duplicate is not None:
-            raise ProblemDetailError(
-                status=409,
-                title="Conflict",
-                detail="Duplicate timetable slot already exists for this course and start time.",
-                code="DUPLICATE_TIMETABLE_SLOT",
-            )
-
-        slot = TimetableSlot(
-            student_id=student_id,
-            course_record_id=payload.course_record_id,
-            academic_period_id=payload.academic_period_id,
-            day_of_week=payload.day_of_week,
-            start_time=payload.start_time,
-            end_time=payload.end_time,
-        )
-        db.add(slot)
-        db.flush()
-        return slot
+        previous = repo.get_slot(db, student_id, slot_id)
+    values = _values(db, student_id, body)
+    if repo.duplicate_exists(db, student_id, values, exclude=slot_id):
+        raise _duplicate()
+    if slot_id is None:
+        slot_id = repo.insert_slot(db, student_id, values)
+    else:
+        repo.update_slot(db, slot_id, expected or 0, values)
+    return _result(db, student_id, slot_id), previous
 
 
-def delete_timetable_slot(db: Session, student_id: str, slot_id: str) -> None:
-    with acquire_student_lock(db, student_id):
-        slot = db.get(TimetableSlot, slot_id)
-        if slot is None:
-            raise ProblemDetailError(
-                status=404,
-                title="Not Found",
-                detail=f"Timetable slot '{slot_id}' was not found.",
-                code="TIMETABLE_SLOT_NOT_FOUND",
-            )
-        if slot.student_id != student_id:
-            raise ProblemDetailError(
-                status=403,
-                title="Forbidden",
-                detail="You cannot delete another student's timetable slot.",
-                code="OWNERSHIP_VIOLATION",
-            )
-        db.delete(slot)
-        db.flush()
+def delete_slot(db: Session, student_id: str, slot_id: str, expected: int) -> dict[str, Any]:
+    lock_for_write(
+        db, "timetable_slot", slot_id, expected, owner_column="student_id", owner_id=student_id
+    )
+    previous = repo.get_slot(db, student_id, slot_id)
+    assert previous is not None
+    repo.delete_slot(db, slot_id)
+    return previous
+
+
+def weekly_classes(db: Session, student_id: str, period_id: str) -> list[dict[str, Any]]:
+    return [
+        {
+            "id": r["id"],
+            "day_of_week": r["day_of_week"],
+            "start_time": r["start_time"],
+            "end_time": r["end_time"],
+            "course_record_id": r["course_record_id"],
+        }
+        for r in repo.list_slots(db, student_id, period_id)
+    ]
+
+
+def conflict_count(db: Session, student_id: str, period_id: str) -> int:
+    return len(_views(repo.list_slots(db, student_id, period_id))[1])
+
+
+def current_period(db: Session, today: date) -> dict[str, Any] | None:
+    """The current academic period (M5) for M11, which may not read M5 directly."""
+    return current_academic_period(db, today)

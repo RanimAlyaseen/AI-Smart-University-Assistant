@@ -79,9 +79,28 @@ def test_non_postgres_database_is_reported_not_guessed():
         retrieve(db, "attendance rule", source=_Source([]))
 
 
-def test_m5_interface_missing_in_pr3_is_reported():
-    with pytest.raises(RetrievalUnavailable):
-        M5PublicRegulationSource().list_applicable_regulation_versions(None, date.today(), "en")
+def test_m5_public_interface_is_wired():
+    """The M5 read interface now exists; the source calls it instead of failing closed."""
+    from app.modules.reference import public as m5
+
+    calls = []
+
+    def fake(db, as_of, language):
+        calls.append((as_of, language))
+        return []
+
+    original = m5.list_applicable_regulation_versions
+    m5.list_applicable_regulation_versions = fake
+    try:
+        assert (
+            M5PublicRegulationSource().list_applicable_regulation_versions(
+                None, date(2026, 12, 5), "en"
+            )
+            == []
+        )
+    finally:
+        m5.list_applicable_regulation_versions = original
+    assert calls == [(date(2026, 12, 5), "en")]
 
 
 # --- PostgreSQL --------------------------------------------------------------------------

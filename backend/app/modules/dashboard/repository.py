@@ -1,1 +1,1 @@
-from __future__ import annotations
+"""M11 owns no tables (Blueprint 4): read-only composition."""

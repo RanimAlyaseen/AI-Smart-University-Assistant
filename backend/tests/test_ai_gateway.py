@@ -10,9 +10,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
-from fastapi.testclient import TestClient
 
-from app.main import create_app
 from app.modules.ai_gateway.public import (
     DisabledProvider,
     FakeProvider,
@@ -294,9 +292,11 @@ def test_warm_up(stub_ollama):
         (DisabledProvider("qwen3:4b"), "degraded", "disabled"),
     ],
 )
-def test_health_reports_llm_fields(provider, status, llm_provider):
+@pytest.mark.pg
+def test_health_reports_llm_fields(client, provider, status, llm_provider):
     configure(provider, LLMSettings(provider="fake"))
-    body = TestClient(create_app()).get("/health").json()
+    body = client.get("/api/v1/health").json()
+    assert body["database"] == "ok"
     assert body["status"] == status
     assert body["llm_provider"] == llm_provider
     assert body["llm_model"] == "qwen3:4b"

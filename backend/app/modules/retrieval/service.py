@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import importlib
 import logging
 import os
 import threading
@@ -12,6 +11,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.modules.reference import public as reference_public
 from app.modules.retrieval.domain import expand_with_synonyms, load_synonyms
 from app.modules.retrieval.repository import search_sections
 from app.modules.retrieval.schemas import (
@@ -28,20 +28,13 @@ logger = logging.getLogger("app.retrieval")
 
 
 class M5PublicRegulationSource:
-    """Calls M5's `reference.public.list_applicable_regulation_versions` once it exists.
-
-    PR #3 does not provide it yet; until then retrieval reports RetrievalUnavailable and
-    tests inject a stand-in (checklist section 0: build M7 against a stub of the M5 interface).
-    """
+    """Reads applicable regulation versions through M5's public interface (M7 -> M5)."""
 
     def list_applicable_regulation_versions(
         self, db: Any, as_of: date, language: Language
     ) -> Sequence[RegulationVersionRef]:
-        reference_public = importlib.import_module("app.modules.reference.public")
-        fn = getattr(reference_public, "list_applicable_regulation_versions", None)
-        if fn is None:
-            raise RetrievalUnavailable("M5 regulation interface not available")
-        return [_to_ref(v) for v in fn(db, as_of=as_of, language=language)]
+        rows = reference_public.list_applicable_regulation_versions(db, as_of, language)
+        return [_to_ref(v) for v in rows]
 
 
 def _to_ref(v: Any) -> RegulationVersionRef:
