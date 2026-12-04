@@ -7,6 +7,7 @@ from fastapi import FastAPI
 
 from app.core.http_contract import register_problem_exception_handlers
 from app.modules.ai_gateway.public import get_provider, llm_health, start_warm_up_in_background
+from app.modules.assistant.api import router as assistant_router
 from app.modules.calculation.api import router as calculation_router
 from app.modules.dashboard.api import router as dashboard_router
 from app.modules.planner.api import router as planner_router
@@ -39,6 +40,7 @@ def create_app() -> FastAPI:
     app.include_router(timetable_router)
     app.include_router(planner_router)
     app.include_router(dashboard_router)
+    app.include_router(assistant_router)
 
     @app.get("/health", tags=["system"])
     def health() -> dict[str, str | None]:
