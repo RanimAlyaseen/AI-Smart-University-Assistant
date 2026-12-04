@@ -19,6 +19,7 @@ CheckResult = Literal["passed", "failed", "not_evaluated"]
 
 MAX_SOURCES = 6
 MAX_MODEL_QUOTE = 300
+MAX_CLAIM_TEXT = 600  # openapi.yaml Claim.text maxLength
 
 # Passed to Ollama as `format` and checked again by the backend (Blueprint 7.1).
 MODEL_OUTPUT_SCHEMA: dict[str, Any] = {
@@ -38,7 +39,7 @@ MODEL_OUTPUT_SCHEMA: dict[str, Any] = {
             "items": {
                 "type": "object",
                 "properties": {
-                    "text": {"type": "string"},
+                    "text": {"type": "string", "minLength": 1, "maxLength": MAX_CLAIM_TEXT},
                     "sources": {
                         "type": "array",
                         "items": {
@@ -48,7 +49,11 @@ MODEL_OUTPUT_SCHEMA: dict[str, Any] = {
                                     "type": "string",
                                     "enum": [f"S{i}" for i in range(1, 7)],
                                 },
-                                "quote": {"type": "string", "maxLength": MAX_MODEL_QUOTE},
+                                "quote": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": MAX_MODEL_QUOTE,
+                                },
                             },
                             "required": ["source", "quote"],
                         },

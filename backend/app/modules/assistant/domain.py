@@ -5,8 +5,10 @@ AnswerBuilder)."""
 from __future__ import annotations
 
 import re
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import Any
 
 from app.modules.assistant.schemas import MAX_MODEL_QUOTE, MAX_SOURCES
@@ -36,8 +38,9 @@ provided (S1 to S6). Rules:
 graduation.
 2. Express the answer as claims. Each claim is one sentence with no citation markers.
 3. Cite every claim: list each supporting excerpt id in "sources" with a "quote". The quote \
-must be the shortest exact phrase from that excerpt that supports the claim (one sentence or \
-less), copied character for character with no added, removed or changed words or punctuation.
+must be the shortest exact phrase from that excerpt's text (not its heading) that supports \
+the claim (one sentence or less), copied character for character with no added, removed or \
+changed words or punctuation.
 4. If the excerpts do not answer the question, set status "insufficient_evidence" with no \
 claims.
 5. If two excerpts from different sections state incompatible rules for the same case, set \
@@ -63,7 +66,18 @@ def build_user_prompt(question: str, sections: Sequence[RetrievedSection]) -> st
 
 # --- normalisation helpers ---------------------------------------------------------------
 
-_TRANSLATE = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-", " ": " "})
+_TRANSLATE = str.maketrans(
+    {
+        "\u2018": "'",
+        "\u2019": "'",
+        "\u201c": '"',
+        "\u201d": '"',
+        "\u2013": "-",
+        "\u2014": "-",
+        "\u2212": "-",
+        "\u00a0": " ",
+    }
+)
 
 
 def normalise(text: str) -> str:
@@ -71,78 +85,162 @@ def normalise(text: str) -> str:
     return re.sub(r"\s+", " ", text.translate(_TRANSLATE)).strip().lower()
 
 
+def quote_occurs(quote: str, source_text: str) -> bool:
+    """The quote occurs verbatim in the source text, starting and ending on word boundaries
+    (RAG-07). Only whitespace, case and typographic quote/dash forms are normalised."""
+    q = normalise(quote)
+    if not q:
+        return False
+    pattern = r"(?<!\w)" + re.escape(q) + r"(?!\w)"
+    return re.search(pattern, normalise(source_text)) is not None
+
+
+# --- numbers (RAG-02) --------------------------------------------------------------------
+
 _UNITS = {
-    "zero": 0,
-    "one": 1,
-    "two": 2,
-    "three": 3,
-    "four": 4,
-    "five": 5,
-    "six": 6,
-    "seven": 7,
-    "eight": 8,
-    "nine": 9,
-    "ten": 10,
-    "eleven": 11,
-    "twelve": 12,
-    "thirteen": 13,
-    "fourteen": 14,
-    "fifteen": 15,
-    "sixteen": 16,
-    "seventeen": 17,
-    "eighteen": 18,
-    "nineteen": 19,
+    w: i
+    for i, w in enumerate(
+        "zero one two three four five six seven eight nine ten eleven twelve thirteen "
+        "fourteen fifteen sixteen seventeen eighteen nineteen".split()
+    )
 }
 _TENS = {
-    "twenty": 20,
-    "thirty": 30,
-    "forty": 40,
-    "fifty": 50,
-    "sixty": 60,
-    "seventy": 70,
-    "eighty": 80,
-    "ninety": 90,
+    w: 10 * i
+    for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split(), 2)
 }
-_NUMBER_WORD = re.compile(
-    r"\b(?:(?:" + "|".join([*_UNITS, *_TENS, "hundred", "thousand"]) + r")(?:[\s-]+|\b))+",
+_SCALES = {"hundred": 100, "thousand": 1000, "million": 1_000_000}
+_ORDINAL_UNITS = {
+    w: i
+    for i, w in enumerate(
+        "first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth "
+        "thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth".split(),
+        1,
+    )
+}
+_ORDINAL_TENS = {
+    w: 10 * i
+    for i, w in enumerate(
+        "twentieth thirtieth fortieth fiftieth sixtieth seventieth eightieth ninetieth".split(),
+        2,
+    )
+}
+_ORDINAL_SCALES = {"hundredth": 100, "thousandth": 1000}
+_NUMBER_WORDS = {*_UNITS, *_TENS, *_SCALES, *_ORDINAL_UNITS, *_ORDINAL_TENS, *_ORDINAL_SCALES}
+
+# Digits: a leading "-" is a sign only where it starts a token, so "ART-30" and "10-20" are
+# not negative; thousands separators, decimals and ordinal suffixes ("3rd") are understood.
+_DIGITS = re.compile(
+    r"(?:(?<![\w.,])(?P<sign>-))?(?<![\w.,])(?P<int>\d{1,3}(?:,\d{3})+|\d+)"
+    r"(?:\.(?P<frac>\d+))?(?:st|nd|rd|th)?(?![\w]|[.,]\d)",
     re.IGNORECASE,
 )
-_DIGITS = re.compile(r"\d+(?:[.,]\d+)?")
+_WORD = re.compile(r"[a-z]+")
 
 
-def _words_to_number(phrase: str) -> int | None:
-    total, current, seen = 0, 0, False
-    for w in re.split(r"[\s-]+", phrase.strip().lower()):
-        if not w:
+def _canonical(value: Decimal) -> str:
+    """One spelling per value: 2, 2.0 and 2.00 are all "2"; signs are kept."""
+    value = value.normalize()
+    text = format(value, "f")
+    return "0" if text in ("-0", "0") else text
+
+
+def _digit_numbers(text: str) -> list[str]:
+    found: list[str] = []
+    for m in _DIGITS.finditer(text.translate(_TRANSLATE)):
+        number = m.group("int").replace(",", "")
+        if m.group("frac"):
+            number += "." + m.group("frac")
+        value = Decimal(number)
+        found.append(_canonical(-value if m.group("sign") else value))
+    return found
+
+
+def _takes_unit(current: int, unit: int) -> bool:
+    """A unit word may start a number, follow a scale, or complete a tens ("twenty-one")."""
+    tail = current % 100
+    return tail == 0 or (tail >= 20 and tail % 10 == 0 and 1 <= unit <= 9)
+
+
+def _word_numbers(text: str) -> list[str]:
+    """English number words, including "and" ("one hundred and twenty"), decimals ("two point
+    five"), signs ("minus two") and ordinals ("second", "twenty-first")."""
+    lowered = text.translate(_TRANSLATE).lower()
+    tokens = [(m.group(0), m.start(), m.end()) for m in _WORD.finditer(lowered)]
+
+    def joined(i: int) -> bool:  # tokens i-1 and i belong to one phrase (space or hyphen only)
+        gap = lowered[tokens[i - 1][2] : tokens[i][1]]
+        return i > 0 and re.fullmatch(r"[\s-]+", gap) is not None
+
+    found: list[str] = []
+    i = 0
+    while i < len(tokens):
+        sign = 1
+        if tokens[i][0] in ("minus", "negative") and i + 1 < len(tokens) and joined(i + 1):
+            if tokens[i + 1][0] in _NUMBER_WORDS:
+                sign, i = -1, i + 1
+        if tokens[i][0] not in _NUMBER_WORDS:
+            i += 1
             continue
-        seen = True
-        if w in _UNITS:
-            current += _UNITS[w]
-        elif w in _TENS:
-            current += _TENS[w]
-        elif w == "hundred":
-            current = max(current, 1) * 100
-        elif w == "thousand":
-            total += max(current, 1) * 1000
-            current = 0
-    return total + current if seen else None
+        total, current, j, frac = 0, 0, i, ""
+        while j < len(tokens) and (j == i or joined(j)):
+            w = tokens[j][0]
+            unit = _UNITS.get(w, _ORDINAL_UNITS.get(w))
+            if unit is not None and _takes_unit(current, unit):
+                current += unit
+                if w in _ORDINAL_UNITS:  # an ordinal ends the phrase
+                    j += 1
+                    break
+            elif (w in _TENS or w in _ORDINAL_TENS) and current % 100 == 0:
+                current += _TENS.get(w, _ORDINAL_TENS.get(w, 0))
+                if w in _ORDINAL_TENS:
+                    j += 1
+                    break
+            elif w in ("hundred", "hundredth") and not (current and current % 100 == 0):
+                current = max(current, 1) * 100
+                if w == "hundredth":
+                    j += 1
+                    break
+            elif w in _SCALES or w in _ORDINAL_SCALES:
+                total += max(current, 1) * _SCALES.get(w, _ORDINAL_SCALES.get(w, 1))
+                current = 0
+                if w in _ORDINAL_SCALES:
+                    j += 1
+                    break
+            elif (  # "one hundred and twenty"
+                w == "and"
+                and tokens[j - 1][0] in _SCALES
+                and j + 1 < len(tokens)
+                and joined(j + 1)
+                and tokens[j + 1][0] in _NUMBER_WORDS
+            ):
+                pass
+            elif w == "point" and j > i and j + 1 < len(tokens) and joined(j + 1):
+                k = j + 1  # "two point five", "two point zero five"
+                while k < len(tokens) and joined(k) and _UNITS.get(tokens[k][0], 10) <= 9:
+                    frac += str(_UNITS[tokens[k][0]])
+                    k += 1
+                if frac:
+                    j = k
+                break
+            else:
+                break
+            j += 1
+        value = Decimal(total + current)
+        if frac:
+            value += Decimal("0." + frac)
+        found.append(_canonical(value * sign))
+        i = max(j, i + 1)
+    return found
+
+
+def number_counts(text: str) -> Counter[str]:
+    """How often each number occurs, written as digits or English words, in canonical form."""
+    return Counter(_digit_numbers(text) + _word_numbers(text))
 
 
 def numbers_in(text: str) -> set[str]:
-    """Numbers written as digits or as English number words, in canonical digit form."""
-    found = {
-        m.replace(",", ".") if ("." in m or "," in m) else str(int(m))
-        for m in _DIGITS.findall(text)
-    }
-    for m in _NUMBER_WORD.finditer(text):
-        phrase = m.group(0).strip(" -").lower()
-        # A bare "one" is usually an article ("one make-up exam"), not a regulatory number.
-        if phrase == "one":
-            continue
-        n = _words_to_number(phrase)
-        if n is not None:
-            found.add(str(n))
-    return found
+    """Every number in the text, in canonical form."""
+    return set(number_counts(text))
 
 
 _MARKER = re.compile(r"\[(?:[SCP]\d+(?:\s*,\s*[SCP]?\d+)*)\]")
@@ -167,7 +265,6 @@ class Validation:
     numeric_consistency: str = "not_evaluated"
     claims: list[tuple[str, list[ValidatedCitation]]] = field(default_factory=list)
     conflict: list[ValidatedCitation] = field(default_factory=list)
-    conflict_explanation: str = ""
     clarification_question: str | None = None
 
     @property
@@ -188,82 +285,112 @@ def _merge(current: str, ok: bool) -> str:
 def _check_sources(
     claim: dict[str, Any], by_id: dict[str, RetrievedSection], v: Validation
 ) -> list[ValidatedCitation]:
-    """Citation integrity and verbatim quote support for one claim."""
+    """Citation integrity and verbatim quote support for one claim. Quotes are checked
+    against the section body only, the citable text (RAG-07)."""
     out: list[ValidatedCitation] = []
     sources = claim.get("sources") or []
-    text = str(claim.get("text") or "")
+    text = claim.get("text")
     v.citation_integrity = _merge(
         v.citation_integrity,
-        bool(sources)
+        isinstance(text, str)
         and bool(text.strip())
+        and bool(sources)
         and not _MARKER.search(text)
         and all(isinstance(s, dict) and s.get("source") in by_id for s in sources),
     )
     for s in sources:
         section = by_id.get(s.get("source")) if isinstance(s, dict) else None
-        quote = str(s.get("quote") or "").strip() if isinstance(s, dict) else ""
+        quote = s.get("quote") if isinstance(s, dict) else None
         if section is None:
             continue
-        haystack = normalise(f"{section.heading or ''} {section.body}")
-        ok = 0 < len(quote) <= MAX_MODEL_QUOTE and normalise(quote) in haystack
+        ok = (
+            isinstance(quote, str)
+            and 0 < len(quote.strip()) <= MAX_MODEL_QUOTE
+            and quote_occurs(quote, section.body)
+        )
         v.quote_support = _merge(v.quote_support, ok)
         if ok:
-            out.append(ValidatedCitation(section, quote))
+            out.append(ValidatedCitation(section, quote.strip()))
     return out
 
 
 def _check_numbers(text: str, cited: list[ValidatedCitation], v: Validation) -> None:
     """Every number, percentage and article reference in the claim appears in a cited quote or
-    section (Blueprint 7.2, semantic support (b))."""
-    claim_numbers = numbers_in(text)
-    if not claim_numbers:
-        v.numeric_consistency = _merge(v.numeric_consistency, True)
-        return
-    available: set[str] = set()
-    for c in cited:
-        available |= numbers_in(c.quote) | numbers_in(c.section.body)
-        if c.section.article_no:
-            available |= numbers_in(c.section.article_no)
-    v.numeric_consistency = _merge(v.numeric_consistency, claim_numbers <= available)
+    section (Blueprint 7.2, semantic support (b)). Numbers are compared in canonical form."""
+    # Counted, not just matched: "one exam in one day" is not supported by "two exams in one
+    # day" just because "one" occurs once in the source (RAG-02).
+    available: Counter[str] = Counter()
+    for section in {c.section.section_id: c.section for c in cited}.values():
+        available += number_counts(f"{section.body} {section.article_no or ''}")
+    v.numeric_consistency = _merge(v.numeric_consistency, number_counts(text) <= available)
+
+
+def _check_claim(
+    claim: Any, by_id: dict[str, RetrievedSection], v: Validation
+) -> list[ValidatedCitation]:
+    if not isinstance(claim, dict):
+        v.citation_integrity = "failed"
+        return []
+    cited = _check_sources(claim, by_id, v)
+    text = claim.get("text")
+    _check_numbers(text if isinstance(text, str) else "", cited, v)
+    return cited
 
 
 def validate_output(output: dict[str, Any], sections: Sequence[RetrievedSection]) -> Validation:
     by_id = {f"S{i}": s for i, s in enumerate(sections[:MAX_SOURCES], start=1)}
     status = output.get("status")
     v = Validation(status=str(status))
-    claims = output.get("claims") or []
+    claims = output.get("claims")
+    claims = claims if isinstance(claims, list) else []
     if status == "answered":
         if not claims:
             v.citation_integrity = "failed"
         for claim in claims:
-            if not isinstance(claim, dict):
-                v.citation_integrity = "failed"
-                continue
-            cited = _check_sources(claim, by_id, v)
-            _check_numbers(str(claim.get("text") or ""), cited, v)
-            v.claims.append((str(claim.get("text") or "").strip(), cited))
+            cited = _check_claim(claim, by_id, v)
+            text = claim.get("text") if isinstance(claim, dict) else None
+            v.claims.append((text.strip() if isinstance(text, str) else "", cited))
     elif status == "conflicting_evidence":
-        conflict = output.get("conflict") or {}
-        ids = list(dict.fromkeys(conflict.get("sources") or []))
+        # Every claim is checked like an answered claim, numbers included (RAG-04). The model's
+        # free-text explanation is never used; the backend writes its own.
+        conflict = output.get("conflict")
+        conflict = conflict if isinstance(conflict, dict) else {}
+        ids = conflict.get("sources")
+        ids = (
+            list(dict.fromkeys(i for i in ids if isinstance(i, str)))
+            if isinstance(ids, list)
+            else []
+        )
         quotes: dict[str, ValidatedCitation] = {}
+        if not claims:
+            v.citation_integrity = "failed"
         for claim in claims:
-            if isinstance(claim, dict):
-                for c in _check_sources(claim, by_id, v):
-                    quotes.setdefault(c.section.section_id, c)
+            for c in _check_claim(claim, by_id, v):
+                quotes.setdefault(c.section.section_id, c)
         cited = [quotes.get(by_id[i].section_id) if i in by_id else None for i in ids]
-        distinct_sections = {c.section.section_id for c in cited if c}
-        ok = len(ids) >= 2 and all(cited) and len(distinct_sections) == len(ids)
+        distinct = {c.section.section_id for c in cited if c}
+        ok = len(ids) >= 2 and all(cited) and len(distinct) == len(ids)
         v.citation_integrity = _merge(v.citation_integrity, ok)
-        if v.quote_support == "not_evaluated":
-            v.quote_support = "passed" if ok else "failed"
-        v.numeric_consistency = "passed" if ok else v.numeric_consistency
         if ok:
             v.conflict = [c for c in cited if c]
-            v.conflict_explanation = str(conflict.get("explanation") or "").strip()
     elif status == "clarification_needed":
         q = output.get("clarification_question")
         v.clarification_question = q.strip() if isinstance(q, str) and q.strip() else None
     return v
+
+
+def conflict_explanation(citations: Sequence[tuple[str, ValidatedCitation]]) -> str:
+    """Backend-written explanation naming the conflicting sources (RAG-04)."""
+    parts = []
+    for cid, c in citations:
+        s = c.section
+        where = f"Article {s.article_no}" if s.article_no else s.section_key
+        parts.append(f"{cid} ({s.version.reference_key}, {where})")
+    return (
+        "The approved sources state different rules for this question: "
+        + " and ".join(parts)
+        + ". Read the quoted text of each source."
+    )
 
 
 # --- answer construction (Blueprint 7.1 step 8, PA-06) ----------------------------------

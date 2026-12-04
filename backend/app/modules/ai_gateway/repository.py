@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import json
 import socket
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from app.modules.ai_gateway.schemas import (
@@ -22,6 +24,22 @@ from app.modules.ai_gateway.schemas import (
 
 # Loopback calls must never go through a system proxy.
 _OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+# HTTP runs in a worker so the caller can stop waiting at the deadline (RAG-06); urllib's
+# own timeout applies per socket operation, not to the whole request.
+_HTTP_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="llm-http")
+
+
+def _fetch(req: urllib.request.Request, timeout_s: float, deadline: float) -> bytes:
+    """Read the whole response, giving up once the total deadline has passed."""
+    with _OPENER.open(req, timeout=timeout_s) as resp:
+        chunks: list[bytes] = []
+        while True:
+            if time.monotonic() > deadline:
+                raise TimeoutError("total deadline exceeded")
+            chunk = resp.read(65536)
+            if not chunk:
+                return b"".join(chunks)
+            chunks.append(chunk)
 
 
 def _is_timeout(exc: BaseException) -> bool:
@@ -51,9 +69,13 @@ class OllamaAdapter:
             headers={"Content-Type": "application/json"},
             method="GET" if payload is None else "POST",
         )
+        timeout_s = max(timeout_s, 0.001)
+        future = _HTTP_POOL.submit(_fetch, req, timeout_s, time.monotonic() + timeout_s)
         try:
-            with _OPENER.open(req, timeout=max(timeout_s, 0.001)) as resp:
-                body = resp.read()
+            body = future.result(timeout=timeout_s)
+        except TimeoutError as exc:  # caller's budget is spent; the worker stops on its own
+            future.cancel()
+            raise ProviderUnavailable("provider_timeout") from exc
         except urllib.error.HTTPError as exc:
             text = exc.read().decode("utf-8", "replace").lower()
             if exc.code == 404 and "not found" in text:

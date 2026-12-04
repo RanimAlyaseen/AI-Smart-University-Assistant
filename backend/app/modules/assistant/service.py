@@ -29,6 +29,7 @@ from app.modules.assistant.domain import (
     assign_citation_ids,
     build_answer_text,
     build_user_prompt,
+    conflict_explanation,
     contains_personal_data,
     validate_output,
 )
@@ -210,7 +211,7 @@ def build_response(v: Validation) -> AssistantAnswer:
         answer.citations = [_citation(cid, c) for cid, c in ordered]
         answer.conflict = Conflict(
             citation_ids=[cid for cid, _ in ordered],
-            explanation=v.conflict_explanation or "The cited sources state different rules.",
+            explanation=conflict_explanation(ordered),  # backend text, never model text
         )
         return answer
     if v.status == "clarification_needed" and v.clarification_question:
@@ -286,8 +287,9 @@ def answer_question(
         return answer
     try:
         answer = build_response(validate_output(result.data, sections))
-    except Exception:  # a validator defect must degrade, never answer unchecked
-        logger.exception("assistant checks_unavailable")
+    except Exception as exc:  # a validator defect must degrade, never answer unchecked
+        # No traceback or message: exception text can carry model output (RAG-01).
+        logger.error("assistant checks_unavailable error_type=%s", type(exc).__name__)
         answer = degraded(sections, "checks_unavailable")
     _log(answer.answer_status, answer.generation_mode, started, answer.degradation_reason)
     return answer

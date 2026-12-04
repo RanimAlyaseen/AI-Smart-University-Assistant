@@ -6,7 +6,7 @@ import importlib
 import logging
 import os
 import threading
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import date
 from typing import Any
 
@@ -48,6 +48,8 @@ def _to_ref(v: Any) -> RegulationVersionRef:
     if isinstance(v, RegulationVersionRef):
         return v
     get = v.get if isinstance(v, dict) else lambda k, d=None: getattr(v, k, d)
+    status = get("status")
+    status = getattr(status, "value", status)  # accept an Enum as well as a string
     return RegulationVersionRef(
         reference_version_id=str(get("reference_version_id") or get("id")),
         reference_key=get("reference_key"),
@@ -55,6 +57,7 @@ def _to_ref(v: Any) -> RegulationVersionRef:
         document_title=get("document_title") or get("title"),
         language=get("language"),
         is_synthetic=bool(get("is_synthetic", False)),
+        status=str(status).strip().lower() if status is not None else "",
         source_url=get("source_url") or get("document_url"),
     )
 
@@ -93,6 +96,24 @@ def get_settings() -> RetrievalSettings:
         return _settings
 
 
+def _applicable_versions(
+    refs: Iterable[RegulationVersionRef], language: Language
+) -> dict[str, RegulationVersionRef]:
+    """Only published versions in the requested language reach SQL (draft, archived or a
+    missing status are dropped, whatever M5 returns)."""
+    kept: dict[str, RegulationVersionRef] = {}
+    for v in refs:
+        if v.language == language and v.status == "published":
+            kept[v.reference_version_id] = v
+        else:
+            logger.warning(
+                "retrieval version_skipped status=%s language=%s",
+                (v.status or "missing")[:20],
+                v.language,
+            )
+    return kept
+
+
 def retrieve(
     db: Session,
     question: str,
@@ -110,11 +131,9 @@ def retrieve(
     source = source or _source
     if db.get_bind().dialect.name != "postgresql":
         raise RetrievalUnavailable("full-text retrieval requires PostgreSQL")
-    versions = {
-        v.reference_version_id: v
-        for v in source.list_applicable_regulation_versions(db, as_of or date.today(), language)
-        if v.language == language and v.status == "published"
-    }
+    versions = _applicable_versions(
+        source.list_applicable_regulation_versions(db, as_of or date.today(), language), language
+    )
     if not versions:
         logger.info("retrieval no_applicable_versions language=%s", language)
         return []

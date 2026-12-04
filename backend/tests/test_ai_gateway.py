@@ -189,6 +189,14 @@ class _StubOllama(BaseHTTPRequestHandler):
             self._send(404, {"error": "model 'qwen3:4b' not found"})
         elif mode == "server_error":
             self._send(500, {"error": "boom"})
+        elif mode == "trickle":  # headers at once, then one byte every 0.1 s for 5 s
+            self.send_response(200)
+            self.send_header("Content-Length", "50")
+            self.end_headers()
+            for _ in range(50):
+                self.wfile.write(b" ")
+                self.wfile.flush()
+                time.sleep(0.1)
         elif mode == "bad_json":
             self._send(200, {"message": {"content": "I think the answer is..."}})
         else:
@@ -293,3 +301,149 @@ def test_health_reports_llm_fields(provider, status, llm_provider):
     assert body["llm_provider"] == llm_provider
     assert body["llm_model"] == "qwen3:4b"
     assert body["version"] == "0.2.2"
+
+
+# --- review corrections RAG-03 (full schema validation) and RAG-06 (deadline) ----------------
+
+STRICT = {
+    "type": "object",
+    "properties": {
+        "status": {"type": "string", "enum": ["answered", "insufficient_evidence"]},
+        "claims": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"text": {"type": "string", "minLength": 1, "maxLength": 20}},
+                "required": ["text"],
+            },
+        },
+        "note": {"type": ["string", "null"]},
+    },
+    "required": ["status", "claims"],
+}
+STRICT_REQUEST = GenerationRequest(system_prompt="s", user_prompt="u", output_schema=STRICT)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"status": "bogus", "claims": []},
+        {"status": "answered", "claims": [{"text": 2}]},
+        {"status": "answered", "claims": [{"text": ""}]},
+        {"status": "answered", "claims": [{"text": "SECRETMODELTEXT is far too long"}]},
+        {"status": "answered", "claims": [{}]},
+        {"status": "answered", "claims": "none"},
+        {"status": "answered", "claims": [], "note": 5},
+        {"status": True, "claims": []},
+    ],
+)
+def test_rag03_full_schema_violation_retries_once_then_output_invalid(bad):
+    fake = FakeProvider([bad, bad])
+    with pytest.raises(ProviderUnavailable) as exc:
+        generate_structured(STRICT_REQUEST, provider=fake, settings=LLMSettings())
+    assert exc.value.reason == "output_invalid"
+    assert len(fake.requests) == 2
+    assert "SECRETMODELTEXT" not in str(exc.value.detail)
+
+
+def test_rag03_schema_violation_then_valid_succeeds():
+    good = {"status": "answered", "claims": [{"text": "ok"}], "note": None}
+    fake = FakeProvider([{"status": "bogus", "claims": []}, good])
+    result = generate_structured(STRICT_REQUEST, provider=fake, settings=LLMSettings())
+    assert (result.data, result.attempts) == (good, 2)
+
+
+def test_rag03_unsupported_schema_keyword_is_rejected():
+    from app.modules.ai_gateway.domain import check_schema_supported
+
+    check_schema_supported(STRICT)
+    with pytest.raises(ValueError):
+        check_schema_supported({"type": "string", "pattern": "^x$"})
+    request = GenerationRequest("s", "u", {"type": "object", "oneOf": []})
+    with pytest.raises(ValueError):
+        generate_structured(request, provider=FakeProvider([VALID]), settings=LLMSettings())
+
+
+def test_rag03_assistant_schema_is_fully_supported():
+    from app.modules.ai_gateway.domain import check_schema_supported
+    from app.modules.assistant.schemas import MODEL_OUTPUT_SCHEMA
+
+    check_schema_supported(MODEL_OUTPUT_SCHEMA)
+
+
+class _Clock:
+    def __init__(self):
+        self.now = 1000.0
+
+    def monotonic(self):
+        return self.now
+
+
+class _TimedProvider(FakeProvider):
+    """Each call takes a scripted number of (fake) seconds; records the budget it was given."""
+
+    def __init__(self, clock, script):
+        super().__init__([out for _, out in script])
+        self._clock, self._durations, self.budgets = clock, [d for d, _ in script], []
+
+    def generate(self, request, *, timeout_s):
+        self.budgets.append(timeout_s)
+        self._clock.now += self._durations.pop(0)
+        return super().generate(request, timeout_s=timeout_s)
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    from app.modules.ai_gateway import service as gateway_service
+
+    c = _Clock()
+    monkeypatch.setattr(gateway_service, "time", c)
+    return c
+
+
+def _run(clock, script, **settings):
+    provider = _TimedProvider(clock, script)
+    try:
+        return provider, generate_structured(
+            REQUEST, provider=provider, settings=LLMSettings(**settings)
+        )
+    except ProviderUnavailable as exc:
+        return provider, exc
+
+
+def test_rag06_valid_output_after_deadline_is_timeout(clock):
+    _, result = _run(clock, [(31, VALID)])
+    assert isinstance(result, ProviderUnavailable) and result.reason == "provider_timeout"
+
+
+def test_rag06_valid_output_at_deadline_is_accepted(clock):
+    _, result = _run(clock, [(30, VALID)])
+    assert result.data == VALID
+
+
+def test_rag06_retry_gets_only_the_remaining_budget(clock):
+    provider, result = _run(clock, [(20, "not json"), (5, VALID)])
+    assert result.attempts == 2
+    assert provider.budgets == [30, 10]
+
+
+def test_rag06_no_retry_below_minimum_budget(clock):
+    provider, result = _run(clock, [(26, "not json"), (1, VALID)])
+    assert isinstance(result, ProviderUnavailable) and result.reason == "output_invalid"
+    assert len(provider.budgets) == 1
+
+
+def test_rag06_late_retry_is_timeout(clock):
+    _, result = _run(clock, [(20, "not json"), (11, VALID)])
+    assert isinstance(result, ProviderUnavailable) and result.reason == "provider_timeout"
+
+
+def test_rag06_trickling_server_cannot_exceed_the_budget(stub_ollama):
+    """urllib's timeout is per socket read; a server sending a byte every 0.1 s never trips
+    it. The total deadline must still stop the call."""
+    _StubOllama.mode = "trickle"
+    started = time.monotonic()
+    with pytest.raises(ProviderUnavailable) as exc:
+        _adapter(stub_ollama).generate(REQUEST, timeout_s=0.5)
+    assert exc.value.reason == "provider_timeout"
+    assert time.monotonic() - started < 1.5

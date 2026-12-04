@@ -4,6 +4,7 @@ on real responses."""
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 
@@ -21,6 +22,7 @@ from app.modules.assistant.domain import (
     contains_personal_data,
     normalise,
     numbers_in,
+    validate_output,
 )
 from app.modules.assistant.service import RateLimiter, answer_question
 from app.modules.retrieval.public import (
@@ -36,6 +38,7 @@ VERSION = RegulationVersionRef(
     document_title="Synthetic test regulation (not official text)",
     language="en",
     is_synthetic=True,
+    status="published",
 )
 DIRECTIVE = RegulationVersionRef(
     reference_version_id="7f1c2b9e-0000-4000-8000-000000000004",
@@ -44,6 +47,7 @@ DIRECTIVE = RegulationVersionRef(
     document_title="Synthetic faculty directive (not official text)",
     language="en",
     is_synthetic=True,
+    status="published",
 )
 
 
@@ -184,8 +188,9 @@ def assert_semantics(a):
         assert d["answer_text"] is None and not d["claims"] and not d["citations"]
         assert d["retrieved_passages"] and d["degradation_reason"] and d["uncertainty_notice"]
     for c in d["citations"]:
-        section = next(x for x in [*SECTIONS, DIRECTIVE_REPEAT] if x.section_id == c["section_id"])
-        assert normalise(c["quote"]) in normalise(f"{section.heading} {section.body}")
+        known = [*SECTIONS, DIRECTIVE_REPEAT, EXAMS, EXAMS_DIRECTIVE, GPA]
+        section = next(x for x in known if x.section_id == c["section_id"])
+        assert normalise(c["quote"]) in normalise(section.body)
 
 
 # --- personal-data screen and gate --------------------------------------------------------
@@ -298,7 +303,7 @@ def test_numbers_written_as_words_are_consistent(sections):
 @pytest.mark.parametrize(
     ("out", "failed_check"),
     [
-        (_out(claims=[_claim("Latest counts.", ("S9", "latest attempt"))]), "citation_integrity"),
+        (_out(claims=[_claim("Latest counts.", ("S6", "latest attempt"))]), "citation_integrity"),
         (_out(claims=[_claim("Latest counts.")]), "citation_integrity"),
         (
             _out(claims=[_claim("Latest counts [S1].", ("S1", "latest attempt"))]),
@@ -477,7 +482,7 @@ def test_prompt_labels_at_most_six_excerpts():
 
 def test_numbers_in():
     assert numbers_in("two hundred forty ECTS and forty-five credits") == {"240", "45"}
-    assert numbers_in("one make-up exam, 30% and 2.5") == {"30", "2.5"}
+    assert numbers_in("one make-up exam, 30% and 2.5") == {"1", "30", "2.5"}
 
 
 @pytest.fixture
@@ -554,3 +559,162 @@ def test_logs_never_contain_question_or_answer(sections, caplog):
     _ask(FakeProvider([ProviderUnavailable("provider_timeout")]), "SECRET-QUESTION again")
     assert "SECRET-QUESTION" not in caplog.text
     assert "latest attempt" not in caplog.text
+
+
+# --- review corrections RAG-01, 02, 03, 04, 07 --------------------------------------------------
+
+EXAMS = _section("ART-5", "5", "Examinations", "A student may take two exams in one day.", n=5)
+EXAMS_DIRECTIVE = _section(
+    "DIR-5",
+    "5",
+    "Examinations (faculty directive)",
+    "A student may take three exams in one day.",
+    version=DIRECTIVE,
+    n=6,
+)
+GPA = _section(
+    "ART-34", "34", "Graduation GPA", "A cumulative GPA of at least 2.00 is required.", n=34
+)
+
+
+def test_rag01_real_pydantic_error_logs_no_model_text(sections, monkeypatch, caplog):
+    """A real ValidationError (claim longer than the API limit) degrades without logging the
+    question, prompt or model text, and without a traceback."""
+    schema = json.loads(json.dumps(service.MODEL_OUTPUT_SCHEMA))
+    del schema["properties"]["claims"]["items"]["properties"]["text"]["maxLength"]
+    monkeypatch.setattr(service, "MODEL_OUTPUT_SCHEMA", schema)
+    sections["value"] = [REPEAT]
+    long_text = "SECRETMODELTEXT only the grade of the latest attempt is used. " * 12
+    out = _out(claims=[_claim(long_text, ("S1", "only the grade of the latest attempt is used"))])
+    caplog.set_level(logging.DEBUG)
+    a = _ask(FakeProvider([out]), "SECRETQUESTION which grade counts when repeating?")
+    assert (a.answer_status, a.degradation_reason) == (
+        "degraded_cited_passages",
+        "checks_unavailable",
+    )
+    assert "error_type=ValidationError" in caplog.text
+    for secret in ("SECRETMODELTEXT", "SECRETQUESTION", "latest attempt", "Traceback"):
+        assert secret not in caplog.text
+    assert all(r.exc_info is None for r in caplog.records)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("one hundred and twenty ECTS", {"120"}),
+        ("two point five", {"2.5"}),
+        ("GPA 2.00", {"2"}),
+        ("GPA 2.0", {"2"}),
+        ("-2 exams", {"-2"}),
+        ("minus two", {"-2"}),
+        ("the second attempt or the 3rd", {"2", "3"}),
+        ("the twenty-first day", {"21"}),
+        ("one exam", {"1"}),
+        ("1,000 students", {"1000"}),
+        ("pages 10-20 of ART-30", {"10", "20", "30"}),
+        ("someone or anyone", set()),
+    ],
+)
+def test_rag02_number_normalisation(text, expected):
+    assert numbers_in(text) == expected
+
+
+@pytest.mark.parametrize(
+    ("section", "quote", "claim", "ok"),
+    [
+        (EXAMS, "may take two exams in one day", "You may take two exams in one day.", True),
+        (EXAMS, "may take two exams in one day", "You may take 2 exams in one day.", True),
+        (EXAMS, "may take two exams in one day", "You may take one exam in one day.", False),
+        (EXAMS, "may take two exams in one day", "You may take -2 exams in one day.", False),
+        (EXAMS, "may take two exams in one day", "You may take a second exam.", True),
+        (EXAMS, "may take two exams in one day", "You may take a third exam.", False),
+        (GPA, "A cumulative GPA of at least 2.00", "You need a GPA of at least 2.0.", True),
+        (GPA, "A cumulative GPA of at least 2.00", "You need a GPA of at least 2.5.", False),
+    ],
+)
+def test_rag02_numeric_consistency(section, quote, claim, ok):
+    v = validate_output(_out(claims=[_claim(claim, ("S1", quote))]), [section])
+    assert (v.numeric_consistency == "passed") is ok
+
+
+@pytest.mark.parametrize(
+    "out",
+    [
+        _out(status="bogus"),
+        {
+            "status": "answered",
+            "claims": [{"text": 2, "sources": []}],
+            "conflict": None,
+            "clarification_question": None,
+        },
+        {
+            "status": "answered",
+            "claims": [{"text": "x", "sources": [{"source": "S1"}]}],
+            "conflict": None,
+            "clarification_question": None,
+        },
+        {"status": "answered", "claims": "none", "conflict": None, "clarification_question": None},
+    ],
+)
+def test_rag03_schema_violation_is_retried_then_degraded(sections, out):
+    fake = FakeProvider([out, out])
+    a = _ask(fake)
+    assert len(fake.requests) == 2  # one bounded retry
+    assert (a.answer_status, a.degradation_reason) == ("degraded_cited_passages", "output_invalid")
+    assert_semantics(a)
+
+
+def test_rag03_schema_violation_then_valid_output_answers(sections):
+    a = _ask(FakeProvider([_out(status="bogus"), GOOD]))
+    assert a.answer_status == "answered"
+
+
+def _conflict_out(claim1, claim2, explanation="MODELTEXT the sources disagree"):
+    return _out(
+        "conflicting_evidence",
+        claims=[
+            _claim(claim1, ("S1", "may take two exams in one day")),
+            _claim(claim2, ("S2", "may take three exams in one day")),
+        ],
+        conflict={"sources": ["S1", "S2"], "explanation": explanation},
+    )
+
+
+def test_rag04_conflict_claims_get_numeric_checks(sections):
+    sections["value"] = [EXAMS, EXAMS_DIRECTIVE]
+    bad = _ask(FakeProvider([_conflict_out("You may take 99 exams.", "You may take 100 exams.")]))
+    assert bad.answer_status == "insufficient_evidence"
+    assert bad.checks.numeric_consistency == "failed"
+    assert_semantics(bad)
+
+
+def test_rag04_conflict_explanation_is_backend_generated(sections):
+    sections["value"] = [EXAMS, EXAMS_DIRECTIVE]
+    a = _ask(
+        FakeProvider(
+            [_conflict_out("You may take two exams in a day.", "You may take three exams.")]
+        )
+    )
+    assert a.answer_status == "conflicting_evidence"
+    assert a.checks.numeric_consistency == "passed"
+    assert a.conflict.citation_ids == ["C1", "C2"]
+    assert "MODELTEXT" not in a.conflict.explanation
+    assert "C1 (SYN-REG-EN, Article 5)" in a.conflict.explanation
+    assert "C2 (SYN-FACULTY-DIRECTIVE-EN, Article 5)" in a.conflict.explanation
+    assert_semantics(a)
+
+
+@pytest.mark.parametrize(
+    ("quote", "ok"),
+    [
+        ("may take two exams", True),
+        ("MAY   take two\nexams", True),  # case and whitespace still normalised
+        ("may take two exam", False),  # partial word
+        ("ay take two exams", False),  # partial word at the start
+        ("Examinations A student may take", False),  # spans heading and body
+        ("Examinations", False),  # heading only
+    ],
+)
+def test_rag07_quote_boundaries_and_canonical_source(quote, ok):
+    v = validate_output(_out(claims=[_claim("You may take two exams.", ("S1", quote))]), [EXAMS])
+    assert (v.quote_support == "passed") is ok

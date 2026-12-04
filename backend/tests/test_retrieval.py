@@ -7,11 +7,13 @@ Without it they are skipped; the pure tests always run.
 
 from __future__ import annotations
 
+import enum
 import json
 import os
 import uuid
 from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import create_engine, text
@@ -25,7 +27,12 @@ from app.modules.retrieval.public import (
     configure,
     retrieve,
 )
-from app.modules.retrieval.service import M5PublicRegulationSource, settings_from_env
+from app.modules.retrieval.service import (
+    M5PublicRegulationSource,
+    _applicable_versions,
+    _to_ref,
+    settings_from_env,
+)
 
 CORPUS = json.loads(
     (Path(__file__).parent / "fixtures" / "retrieval_paraphrase_set.json").read_text("utf-8")
@@ -120,6 +127,7 @@ def _version(**kw) -> RegulationVersionRef:
         document_title="SYNTHETIC test regulation (not official text)",
         language="en",
         is_synthetic=True,
+        status="published",
     )
     base.update(kw)
     return RegulationVersionRef(**base)
@@ -283,3 +291,90 @@ def test_punctuation_in_question_cannot_break_the_query(pg):
             settings=RetrievalSettings(),
         )
     assert {"S-ATTEND", "S-WITHDRAW"} <= {r.section_key for r in got}
+
+
+# --- review correction RAG-05: version status is kept and enforced ------------------------
+
+
+class _Status(enum.Enum):
+    PUBLISHED = "published"
+    ARCHIVED = "archived"
+
+
+def _m5_row(status, as_dto):
+    row = {
+        "reference_version_id": str(uuid.uuid4()),
+        "reference_key": "SYN-REG-EN",
+        "version_label": "synthetic-demo-1",
+        "document_title": "SYNTHETIC test regulation (not official text)",
+        "language": "en",
+        "is_synthetic": True,
+    }
+    if status is not None:
+        row["status"] = status
+    return SimpleNamespace(**row) if as_dto else row
+
+
+@pytest.mark.parametrize("as_dto", [False, True], ids=["dict", "dto"])
+@pytest.mark.parametrize(
+    ("status", "expected"),
+    [
+        ("published", "published"),
+        ("archived", "archived"),
+        ("draft", "draft"),
+        (" Published ", "published"),
+        (_Status.PUBLISHED, "published"),
+        (_Status.ARCHIVED, "archived"),
+        (None, ""),
+    ],
+)
+def test_rag05_to_ref_preserves_status(status, expected, as_dto):
+    assert _to_ref(_m5_row(status, as_dto)).status == expected
+
+
+def test_rag05_status_is_required_on_the_dto():
+    with pytest.raises(TypeError):
+        RegulationVersionRef(
+            reference_version_id="x",
+            reference_key="K",
+            version_label="1",
+            document_title="T",
+            language="en",
+            is_synthetic=True,
+        )
+
+
+@pytest.mark.parametrize("as_dto", [False, True], ids=["dict", "dto"])
+def test_rag05_only_published_versions_reach_sql(monkeypatch, as_dto):
+    from app.modules.reference import public as reference_public
+
+    rows = [_m5_row(s, as_dto) for s in ("published", "archived", "draft", None)]
+    monkeypatch.setattr(
+        reference_public,
+        "list_applicable_regulation_versions",
+        lambda db, as_of, language: rows,
+        raising=False,
+    )
+    refs = M5PublicRegulationSource().list_applicable_regulation_versions(None, date.today(), "en")
+    assert [r.status for r in refs] == ["published", "archived", "draft", ""]
+    kept = _applicable_versions(refs, "en")
+    published_id = rows[0]["reference_version_id"] if not as_dto else rows[0].reference_version_id
+    assert list(kept) == [published_id]
+    archived = _version(status="archived")
+    assert _applicable_versions([archived, _version(status="draft")], "en") == {}
+
+
+@pytest.mark.parametrize("status", ["archived", "draft", ""])
+def test_rag05_non_published_version_is_never_searched(pg, status):
+    engine, published, hidden = pg
+    question = "Which grade is used in the GPA when a course is repeated?"
+    with Session(engine) as db:
+        stale = _version(reference_version_id=published.reference_version_id, status=status)
+        assert retrieve(db, question, source=_Source([stale]), settings=RetrievalSettings()) == []
+        other = _version(reference_version_id=hidden.reference_version_id, status=status)
+        got = retrieve(
+            db, question, source=_Source([published, other]), settings=RetrievalSettings()
+        )
+        assert got and {r.version.reference_version_id for r in got} == {
+            published.reference_version_id
+        }

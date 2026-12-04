@@ -7,7 +7,7 @@ import threading
 import time
 from typing import Any
 
-from app.modules.ai_gateway.domain import parse_structured_output
+from app.modules.ai_gateway.domain import check_schema_supported, parse_structured_output
 from app.modules.ai_gateway.repository import (
     DisabledProvider,
     FakeProvider,
@@ -92,6 +92,7 @@ def generate_structured(
     """
     provider = provider or get_provider()
     settings = settings or get_settings()
+    check_schema_supported(request.output_schema)  # a schema we cannot enforce is a defect
     started = time.monotonic()
     deadline = started + settings.timeout_s
     attempts = 0
@@ -118,6 +119,9 @@ def generate_structured(
         except Exception as exc:  # an adapter defect must still degrade, not crash
             _log_failure(provider, "provider_error", attempts, started)
             raise ProviderUnavailable("provider_error", type(exc).__name__) from exc
+        if time.monotonic() > deadline:  # valid but late output is still a timeout (RAG-06)
+            _log_failure(provider, "provider_timeout", attempts, started)
+            raise ProviderUnavailable("provider_timeout", "output arrived after the deadline")
         latency_ms = int((time.monotonic() - started) * 1000)
         logger.info(
             "llm_generation ok provider=%s model=%s attempts=%d latency_ms=%d",

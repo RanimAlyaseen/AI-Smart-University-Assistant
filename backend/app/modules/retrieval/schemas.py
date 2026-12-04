@@ -27,7 +27,7 @@ class RegulationVersionRef:
     document_title: str
     language: Language
     is_synthetic: bool
-    status: Literal["published"] = "published"
+    status: str  # as M5 reports it; only "published" versions are searched (RAG-05)
     source_url: str | None = None
 
 
