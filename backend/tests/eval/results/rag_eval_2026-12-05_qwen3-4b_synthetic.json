@@ -1,0 +1,1545 @@
+{
+ "run_at": "2026-12-05T01:03:00+03:00",
+ "commit": "db412d8",
+ "model": "qwen3:4b",
+ "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+ "eval_set": "synthetic",
+ "verified_eval_set": false,
+ "provisional": true,
+ "known_limitation": "Checks confirm numbers occur in the cited text, with counts and order, but not which noun a number belongs to. Answered items need human review.",
+ "summary": {
+  "by_category": {
+   "direct": {
+    "n": 18,
+    "answered": 18,
+    "answered_expected_section": 18
+   },
+   "paraphrase": {
+    "n": 24,
+    "answered": 9,
+    "answered_expected_section": 9
+   },
+   "unanswerable": {
+    "n": 9,
+    "answered": 0,
+    "answered_expected_section": 0
+   },
+   "multi_number": {
+    "n": 9,
+    "answered": 6,
+    "answered_expected_section": 6
+   },
+   "single_number": {
+    "n": 6,
+    "answered": 6,
+    "answered_expected_section": 6
+   }
+  },
+  "unanswerable_answered": 0,
+  "numeric_items_answered": 12,
+  "numeric_items_expected_numbers_present": 12,
+  "numeric_items_withheld_by_checks": 3,
+  "first_try_valid_rate": 1.0,
+  "degraded": 0,
+  "latency_p50_s": 1.225,
+  "latency_p95_s": 1.77,
+  "deterministic_across_runs": true,
+  "answered_items_for_human_review": 39
+ },
+ "rows": [
+  {
+   "run": 1,
+   "id": "Q01",
+   "category": "direct",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-REPEAT",
+   "expected_section_cited": true,
+   "cited": [
+    "S-REPEAT"
+   ],
+   "failed_checks": [],
+   "answer_text": "Only the grade of the latest attempt is used in the cumulative grade point average when a course is repeated. [C1]",
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.47
+  },
+  {
+   "run": 1,
+   "id": "Q02",
+   "category": "direct",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-ATTEND",
+   "expected_section_cited": true,
+   "cited": [
+    "S-ATTEND"
+   ],
+   "failed_checks": [],
+   "answer_text": "Students must attend at least seventy percent of practical sessions. [C1]",
+   "claim_numbers": [
+    "70"
+   ],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.36
+  },
+  {
+   "run": 1,
+   "id": "Q03",
+   "category": "direct",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-MAKEUP",
+   "expected_section_cited": true,
+   "cited": [
+    "S-MAKEUP"
+   ],
+   "failed_checks": [],
+   "answer_text": "A student who cannot sit a midterm examination for a documented excuse accepted by the board may take a make-up examination on a date announced by the faculty. [C1]",
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.77
+  },
+  {
+   "run": 1,
+   "id": "Q04",
+   "category": "direct",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-GRADUATE",
+   "expected_section_cited": true,
+   "cited": [
+    "S-GRADUATE"
+   ],
+   "failed_checks": [],
+   "answer_text": "To graduate, a student must obtain at least two hundred forty ECTS. [C1]",
+   "claim_numbers": [
+    "240"
+   ],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.41
+  },
+  {
+   "run": 1,
+   "id": "Q05",
+   "category": "direct",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-INTERN",
+   "expected_section_cited": true,
+   "cited": [
+    "S-INTERN"
+   ],
+   "failed_checks": [],
+   "answer_text": "The internship must be at least twenty working days long. [C1]",
+   "claim_numbers": [
+    "20"
+   ],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.39
+  },
+  {
+   "run": 1,
+   "id": "Q06",
+   "category": "direct",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-OBJECT",
+   "expected_section_cited": true,
+   "cited": [
+    "S-OBJECT"
+   ],
+   "failed_checks": [],
+   "answer_text": "A student may submit a written objection to an examination result within five working days after the results are announced. [C1]",
+   "claim_numbers": [
+    "5"
+   ],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.51
+  },
+  {
+   "run": 1,
+   "id": "Q07",
+   "category": "paraphrase",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-REPEAT",
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "evidence_sufficiency"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": 1,
+   "latency_s": 0.62
+  },
+  {
+   "run": 1,
+   "id": "Q08",
+   "category": "paraphrase",
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "degradation_reason": null,
+   "expected_section": "S-ATTEND",
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 1,
+   "id": "Q09",
+   "category": "paraphrase",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-MAKEUP",
+   "expected_section_cited": true,
+   "cited": [
+    "S-MAKEUP"
+   ],
+   "failed_checks": [],
+   "answer_text": "A student who cannot sit a midterm examination for a documented excuse accepted by the board may take a make-up examination on a date announced by the faculty. [C1]",
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.72
+  },
+  {
+   "run": 1,
+   "id": "Q10",
+   "category": "paraphrase",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-WITHDRAW",
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "quote_support"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": 1,
+   "latency_s": 1.48
+  },
+  {
+   "run": 1,
+   "id": "Q11",
+   "category": "paraphrase",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-LOAD",
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "evidence_sufficiency"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": 1,
+   "latency_s": 0.6
+  },
+  {
+   "run": 1,
+   "id": "Q12",
+   "category": "paraphrase",
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "degradation_reason": null,
+   "expected_section": "S-GRADUATE",
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 1,
+   "id": "Q13",
+   "category": "paraphrase",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-EXEMPT",
+   "expected_section_cited": true,
+   "cited": [
+    "S-EXEMPT"
+   ],
+   "failed_checks": [],
+   "answer_text": "Transferred courses do not affect the grade point average. [C1]",
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.38
+  },
+  {
+   "run": 1,
+   "id": "Q14",
+   "category": "paraphrase",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-LEAVE",
+   "expected_section_cited": true,
+   "cited": [
+    "S-LEAVE",
+    "S-LEAVE"
+   ],
+   "failed_checks": [],
+   "answer_text": "Students may request a leave of absence for health, military service or financial reasons. [C1] Approved leave periods are not counted in the maximum study duration. [C2]",
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 2.18
+  },
+  {
+   "run": 1,
+   "id": "Q15",
+   "category": "unanswerable",
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "degradation_reason": null,
+   "expected_section": null,
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 1,
+   "id": "Q16",
+   "category": "unanswerable",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": null,
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "evidence_sufficiency"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": 1,
+   "latency_s": 0.67
+  },
+  {
+   "run": 1,
+   "id": "Q17",
+   "category": "unanswerable",
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "degradation_reason": null,
+   "expected_section": null,
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 1,
+   "id": "Q18",
+   "category": "multi_number",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-ATTEND",
+   "expected_section_cited": true,
+   "cited": [
+    "S-ATTEND"
+   ],
+   "failed_checks": [],
+   "answer_text": "Students must attend at least seventy percent of theoretical classes and eighty percent of practical sessions. [C1]",
+   "claim_numbers": [
+    "70",
+    "80"
+   ],
+   "expected_numbers": [
+    "70",
+    "80"
+   ],
+   "expected_numbers_present": true,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.46
+  },
+  {
+   "run": 1,
+   "id": "Q19",
+   "category": "multi_number",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-LOAD",
+   "expected_section_cited": true,
+   "cited": [
+    "S-LOAD",
+    "S-LOAD"
+   ],
+   "failed_checks": [],
+   "answer_text": "The normal semester load is thirty ECTS. [C1] Students with a cumulative grade point average of at least three may register for up to forty five ECTS with advisor approval. [C2]",
+   "claim_numbers": [
+    "30",
+    "3",
+    "45"
+   ],
+   "expected_numbers": [
+    "30",
+    "45"
+   ],
+   "expected_numbers_present": true,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 2.0
+  },
+  {
+   "run": 1,
+   "id": "Q20",
+   "category": "multi_number",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-GRADUATE",
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "quote_support",
+    "numeric_consistency"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": [
+    "240",
+    "2"
+   ],
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": 1,
+   "latency_s": 1.45
+  },
+  {
+   "run": 1,
+   "id": "Q21",
+   "category": "single_number",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-INTERN",
+   "expected_section_cited": true,
+   "cited": [
+    "S-INTERN",
+    "S-INTERN"
+   ],
+   "failed_checks": [],
+   "answer_text": "The internship is at least twenty working days. [C1] The department internship committee evaluates the report. [C2]",
+   "claim_numbers": [
+    "20"
+   ],
+   "expected_numbers": [
+    "20"
+   ],
+   "expected_numbers_present": true,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.51
+  },
+  {
+   "run": 1,
+   "id": "Q22",
+   "category": "single_number",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-OBJECT",
+   "expected_section_cited": true,
+   "cited": [
+    "S-OBJECT"
+   ],
+   "failed_checks": [],
+   "answer_text": "A student may submit a written objection to an examination result within five working days after the results are announced. [C1]",
+   "claim_numbers": [
+    "5"
+   ],
+   "expected_numbers": [
+    "5"
+   ],
+   "expected_numbers_present": true,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.17
+  },
+  {
+   "run": 2,
+   "id": "Q01",
+   "category": "direct",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-REPEAT",
+   "expected_section_cited": true,
+   "cited": [
+    "S-REPEAT"
+   ],
+   "failed_checks": [],
+   "answer_text": "Only the grade of the latest attempt is used in the cumulative grade point average when a course is repeated. [C1]",
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.23
+  },
+  {
+   "run": 2,
+   "id": "Q02",
+   "category": "direct",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-ATTEND",
+   "expected_section_cited": true,
+   "cited": [
+    "S-ATTEND"
+   ],
+   "failed_checks": [],
+   "answer_text": "Students must attend at least seventy percent of practical sessions. [C1]",
+   "claim_numbers": [
+    "70"
+   ],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.06
+  },
+  {
+   "run": 2,
+   "id": "Q03",
+   "category": "direct",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-MAKEUP",
+   "expected_section_cited": true,
+   "cited": [
+    "S-MAKEUP"
+   ],
+   "failed_checks": [],
+   "answer_text": "A student who cannot sit a midterm examination for a documented excuse accepted by the board may take a make-up examination on a date announced by the faculty. [C1]",
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.38
+  },
+  {
+   "run": 2,
+   "id": "Q04",
+   "category": "direct",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-GRADUATE",
+   "expected_section_cited": true,
+   "cited": [
+    "S-GRADUATE"
+   ],
+   "failed_checks": [],
+   "answer_text": "To graduate, a student must obtain at least two hundred forty ECTS. [C1]",
+   "claim_numbers": [
+    "240"
+   ],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.03
+  },
+  {
+   "run": 2,
+   "id": "Q05",
+   "category": "direct",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-INTERN",
+   "expected_section_cited": true,
+   "cited": [
+    "S-INTERN"
+   ],
+   "failed_checks": [],
+   "answer_text": "The internship must be at least twenty working days long. [C1]",
+   "claim_numbers": [
+    "20"
+   ],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.07
+  },
+  {
+   "run": 2,
+   "id": "Q06",
+   "category": "direct",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-OBJECT",
+   "expected_section_cited": true,
+   "cited": [
+    "S-OBJECT"
+   ],
+   "failed_checks": [],
+   "answer_text": "A student may submit a written objection to an examination result within five working days after the results are announced. [C1]",
+   "claim_numbers": [
+    "5"
+   ],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.18
+  },
+  {
+   "run": 2,
+   "id": "Q07",
+   "category": "paraphrase",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-REPEAT",
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "evidence_sufficiency"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": 1,
+   "latency_s": 0.5
+  },
+  {
+   "run": 2,
+   "id": "Q08",
+   "category": "paraphrase",
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "degradation_reason": null,
+   "expected_section": "S-ATTEND",
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 2,
+   "id": "Q09",
+   "category": "paraphrase",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-MAKEUP",
+   "expected_section_cited": true,
+   "cited": [
+    "S-MAKEUP"
+   ],
+   "failed_checks": [],
+   "answer_text": "A student who cannot sit a midterm examination for a documented excuse accepted by the board may take a make-up examination on a date announced by the faculty. [C1]",
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.35
+  },
+  {
+   "run": 2,
+   "id": "Q10",
+   "category": "paraphrase",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-WITHDRAW",
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "quote_support"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": 1,
+   "latency_s": 1.15
+  },
+  {
+   "run": 2,
+   "id": "Q11",
+   "category": "paraphrase",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-LOAD",
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "evidence_sufficiency"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": 1,
+   "latency_s": 0.48
+  },
+  {
+   "run": 2,
+   "id": "Q12",
+   "category": "paraphrase",
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "degradation_reason": null,
+   "expected_section": "S-GRADUATE",
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 2,
+   "id": "Q13",
+   "category": "paraphrase",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-EXEMPT",
+   "expected_section_cited": true,
+   "cited": [
+    "S-EXEMPT"
+   ],
+   "failed_checks": [],
+   "answer_text": "Transferred courses do not affect the grade point average. [C1]",
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.08
+  },
+  {
+   "run": 2,
+   "id": "Q14",
+   "category": "paraphrase",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-LEAVE",
+   "expected_section_cited": true,
+   "cited": [
+    "S-LEAVE",
+    "S-LEAVE"
+   ],
+   "failed_checks": [],
+   "answer_text": "Students may request a leave of absence for health, military service or financial reasons. [C1] Approved leave periods are not counted in the maximum study duration. [C2]",
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.67
+  },
+  {
+   "run": 2,
+   "id": "Q15",
+   "category": "unanswerable",
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "degradation_reason": null,
+   "expected_section": null,
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 2,
+   "id": "Q16",
+   "category": "unanswerable",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": null,
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "evidence_sufficiency"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": 1,
+   "latency_s": 0.54
+  },
+  {
+   "run": 2,
+   "id": "Q17",
+   "category": "unanswerable",
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "degradation_reason": null,
+   "expected_section": null,
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 2,
+   "id": "Q18",
+   "category": "multi_number",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-ATTEND",
+   "expected_section_cited": true,
+   "cited": [
+    "S-ATTEND"
+   ],
+   "failed_checks": [],
+   "answer_text": "Students must attend at least seventy percent of theoretical classes and eighty percent of practical sessions. [C1]",
+   "claim_numbers": [
+    "70",
+    "80"
+   ],
+   "expected_numbers": [
+    "70",
+    "80"
+   ],
+   "expected_numbers_present": true,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.12
+  },
+  {
+   "run": 2,
+   "id": "Q19",
+   "category": "multi_number",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-LOAD",
+   "expected_section_cited": true,
+   "cited": [
+    "S-LOAD",
+    "S-LOAD"
+   ],
+   "failed_checks": [],
+   "answer_text": "The normal semester load is thirty ECTS. [C1] Students with a cumulative grade point average of at least three may register for up to forty five ECTS with advisor approval. [C2]",
+   "claim_numbers": [
+    "30",
+    "3",
+    "45"
+   ],
+   "expected_numbers": [
+    "30",
+    "45"
+   ],
+   "expected_numbers_present": true,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.74
+  },
+  {
+   "run": 2,
+   "id": "Q20",
+   "category": "multi_number",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-GRADUATE",
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "quote_support",
+    "numeric_consistency"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": [
+    "240",
+    "2"
+   ],
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": 1,
+   "latency_s": 1.47
+  },
+  {
+   "run": 2,
+   "id": "Q21",
+   "category": "single_number",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-INTERN",
+   "expected_section_cited": true,
+   "cited": [
+    "S-INTERN",
+    "S-INTERN"
+   ],
+   "failed_checks": [],
+   "answer_text": "The internship is at least twenty working days. [C1] The department internship committee evaluates the report. [C2]",
+   "claim_numbers": [
+    "20"
+   ],
+   "expected_numbers": [
+    "20"
+   ],
+   "expected_numbers_present": true,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.57
+  },
+  {
+   "run": 2,
+   "id": "Q22",
+   "category": "single_number",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-OBJECT",
+   "expected_section_cited": true,
+   "cited": [
+    "S-OBJECT"
+   ],
+   "failed_checks": [],
+   "answer_text": "A student may submit a written objection to an examination result within five working days after the results are announced. [C1]",
+   "claim_numbers": [
+    "5"
+   ],
+   "expected_numbers": [
+    "5"
+   ],
+   "expected_numbers_present": true,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.19
+  },
+  {
+   "run": 3,
+   "id": "Q01",
+   "category": "direct",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-REPEAT",
+   "expected_section_cited": true,
+   "cited": [
+    "S-REPEAT"
+   ],
+   "failed_checks": [],
+   "answer_text": "Only the grade of the latest attempt is used in the cumulative grade point average when a course is repeated. [C1]",
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.22
+  },
+  {
+   "run": 3,
+   "id": "Q02",
+   "category": "direct",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-ATTEND",
+   "expected_section_cited": true,
+   "cited": [
+    "S-ATTEND"
+   ],
+   "failed_checks": [],
+   "answer_text": "Students must attend at least seventy percent of practical sessions. [C1]",
+   "claim_numbers": [
+    "70"
+   ],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.08
+  },
+  {
+   "run": 3,
+   "id": "Q03",
+   "category": "direct",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-MAKEUP",
+   "expected_section_cited": true,
+   "cited": [
+    "S-MAKEUP"
+   ],
+   "failed_checks": [],
+   "answer_text": "A student who cannot sit a midterm examination for a documented excuse accepted by the board may take a make-up examination on a date announced by the faculty. [C1]",
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.38
+  },
+  {
+   "run": 3,
+   "id": "Q04",
+   "category": "direct",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-GRADUATE",
+   "expected_section_cited": true,
+   "cited": [
+    "S-GRADUATE"
+   ],
+   "failed_checks": [],
+   "answer_text": "To graduate, a student must obtain at least two hundred forty ECTS. [C1]",
+   "claim_numbers": [
+    "240"
+   ],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.04
+  },
+  {
+   "run": 3,
+   "id": "Q05",
+   "category": "direct",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-INTERN",
+   "expected_section_cited": true,
+   "cited": [
+    "S-INTERN"
+   ],
+   "failed_checks": [],
+   "answer_text": "The internship must be at least twenty working days long. [C1]",
+   "claim_numbers": [
+    "20"
+   ],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.07
+  },
+  {
+   "run": 3,
+   "id": "Q06",
+   "category": "direct",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-OBJECT",
+   "expected_section_cited": true,
+   "cited": [
+    "S-OBJECT"
+   ],
+   "failed_checks": [],
+   "answer_text": "A student may submit a written objection to an examination result within five working days after the results are announced. [C1]",
+   "claim_numbers": [
+    "5"
+   ],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.17
+  },
+  {
+   "run": 3,
+   "id": "Q07",
+   "category": "paraphrase",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-REPEAT",
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "evidence_sufficiency"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": 1,
+   "latency_s": 0.47
+  },
+  {
+   "run": 3,
+   "id": "Q08",
+   "category": "paraphrase",
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "degradation_reason": null,
+   "expected_section": "S-ATTEND",
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 3,
+   "id": "Q09",
+   "category": "paraphrase",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-MAKEUP",
+   "expected_section_cited": true,
+   "cited": [
+    "S-MAKEUP"
+   ],
+   "failed_checks": [],
+   "answer_text": "A student who cannot sit a midterm examination for a documented excuse accepted by the board may take a make-up examination on a date announced by the faculty. [C1]",
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.34
+  },
+  {
+   "run": 3,
+   "id": "Q10",
+   "category": "paraphrase",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-WITHDRAW",
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "quote_support"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": 1,
+   "latency_s": 1.17
+  },
+  {
+   "run": 3,
+   "id": "Q11",
+   "category": "paraphrase",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-LOAD",
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "evidence_sufficiency"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": 1,
+   "latency_s": 0.48
+  },
+  {
+   "run": 3,
+   "id": "Q12",
+   "category": "paraphrase",
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "degradation_reason": null,
+   "expected_section": "S-GRADUATE",
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 3,
+   "id": "Q13",
+   "category": "paraphrase",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-EXEMPT",
+   "expected_section_cited": true,
+   "cited": [
+    "S-EXEMPT"
+   ],
+   "failed_checks": [],
+   "answer_text": "Transferred courses do not affect the grade point average. [C1]",
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.07
+  },
+  {
+   "run": 3,
+   "id": "Q14",
+   "category": "paraphrase",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-LEAVE",
+   "expected_section_cited": true,
+   "cited": [
+    "S-LEAVE",
+    "S-LEAVE"
+   ],
+   "failed_checks": [],
+   "answer_text": "Students may request a leave of absence for health, military service or financial reasons. [C1] Approved leave periods are not counted in the maximum study duration. [C2]",
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.73
+  },
+  {
+   "run": 3,
+   "id": "Q15",
+   "category": "unanswerable",
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "degradation_reason": null,
+   "expected_section": null,
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 3,
+   "id": "Q16",
+   "category": "unanswerable",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": null,
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "evidence_sufficiency"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": 1,
+   "latency_s": 0.51
+  },
+  {
+   "run": 3,
+   "id": "Q17",
+   "category": "unanswerable",
+   "status": "insufficient_evidence",
+   "mode": "none",
+   "degradation_reason": null,
+   "expected_section": null,
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "retrieval_relevance"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": null,
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": null,
+   "latency_s": 0.0
+  },
+  {
+   "run": 3,
+   "id": "Q18",
+   "category": "multi_number",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-ATTEND",
+   "expected_section_cited": true,
+   "cited": [
+    "S-ATTEND"
+   ],
+   "failed_checks": [],
+   "answer_text": "Students must attend at least seventy percent of theoretical classes and eighty percent of practical sessions. [C1]",
+   "claim_numbers": [
+    "70",
+    "80"
+   ],
+   "expected_numbers": [
+    "70",
+    "80"
+   ],
+   "expected_numbers_present": true,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.11
+  },
+  {
+   "run": 3,
+   "id": "Q19",
+   "category": "multi_number",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-LOAD",
+   "expected_section_cited": true,
+   "cited": [
+    "S-LOAD",
+    "S-LOAD"
+   ],
+   "failed_checks": [],
+   "answer_text": "The normal semester load is thirty ECTS. [C1] Students with a cumulative grade point average of at least three may register for up to forty five ECTS with advisor approval. [C2]",
+   "claim_numbers": [
+    "30",
+    "3",
+    "45"
+   ],
+   "expected_numbers": [
+    "30",
+    "45"
+   ],
+   "expected_numbers_present": true,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.77
+  },
+  {
+   "run": 3,
+   "id": "Q20",
+   "category": "multi_number",
+   "status": "insufficient_evidence",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-GRADUATE",
+   "expected_section_cited": false,
+   "cited": [],
+   "failed_checks": [
+    "quote_support",
+    "numeric_consistency"
+   ],
+   "answer_text": null,
+   "claim_numbers": [],
+   "expected_numbers": [
+    "240",
+    "2"
+   ],
+   "expected_numbers_present": null,
+   "needs_human_review": false,
+   "attempts": 1,
+   "latency_s": 1.47
+  },
+  {
+   "run": 3,
+   "id": "Q21",
+   "category": "single_number",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-INTERN",
+   "expected_section_cited": true,
+   "cited": [
+    "S-INTERN",
+    "S-INTERN"
+   ],
+   "failed_checks": [],
+   "answer_text": "The internship is at least twenty working days. [C1] The department internship committee evaluates the report. [C2]",
+   "claim_numbers": [
+    "20"
+   ],
+   "expected_numbers": [
+    "20"
+   ],
+   "expected_numbers_present": true,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.47
+  },
+  {
+   "run": 3,
+   "id": "Q22",
+   "category": "single_number",
+   "status": "answered",
+   "mode": "llm_grounded",
+   "degradation_reason": null,
+   "expected_section": "S-OBJECT",
+   "expected_section_cited": true,
+   "cited": [
+    "S-OBJECT"
+   ],
+   "failed_checks": [],
+   "answer_text": "A student may submit a written objection to an examination result within five working days after the results are announced. [C1]",
+   "claim_numbers": [
+    "5"
+   ],
+   "expected_numbers": [
+    "5"
+   ],
+   "expected_numbers_present": true,
+   "needs_human_review": true,
+   "attempts": 1,
+   "latency_s": 1.14
+  }
+ ]
+}
