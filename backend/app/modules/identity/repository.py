@@ -24,14 +24,11 @@ def get_user_by_email(
     return dict(row) if row else None
 
 
-def get_user(db: Session, user_id: str) -> dict[str, Any] | None:
-    row = (
-        db.execute(
-            text(f"SELECT {_USER_COLUMNS} FROM user_account WHERE id = :id"), {"id": user_id}
-        )
-        .mappings()
-        .first()
-    )
+def get_user(db: Session, user_id: str, *, for_update: bool = False) -> dict[str, Any] | None:
+    sql = f"SELECT {_USER_COLUMNS} FROM user_account WHERE id = :id"
+    if for_update:
+        sql += " FOR UPDATE"
+    row = db.execute(text(sql), {"id": user_id}).mappings().first()
     return dict(row) if row else None
 
 

@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.concurrency import lock_for_write
 from app.core.http_contract import problem
+from app.core.student_lock import acquire_student_lock
 from app.modules.profile import repository as repo
 from app.modules.profile.domain import normalise_display_name
 from app.modules.reference.public import get_curriculum, is_published_curriculum
@@ -51,6 +52,15 @@ def get_profile(db: Session, student_id: str) -> dict[str, Any]:
 
 
 def update_profile(
+    db: Session, student_id: str, expected: int, changes: dict[str, Any]
+) -> dict[str, Any]:
+    """Serialised with M3 writes by the per-student lock, so a completion record and a
+    curriculum re-pin cannot interleave (review BE-05)."""
+    with acquire_student_lock(db, student_id):
+        return _update_profile(db, student_id, expected, changes)
+
+
+def _update_profile(
     db: Session, student_id: str, expected: int, changes: dict[str, Any]
 ) -> dict[str, Any]:
     repo.ensure_profile(db, student_id)

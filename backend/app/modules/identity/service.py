@@ -80,6 +80,14 @@ def login(db: Session, email: str, password: str, settings: Settings) -> IssuedS
         _record_failed_password(user, now, settings)
         raise _invalid_credentials()
 
+    # Re-check under a row lock: a concurrent request may have locked the account meanwhile.
+    current = repo.get_user(db, user["id"], for_update=True)
+    if (
+        current is None
+        or current["status"] != "active"
+        or (current["locked_until"] is not None and current["locked_until"] > now)
+    ):
+        raise _invalid_credentials()
     new_hash = hash_password(password) if needs_rehash(user["password_hash"]) else None
     repo.record_success(db, user["id"], now, new_hash)
     issued = _issue_session(db, user, now, settings)
@@ -95,15 +103,20 @@ def login(db: Session, email: str, password: str, settings: Settings) -> IssuedS
 
 
 def _record_failed_password(user: dict, now: datetime, settings: Settings) -> None:
-    count = lockout_count(
-        user["failed_login_count"], user["updated_at"], now, settings.lockout_window
-    )
-    lock_until = now + settings.lockout_duration if count >= settings.lockout_threshold else None
+    """Count the failure from the CURRENT row under a row lock, so concurrent wrong passwords
+    cannot all read the same old count (lockout bypass)."""
+    lock_until = None
     try:
         with autonomous_session() as adb:
+            current = repo.get_user(adb, user["id"], for_update=True) or user
+            count = lockout_count(
+                current["failed_login_count"], current["updated_at"], now, settings.lockout_window
+            )
+            if count >= settings.lockout_threshold:
+                lock_until = now + settings.lockout_duration
             repo.record_failure(adb, user["id"], 0 if lock_until else count, lock_until)
-    except Exception:  # noqa: BLE001 - the caller still gets 401
-        logger.exception("failed-login counter update failed")
+    except Exception as exc:  # noqa: BLE001 - the caller still gets 401
+        logger.error("failed-login counter update failed error_type=%s", type(exc).__name__)
     record_event_autonomous(
         "login_failure",
         "rejected",

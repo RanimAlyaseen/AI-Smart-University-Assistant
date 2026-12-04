@@ -43,5 +43,14 @@ jobs:
           psql "postgresql://postgres:ci-only-password@localhost:5432/postgres" -c "CREATE DATABASE sua_ci"
           DATABASE_URL=postgresql+psycopg://postgres:ci-only-password@localhost:5432/sua_ci alembic upgrade head
           DATABASE_URL=postgresql+psycopg://postgres:ci-only-password@localhost:5432/sua_ci alembic downgrade base
-      - name: pytest (full schema, PostgreSQL 16)
+      - name: architecture database suites (schema smoke + concurrency) on the migrated schema
+        env:
+          PGURL: postgresql://postgres:ci-only-password@localhost:5432/sua_ci
+        run: |
+          DATABASE_URL=postgresql+psycopg://postgres:ci-only-password@localhost:5432/sua_ci alembic upgrade head
+          psql "$PGURL" -v ON_ERROR_STOP=1 -f ../docs/architecture/database/schema_smoke_test.sql
+          python ../docs/architecture/database/concurrency_test.py "host=localhost port=5432 user=postgres password=ci-only-password dbname=sua_ci"
+      - name: pytest (full schema, PostgreSQL 16; reduced mode is not allowed here)
+        env:
+          SUA_TEST_ALLOW_REDUCED_SCHEMA: "0"
         run: pytest -q

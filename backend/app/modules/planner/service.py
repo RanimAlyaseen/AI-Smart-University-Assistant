@@ -16,6 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.concurrency import lock_for_write
+from app.core.db_errors import is_exclusion
 from app.core.http_contract import conflict, not_found, problem
 from app.core.student_lock import acquire_student_lock
 from app.modules.planner import repository as repo
@@ -52,6 +53,24 @@ def _invalid(field: str, code: str, message: str, problem_code: str = "VALIDATIO
     return problem(
         422, problem_code, message, errors=[{"field": field, "code": code, "message": message}]
     )
+
+
+def _required_text(value: str, field: str) -> str:
+    text = value.strip()
+    if not text:
+        raise _invalid(field, "blank", "This field cannot be blank.")
+    return text
+
+
+def _check_session_against_classes(
+    db: Session, student_id: str, plan_row: dict[str, Any], v: dict[str, Any]
+) -> None:
+    """A manual session may not overlap a class of the current timetable (PLAN_CONFLICT)."""
+    classes = _classes(db, student_id, str(plan_row["academic_period_id"]))
+    if _session_conflicts(v, classes):
+        raise _plan_conflict(
+            "The session overlaps a class in your timetable.", "body.start_time", "overlaps_class"
+        )
 
 
 def _normalised_parameters(params: dict[str, Any]) -> dict[str, Any]:
@@ -344,7 +363,7 @@ def create_plan(db: Session, student_id: str, body: dict[str, Any]) -> dict[str,
             student_id,
             {
                 "academic_period_id": period_id,
-                "title": body["title"].strip(),
+                "title": _required_text(body["title"], "body.title"),
                 "start_date": start,
                 "end_date": end,
                 "parameters": params,
@@ -370,7 +389,11 @@ def update_plan(
     with acquire_student_lock(db, student_id):
         _lock_draft(db, student_id, plan_id, expected)
         row = _owned_plan(db, student_id, plan_id)
-        title = body["title"].strip() if body.get("title") is not None else row["title"]
+        title = (
+            _required_text(body["title"], "body.title")
+            if body.get("title") is not None
+            else row["title"]
+        )
         params = row["parameters"]
         if body.get("parameters") is not None:
             params = _normalised_parameters(body["parameters"])
@@ -472,7 +495,7 @@ def _session_values(
         "session_date": day,
         "start_time": start,
         "end_time": end,
-        "activity": body["activity"].strip(),
+        "activity": _required_text(body["activity"], "body.activity"),
     }
 
 
@@ -495,6 +518,8 @@ def _write_session(db: Session, action: Any) -> None:
         with db.begin_nested():
             action()
     except IntegrityError as exc:  # exclusion constraint: overlap inside the plan (CT-03)
+        if not is_exclusion(exc):
+            raise
         raise _plan_conflict(
             "The session overlaps another session of this plan.",
             "body.start_time",
@@ -509,6 +534,7 @@ def add_session(
         _lock_draft(db, student_id, plan_id, expected)
         row = _owned_plan(db, student_id, plan_id)
         v = _session_values(db, student_id, row, body)
+        _check_session_against_classes(db, student_id, row, v)
         _check_session_overlap(db, plan_id, v)
         _write_session(
             db, lambda: repo.insert_session(db, student_id, plan_id, {**v, "origin": "manual"})
@@ -530,6 +556,7 @@ def update_session(
         if repo.get_session(db, plan_id, session_id) is None:
             raise not_found()
         v = _session_values(db, student_id, row, body)
+        _check_session_against_classes(db, student_id, row, v)
         _check_session_overlap(db, plan_id, v, exclude=session_id)
         _write_session(db, lambda: repo.update_session(db, session_id, v))
     return _reload(db, student_id, plan_id)
@@ -572,6 +599,8 @@ def save(db: Session, student_id: str, plan_id: str, expected: int) -> dict[str,
             with db.begin_nested():
                 repo.set_status(db, plan_id, "saved")
         except IntegrityError as exc:  # exclusion constraint on saved plans (CT-02)
+            if not is_exclusion(exc):
+                raise
             raise conflict(
                 "Another saved plan covers some of these dates.", "PLAN_PERIOD_OVERLAP"
             ) from exc

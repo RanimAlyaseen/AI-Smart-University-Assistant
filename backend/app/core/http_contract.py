@@ -181,5 +181,16 @@ def register_problem_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(Exception)
     async def handle_unexpected(request: Request, exc: Exception) -> JSONResponse:
         tid = trace_id_of(request)
-        logger.exception("unhandled error trace_id=%s path=%s", tid, request.url.path)
+        # No traceback or message: exception text can carry request data (questions, e-mails,
+        # SQL parameters). The trace id links the response to this line.
+        chain, cur = [], exc
+        while cur is not None and len(chain) < 5:
+            chain.append(type(cur).__name__)
+            cur = cur.__cause__ or cur.__context__
+        logger.error(
+            "unhandled error trace_id=%s path=%s error_types=%s",
+            tid,
+            request.url.path,
+            ">".join(chain),
+        )
         return _response(request, problem(500, "INTERNAL_ERROR", "An unexpected error occurred."))

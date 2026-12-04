@@ -57,8 +57,12 @@ def record_event_autonomous(
                 target_id=target_id,
                 detail_code=detail_code,
             )
-    except Exception:  # noqa: BLE001 - a lost audit row must not turn a 401/403 into a 500
-        logger.exception("security_event write failed event_type=%s", event_type)
+    except Exception as exc:  # noqa: BLE001 - a lost audit row must not turn a 401/403 into a 500
+        logger.error(
+            "security_event write failed event_type=%s error_type=%s",
+            event_type,
+            type(exc).__name__,
+        )
 
 
 def purge_old_events(db: Session, days: int = RETENTION_DAYS) -> int:

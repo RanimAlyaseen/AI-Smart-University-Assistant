@@ -34,10 +34,11 @@ def configure_engine(url_or_engine: str | Engine | None) -> None:
         if url_or_engine is None:
             _engine, _session_factory = None, None
             return
+        # hide_parameters: bound values (questions, e-mails, tokens) never appear in error text.
         engine = (
             url_or_engine
             if isinstance(url_or_engine, Engine)
-            else create_engine(url_or_engine, pool_pre_ping=True)
+            else create_engine(url_or_engine, pool_pre_ping=True, hide_parameters=True)
         )
         _engine = engine
         _session_factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)

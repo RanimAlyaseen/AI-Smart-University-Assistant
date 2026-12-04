@@ -19,6 +19,9 @@ RAG commits 0ef298f, db412d8, a6d831a (all review corrections RAG-01..07 kept).
 ## Decisions to confirm with the architect
 
 1. M3 reads the pinned curriculum id with SQL on `student_profile`, because M3 may not import M2.
+   Review BE-05 flagged this. Mitigation: profile updates and all M3 writes take the per-student
+   lock, so a re-pin and a completion write cannot interleave. A formal M2 -> M3 contract (or an
+   allowed edge) is the architect's decision.
 2. M11 gets the current academic period through `timetable.public.current_period` (M11 may not use M5).
 3. `RETRIEVAL_UNAVAILABLE` (503) is used before the 0.2.3 contract patch defines it.
 4. The `.test` e-mail domain (RFC 2606) is accepted so the synthetic seed accounts can log in;

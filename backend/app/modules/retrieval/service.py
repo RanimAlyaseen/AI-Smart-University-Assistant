@@ -9,8 +9,10 @@ from collections.abc import Iterable, Mapping, Sequence
 from datetime import date
 from typing import Any
 
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.core.clock import local_today
 from app.modules.reference import public as reference_public
 from app.modules.retrieval.domain import expand_with_synonyms, load_synonyms
 from app.modules.retrieval.repository import search_sections
@@ -125,19 +127,24 @@ def retrieve(
     if db.get_bind().dialect.name != "postgresql":
         raise RetrievalUnavailable("full-text retrieval requires PostgreSQL")
     versions = _applicable_versions(
-        source.list_applicable_regulation_versions(db, as_of or date.today(), language), language
+        source.list_applicable_regulation_versions(db, as_of or local_today(), language), language
     )
     if not versions:
         logger.info("retrieval no_applicable_versions language=%s", language)
         return []
-    rows = search_sections(
-        db,
-        question=expand_with_synonyms(question, settings.synonyms),
-        config=SEARCH_CONFIG[language],
-        version_ids=list(versions),
-        top_k=settings.top_k,
-        min_rank=settings.min_rank,
-    )
+    try:
+        rows = search_sections(
+            db,
+            question=expand_with_synonyms(question, settings.synonyms),
+            config=SEARCH_CONFIG[language],
+            version_ids=list(versions),
+            top_k=settings.top_k,
+            min_rank=settings.min_rank,
+        )
+    except SQLAlchemyError as exc:
+        # Database error text can quote the question; log the type only (review BE-01).
+        logger.error("retrieval search_failed error_type=%s", type(exc).__name__)
+        raise RetrievalUnavailable("regulation search failed") from None
     # Log counts and scores only, never the question (PR-08).
     logger.info(
         "retrieval done versions=%d results=%d top_rank=%.4f",

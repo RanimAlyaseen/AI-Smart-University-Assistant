@@ -12,6 +12,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.concurrency import lock_for_write
+from app.core.db_errors import unique_or_conflict
 from app.core.http_contract import conflict, not_found, problem
 from app.core.student_lock import acquire_student_lock
 from app.modules.records import repository as repo
@@ -25,6 +26,13 @@ from app.modules.reference.public import (
     find_requirement,
     get_curriculum,
 )
+
+
+def _required_text(value: str, field: str) -> str:
+    text = value.strip()
+    if not text:
+        raise _invalid(field, "blank", "This field cannot be blank.")
+    return text
 
 
 def _invalid(field: str, code: str, message: str) -> Exception:
@@ -111,18 +119,18 @@ def create_record(db: Session, student_id: str, body: dict[str, Any]) -> dict[st
                     "not_in_catalogue",
                     "The course is not in your curriculum; enter it manually.",
                 )
+        duplicate = "You already have a record for this course; add an attempt to it."
         if repo.record_code_exists(db, student_id, body["course_code"]):
-            raise conflict("You already have a record for this course; add an attempt to it.")
+            raise conflict(duplicate)
         first = body.get("first_attempt")
         attempt = _attempt_values(db, first, "body.first_attempt") if first else None
-        record_id = repo.insert_record(
-            db,
-            student_id,
-            {
-                "course_code": body["course_code"],
-                "course_title": body["course_title"].strip(),
-                "entry_source": body["entry_source"],
-            },
+        values = {
+            "course_code": body["course_code"],
+            "course_title": _required_text(body["course_title"], "body.course_title"),
+            "entry_source": body["entry_source"],
+        }
+        record_id = unique_or_conflict(
+            db, lambda: repo.insert_record(db, student_id, values), duplicate
         )
         if attempt is not None:
             repo.insert_attempt(db, student_id, record_id, {**attempt, "attempt_no": 1})
@@ -132,11 +140,18 @@ def create_record(db: Session, student_id: str, body: dict[str, Any]) -> dict[st
 def update_record(
     db: Session, student_id: str, record_id: str, expected: int, body: dict[str, Any]
 ) -> dict[str, Any]:
-    lock_for_write(
-        db, "course_record", record_id, expected, owner_column="student_id", owner_id=student_id
-    )
-    if body.get("course_title") is not None:
-        repo.update_record_title(db, record_id, expected, body["course_title"].strip())
+    with acquire_student_lock(db, student_id):
+        lock_for_write(
+            db,
+            "course_record",
+            record_id,
+            expected,
+            owner_column="student_id",
+            owner_id=student_id,
+        )
+        if body.get("course_title") is not None:
+            title = _required_text(body["course_title"], "body.course_title")
+            repo.update_record_title(db, record_id, expected, title)
     return get_record(db, student_id, record_id)
 
 
@@ -296,15 +311,16 @@ def update_completion(
 
 
 def delete_completion(db: Session, student_id: str, completion_id: str, expected: int) -> None:
-    lock_for_write(
-        db,
-        "completion_record",
-        completion_id,
-        expected,
-        owner_column="student_id",
-        owner_id=student_id,
-    )
-    repo.delete_completion(db, completion_id)
+    with acquire_student_lock(db, student_id):
+        lock_for_write(
+            db,
+            "completion_record",
+            completion_id,
+            expected,
+            owner_column="student_id",
+            owner_id=student_id,
+        )
+        repo.delete_completion(db, completion_id)
 
 
 # --- reads for other modules (M3.public) ----------------------------------------------------

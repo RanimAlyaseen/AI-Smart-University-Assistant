@@ -15,6 +15,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.concurrency import lock_for_write
+from app.core.db_errors import is_foreign_key, is_unique, unique_or_conflict
 from app.core.http_contract import conflict, not_found, problem
 from app.modules.audit.public import record_event
 from app.modules.reference import repository as repo
@@ -102,7 +103,9 @@ def create_period(db: Session, body: dict[str, Any]) -> dict[str, Any]:
     values = _period_values(body)
     if repo.find_period(db, values["academic_year"], values["term"]) is not None:
         raise conflict("This academic period already exists.")
-    period_id = repo.insert_period(db, values)
+    period_id = unique_or_conflict(
+        db, lambda: repo.insert_period(db, values), "This academic period already exists."
+    )
     return period_view(repo.get_period(db, period_id) or {})
 
 
@@ -112,7 +115,11 @@ def update_period(db: Session, period_id: str, expected: int, body: dict[str, An
     other = repo.find_period(db, values["academic_year"], values["term"])
     if other is not None and other["id"] != period_id:
         raise conflict("Another academic period has this year and term.")
-    repo.update_period(db, period_id, expected, values)
+    unique_or_conflict(
+        db,
+        lambda: repo.update_period(db, period_id, expected, values),
+        "Another academic period has this year and term.",
+    )
     return period_view(repo.get_period(db, period_id) or {})
 
 
@@ -215,7 +222,11 @@ def create_version(
         content = repo.read_content(db, source["id"], source["kind"])
     if content is not None:
         _reject_invalid(values["kind"], content)
-    version_id = repo.insert_version(db, values, actor)
+    version_id = unique_or_conflict(
+        db,
+        lambda: repo.insert_version(db, values, actor),
+        "A version with this kind, key and label already exists.",
+    )
     if content is not None:
         repo.insert_content(db, version_id, content)
     _audit(db, actor, version_id, "created" if not copy_from else "copied")
@@ -261,7 +272,11 @@ def update_metadata(
         db, row["kind"], row["reference_key"], values["version_label"]
     ):
         raise conflict("A version with this label already exists for the key.")
-    repo.update_metadata(db, version_id, expected, values)
+    unique_or_conflict(
+        db,
+        lambda: repo.update_metadata(db, version_id, expected, values),
+        "A version with this label already exists for the key.",
+    )
     _audit(db, actor, version_id, "metadata_updated")
     return get_version(db, version_id)
 
@@ -274,6 +289,8 @@ def delete_version(db: Session, actor: str, version_id: str, expected: int) -> N
         with db.begin_nested():
             repo.delete_version(db, version_id)
     except IntegrityError as exc:
+        if not is_foreign_key(exc):
+            raise
         raise conflict("The version is referenced by other data and cannot be deleted.") from exc
     _audit(db, actor, version_id, "deleted")
 
@@ -352,6 +369,8 @@ def transition(
             with db.begin_nested():
                 repo.set_published(db, version_id, actor, previous["id"] if previous else None)
         except IntegrityError as exc:  # concurrent publish of the same key (CT-05)
+            if not is_unique(exc):
+                raise
             raise conflict("Another version of this key was published at the same time.") from exc
     else:
         repo.set_archived(db, version_id)

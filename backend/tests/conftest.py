@@ -131,15 +131,14 @@ def pg_url() -> Iterator[str]:
         admin.dispose()
 
 
-def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    del config
-    for item in items:
-        if "requires_exclusion" in item.keywords:
-            item.add_marker(
-                pytest.mark.skipif(
-                    "STATE['reduced']", reason="schema built without btree_gist exclusions"
-                )
-            )
+@pytest.fixture(autouse=True)
+def _exclusion_guard(request: pytest.FixtureRequest) -> None:
+    """Skip `requires_exclusion` tests when the schema was built without btree_gist."""
+    if request.node.get_closest_marker("requires_exclusion") is None:
+        return
+    request.getfixturevalue("pg_url")
+    if STATE["reduced"]:
+        pytest.skip("schema built without btree_gist exclusion constraints")
 
 
 def pytest_terminal_summary(terminalreporter: Any) -> None:
@@ -171,7 +170,7 @@ def db_engine(pg_url: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[Any]:
     monkeypatch.setenv("COOKIE_SECURE", "false")
     monkeypatch.setenv("DATABASE_URL", pg_url)
     config.reset_settings_cache()
-    engine = create_engine(pg_url)
+    engine = create_engine(pg_url, hide_parameters=True)
     configure_engine(engine)
     yield engine
     with engine.begin() as conn:
