@@ -1,0 +1,37 @@
+{
+ "_notice": "SYNTHETIC corpus written for a retrieval-mechanics experiment. It is NOT Istinye University regulation text and must never be loaded into the demo database.",
+ "sections": [
+  {"key": "S-REPEAT", "heading": "Repeated courses", "body": "When a student repeats a course, only the grade of the latest attempt is used in the cumulative grade point average. Earlier grades remain on the transcript."},
+  {"key": "S-ATTEND", "heading": "Attendance", "body": "Students must attend at least seventy percent of theoretical classes and eighty percent of practical sessions. A student who does not meet the attendance requirement receives a failing grade due to absence."},
+  {"key": "S-MAKEUP", "heading": "Make-up examinations", "body": "A student who cannot sit a midterm examination for a documented excuse accepted by the board may take a make-up examination on a date announced by the faculty."},
+  {"key": "S-WITHDRAW", "heading": "Withdrawal from a course", "body": "A student may withdraw from a course within the period announced in the academic calendar. Withdrawal is recorded on the transcript and the course does not count towards the semester load."},
+  {"key": "S-LOAD", "heading": "Course load", "body": "The normal semester load is thirty ECTS. Students with a cumulative grade point average of at least three may register for up to forty five ECTS with advisor approval."},
+  {"key": "S-GRADUATE", "heading": "Graduation requirements", "body": "To graduate, a student must complete all compulsory and elective courses of the curriculum, obtain at least two hundred forty ECTS and have a cumulative grade point average of at least two."},
+  {"key": "S-INTERN", "heading": "Internship", "body": "Students complete a compulsory internship of at least twenty working days. The internship report is evaluated by the department internship committee."},
+  {"key": "S-EXEMPT", "heading": "Course exemption", "body": "Courses completed at another institution may be exempted by the faculty board. Exempted courses earn credit but are not included in the grade point average."},
+  {"key": "S-OBJECT", "heading": "Objection to examination results", "body": "A student may submit a written objection to an examination result within five working days after the results are announced."},
+  {"key": "S-LEAVE", "heading": "Leave of absence", "body": "A student may request a leave of absence for health, military service or financial reasons. Approved leave periods are not counted in the maximum study duration."}
+ ],
+ "questions": [
+  {"q": "Which grade is used in the GPA when a course is repeated?", "type": "direct", "expected": "S-REPEAT"},
+  {"q": "What is the attendance requirement for practical sessions?", "type": "direct", "expected": "S-ATTEND"},
+  {"q": "When can I take a make-up examination?", "type": "direct", "expected": "S-MAKEUP"},
+  {"q": "How many ECTS are required to graduate?", "type": "direct", "expected": "S-GRADUATE"},
+  {"q": "How long must the internship be?", "type": "direct", "expected": "S-INTERN"},
+  {"q": "How do I object to an examination result?", "type": "direct", "expected": "S-OBJECT"},
+  {"q": "If I retake a class, which mark counts?", "type": "paraphrase", "expected": "S-REPEAT"},
+  {"q": "How many lectures am I allowed to skip?", "type": "paraphrase", "expected": "S-ATTEND"},
+  {"q": "I was sick during my midterm, can I sit it later?", "type": "paraphrase", "expected": "S-MAKEUP"},
+  {"q": "Can I drop a class after the semester starts?", "type": "paraphrase", "expected": "S-WITHDRAW"},
+  {"q": "What is the maximum number of credits I can take in one term?", "type": "paraphrase", "expected": "S-LOAD"},
+  {"q": "What do I need to finish my degree?", "type": "paraphrase", "expected": "S-GRADUATE"},
+  {"q": "Do transferred courses affect my average?", "type": "paraphrase", "expected": "S-EXEMPT"},
+  {"q": "Can I pause my studies for a semester?", "type": "paraphrase", "expected": "S-LEAVE"},
+  {"q": "What time does the library close?", "type": "unanswerable", "expected": null},
+  {"q": "How much is the tuition fee for international students?", "type": "unanswerable", "expected": null},
+  {"q": "Where is the cafeteria?", "type": "unanswerable", "expected": null}
+ ],
+ "synonyms_candidate": {"retake": "repeat", "redo": "repeat", "mark": "grade", "class": "course", "lecture": "class", "skip": "attend absence",
+   "sick": "excuse health", "later": "make-up", "drop": "withdraw", "credits": "ects", "term": "semester", "finish": "graduate",
+   "degree": "graduate", "transferred": "exempt institution", "average": "grade point average", "pause": "leave absence"}
+}
