@@ -29,7 +29,8 @@ RAG commits 0ef298f, db412d8, a6d831a (all review corrections RAG-01..07 kept).
 
 ## Known limits
 
-* The local PostgreSQL lacks `btree_gist`, so local test runs use the reduced schema (the two
-  exclusion constraints are removed). CI runs the full schema on `postgres:16`.
+* Verified on a full PostgreSQL 16.16 (with `btree_gist`): Alembic upgrade/downgrade/upgrade,
+  the architecture schema smoke test (17/17) and concurrency test (CT-01..05), and pytest with
+  no reduced mode. CI runs the same steps once the branch is pushed.
 * The dev seed's grading scheme is the BA V1.1 provisional transcription, so a complete GPA is
   correctly unavailable (Blueprint 6.1, G-08); the regulation corpus is a SYNTHETIC placeholder.
