@@ -225,7 +225,7 @@ The deployment view (demo machine, Docker Compose, Ollama placement) is in Secti
 |---|---|
 | M1 | M12 |
 | M2 | M5 |
-| M3 | M5 |
+| M3 | M2, M5 |
 | M4 | M3, M5 |
 | M5 | M12 |
 | M6 | M2, M3, M5 |
@@ -237,6 +237,8 @@ The deployment view (demo machine, Docker Compose, Ollama placement) is in Secti
 | M12 | none |
 
 **V0.2 change:** M11 → M10 has been added, so the dashboard reads `next_study_sessions` through `planner.public.get_next_sessions(student_id, n)`. The graph now has **19 edges**. `gen/gen_arch.py` checked it and found it **acyclic**; only M9 calls M8. M10 does not depend on M11, so no cycle is possible. A valid build order is M12, M1, M5, M2, M3, M4, M6, M7, M8, M9, M10, M11. All routers also use M1's `current_principal()` and `require_role()` request dependencies.
+
+**V0.2.3 change (ADR-022):** M3 → M2 has been added, so M3 reads the pinned curriculum through `profile.public.get_pinned_curriculum_version_id` and has no SQL access to `student_profile`. The graph now has **20 edges** and is still acyclic: M2 does not depend on M3, and the build order above is unchanged. This section's other text is not rewritten; the Decision Register (ADR-022) is authoritative.
 
 **Enforcement.** `contracts/importlinter.ini` is generated from the same `DEPS` table as the diagram, so the code rules cannot drift from the graph. It contains:
 

@@ -1,5 +1,5 @@
 digraph Deps {
-graph [rankdir=TB, fontname="Helvetica", fontsize=18, labelloc=t, nodesep=0.5, ranksep=0.7, label="Module dependency graph V0.2.1 (arrow = may call public interface of; validated acyclic; W1 = orchestration, PA-13)"];
+graph [rankdir=TB, fontname="Helvetica", fontsize=18, labelloc=t, nodesep=0.5, ranksep=0.7, label="Module dependency graph V0.2.3 (arrow = may call public interface of; validated acyclic; W1 = orchestration, PA-13)"];
 node [shape=box, style="rounded,filled", fillcolor="#F0F5FA", color="#38556C", fontname="Helvetica", fontsize=12];
 edge [color="#506579", fontname="Helvetica"];
 M1 [label="M1\nIdentity and Access\n(app.modules.identity)", fillcolor="#F0F5FA"];
@@ -16,6 +16,7 @@ M11 [label="M11\nDashboard\n(app.modules.dashboard)", fillcolor="#F0F5FA"];
 M12 [label="M12\nSecurity Events\n(app.modules.audit)", fillcolor="#F0F5FA"];
 M1 -> M12;
 M2 -> M5;
+M3 -> M2;
 M3 -> M5;
 M4 -> M3;
 M4 -> M5;

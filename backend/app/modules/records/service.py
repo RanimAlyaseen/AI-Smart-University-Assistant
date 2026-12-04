@@ -15,6 +15,7 @@ from app.core.concurrency import lock_for_write
 from app.core.db_errors import unique_or_conflict
 from app.core.http_contract import conflict, not_found, problem
 from app.core.student_lock import acquire_student_lock
+from app.modules.profile import public as profile_public
 from app.modules.records import repository as repo
 from app.modules.records.domain import (
     COURSE_REQUIREMENT_TYPES,
@@ -60,7 +61,7 @@ def _attempt_view(a: dict[str, Any]) -> dict[str, Any]:
 
 
 def _record_views(db: Session, student_id: str, rows: list[dict[str, Any]]) -> list[dict]:
-    pinned = repo.pinned_curriculum_version_id(db, student_id)
+    pinned = profile_public.get_pinned_curriculum_version_id(db, student_id)
     catalogue = curriculum_course_codes(db, pinned) if pinned else set()
     attempts = repo.attempts_for_records(db, [r["id"] for r in rows])
     by_record: dict[str, list[dict[str, Any]]] = {}
@@ -112,7 +113,7 @@ def _attempt_values(db: Session, body: dict[str, Any], field: str) -> dict[str, 
 def create_record(db: Session, student_id: str, body: dict[str, Any]) -> dict[str, Any]:
     with acquire_student_lock(db, student_id):
         if body["entry_source"] == "catalogue":
-            pinned = repo.pinned_curriculum_version_id(db, student_id)
+            pinned = profile_public.get_pinned_curriculum_version_id(db, student_id)
             if not pinned or body["course_code"] not in curriculum_course_codes(db, pinned):
                 raise _invalid(
                     "body.course_code",
@@ -238,7 +239,7 @@ def _completion_view(row: dict[str, Any], pinned: str | None) -> dict[str, Any]:
 
 
 def list_completions(db: Session, student_id: str) -> list[dict[str, Any]]:
-    pinned = repo.pinned_curriculum_version_id(db, student_id)
+    pinned = profile_public.get_pinned_curriculum_version_id(db, student_id)
     return [_completion_view(r, pinned) for r in repo.list_completions(db, student_id)]
 
 
@@ -270,7 +271,7 @@ def _completion_values(db: Session, version_id: str, body: dict[str, Any]) -> di
 
 def create_completion(db: Session, student_id: str, body: dict[str, Any]) -> dict[str, Any]:
     with acquire_student_lock(db, student_id):
-        pinned = repo.pinned_curriculum_version_id(db, student_id)
+        pinned = profile_public.get_pinned_curriculum_version_id(db, student_id)
         if not pinned or get_curriculum(db, pinned) is None:
             raise _invalid(
                 "body.requirement_code",
@@ -306,8 +307,9 @@ def update_completion(
             raise conflict("This requirement is already declared for that curriculum.")
         repo.update_completion(db, completion_id, expected, values)
         updated = repo.get_completion(db, student_id, completion_id)
+        pinned = profile_public.get_pinned_curriculum_version_id(db, student_id)
     assert updated is not None
-    return _completion_view(updated, repo.pinned_curriculum_version_id(db, student_id))
+    return _completion_view(updated, pinned)
 
 
 def delete_completion(db: Session, student_id: str, completion_id: str, expected: int) -> None:

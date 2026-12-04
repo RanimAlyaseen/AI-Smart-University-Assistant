@@ -13,6 +13,7 @@ date: "29 November 2026"
 | Approval rule | A decision becomes Approved only when the approver named in the summary table records it (meeting minute, PR approval or message). Approvals by AI assistants do not count. |
 | Change rule | Changing an Approved decision needs a new ADR that supersedes it, with the impact on the OpenAPI contract and the schema stated. |
 | Section references | "Blueprint §x" means the Architecture Foundation and Technical Blueprint V0.2. FR, NFR, BR, AR, PR and BD IDs are from BA V1.1. RA and ASR IDs are from the Phase 1 audit. PA IDs are the V0.1 review corrections. |
+| Changed in V0.2.3 | ADR-022 added; ADR-001 records the 20th edge. |
 | Changed in V0.2 | ADR-001, 002, 003, 004, 005, 006, 007, 011, 013, 014, 015, 016, 017, 018. Unchanged: 008, 009, 010, 012, 019, 020, 021 (wording refreshed only). |
 
 # Summary
@@ -40,6 +41,7 @@ date: "29 November 2026"
 | ADR-019 | Repository structure and trunk-based branching; canonical repository not chosen | **Pending Approval** | Mustafa | 30 Nov | First commit |
 | ADR-020 | Curriculum 0911001 as target; synthetic curriculum until verified | **Pending Approval** | Faisal, Mustafa | 1 Dec | Real graduation demo |
 | ADR-021 | Single-administrator verification with recorded verifier | **Pending Approval** | Mustafa, Faisal | 1 Dec | M5 publish |
+| ADR-022 | V0.2.3: edge M3 → M2.public (M3 reads the pinned curriculum through M2's public interface; 20 edges) | **Approved** (Principal Architect technical approval, 5 Dec) | Ranim | 5 Dec | M3 completion records (review BE-05) |
 
 Selected, approval pending: 3. Pending Approval: 5. Proposed: 13.
 
@@ -50,6 +52,7 @@ Selected, approval pending: 3. Pending Approval: 5. Proposed: 13.
 * **Decision:** One backend deployable and one PostgreSQL database. Twelve internal modules M1 to M12 (Blueprint §4.3). Each module exposes only `app.modules.<name>.public`.
 * **V0.2 change (PA-01):** the edge **M11 → M10** is added, so the dashboard reads the next study sessions through `planner.public.get_next_sessions`. The graph now has **19 edges**. `gen/gen_arch.py` found it acyclic; M10 does not depend on M11, so no cycle is possible. Only M9 calls M8.
 * **Enforcement:** `contracts/importlinter.ini` is generated from the same table as the diagram and contains 14 contracts (12 forbidden, 1 domain purity, 1 layers). `gen/check_importlinter.py` ran them against a stub package: all kept on the conforming stub, and all 5 seeded violations detected (Blueprint §4.4).
+* **V0.2.3 change (ADR-022):** the edge **M3 → M2** is added; the graph now has **20 edges** and stays acyclic (M2 does not depend on M3; build order M12, M1, M5, M2, M3, …). The m3-boundary contract allows `app.modules.profile.public` only; M2's other submodules stay forbidden to M3.
 * **V0.2.1 change (PA-13):** cross-module workflows live in `app.workflows`. W1 (timetable change) is the only one: it calls `timetable.public.save_slot` and then `planner.public.affected_saved_plan_ids` in one transaction. No module imports a workflow and M4 never calls M10, so the graph stays acyclic (19 module edges + 2 workflow edges). Import-linter now has 15 contracts (adds `w1-boundary`); all 8 seeded violations are detected.
 * **Alternatives:** A/B modular monolith (kept), C microservices (41 of 100), D backend-as-a-service (51 of 100). See Blueprint §3.2 to §3.5.
 * **Consequences:** Simple deployment and tests. Boundaries rely on import-linter rather than the network. A module can be extracted later because each has a public interface.
@@ -224,3 +227,12 @@ Selected, approval pending: 3. Pending Approval: 5. Proposed: 13.
 * **Status:** Pending Approval (Mustafa, Faisal). The BA expects human verification but has only one administrator role (RA-21).
 * **Proposed decision:** One administrator may verify and publish, recording the verifier's name and the source citation. The development seed is labelled `DEV SEED - NOT HUMAN VERIFIED` and is refused unless `APP_ENV=development`; the demo profile leaves reference versions as drafts for a human to verify.
 * **Alternative:** a two-person rule with a separate verifier role.
+
+# ADR-022 M3 reads the pinned curriculum through M2.public
+
+* **Status:** Approved. Principal Architect technical approval by Ranim on 5 Dec (Istanbul time), recorded in the project thread.
+* **Context:** M3 must know the student's pinned curriculum version to file a completion record and to report `applies_to_pinned_curriculum` (PA-04). V0.2.2 did not allow M3 to use M2, so the integration branch read `student_profile` with SQL from M3. The independent review (BE-05) flagged this: it bypassed M2's public interface, was invisible to import-linter, and could race a pin change.
+* **Decision:** Add the edge **M3 → M2**. M3 calls `app.modules.profile.public.get_pinned_curriculum_version_id` and has no SQL access to M2's tables. M2 does not depend on M3, so no cycle is introduced. The pin is read inside M3's per-student advisory lock, and M2's profile update takes the same lock, so a re-pin and a completion write are serialised. Each request stays one transaction, M2 owns `student_profile`, and authorisation is unchanged (M3 routes take the student from the session).
+* **Conditions (from the approval):** M2.public only; no direct table access; no cycle; authorisation, transaction boundaries and data ownership preserved; graph, register and documentation updated; `importlinter.ini` regenerated without weakening other restrictions; regression tests added and all checks rerun.
+* **Enforcement:** `gen/gen_arch.py` DEPS has `M3: [M2, M5]` and asserts that M2 does not list M3. The regenerated `contracts/importlinter.ini` (15 contracts) differs from V0.2.2 only in the m3-boundary contract. `backend/tests/test_m3_m2_edge.py` checks the boundary, the absence of `student_profile` in M3, the acyclic graph and the pin behaviour.
+* **Not changed:** the OpenAPI contract and `schema.sql`.

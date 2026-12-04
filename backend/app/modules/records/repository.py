@@ -30,17 +30,6 @@ def _row(db: Session, sql: str, params: dict[str, Any]) -> dict[str, Any] | None
     return dict(r) if r else None
 
 
-def pinned_curriculum_version_id(db: Session, student_id: str) -> str | None:
-    """Read of M2's pin. M3 may not import M2 (importlinter m3-boundary), so the pinned id is
-    read by SQL here. Recorded as an integration note for the architect."""
-    row = _row(
-        db,
-        "SELECT curriculum_version_id::text AS v FROM student_profile WHERE student_id = :sid",
-        {"sid": student_id},
-    )
-    return row["v"] if row else None
-
-
 def list_records(db: Session, student_id: str, period_id: str | None) -> list[dict[str, Any]]:
     sql = f"SELECT {_RECORD} FROM course_record r WHERE r.student_id = :sid"
     params: dict[str, Any] = {"sid": student_id}
