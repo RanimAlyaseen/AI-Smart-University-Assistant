@@ -23,6 +23,14 @@ dev = [
 "pyyaml>=6",
 ]
 
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+# Only the application package; alembic/ (migrations) and tests/ are not installed.
+include = ["app*"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"
