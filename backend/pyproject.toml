@@ -1,0 +1,51 @@
+[project]
+name = "ai-smart-university-assistant-backend"
+version = "0.2.2"
+requires-python = ">=3.12"
+dependencies = [
+"fastapi>=0.118",
+"uvicorn",
+"sqlalchemy>=2.0",
+"pydantic[email]>=2.7",
+"psycopg[binary]>=3.2",
+"alembic>=1.13",
+"argon2-cffi>=23.1",
+"httpx>=0.27",
+"tzdata; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+dev = [
+"pytest>=8",
+"ruff>=0.6",
+"import-linter>=2.1",
+"jsonschema>=4",
+"pyyaml>=6",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+# Only the application package; alembic/ (migrations) and tests/ are not installed.
+include = ["app*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# Verbatim ports of the architect's executable specifications (docs/architecture/reference_impl).
+# Kept line for line so they can be diffed against the specification; style rules are relaxed.
+"app/modules/calculation/domain/gpa.py" = ["E501", "E741", "B905", "B007", "E731"]
+"app/modules/calculation/domain/graduation.py" = ["E501", "E741", "B905", "B007", "E731"]
+"app/modules/planner/domain.py" = ["E501", "E741", "B905", "B007", "E731"]
+"tests/unit/*.py" = ["E501", "E741", "B905", "B007", "E731"]
+"app/contract/models.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

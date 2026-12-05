@@ -1,0 +1,56 @@
+# Backend CI (Blueprint 11.7 definition of done): lint, architecture contracts, migration, tests.
+# Runs against a real PostgreSQL 16 service with btree_gist (full schema, no reduced mode).
+name: backend-ci
+
+on:
+  push:
+    paths: ["backend/**", "docs/architecture/**", ".github/workflows/backend-ci.yml"]
+  pull_request:
+    paths: ["backend/**", "docs/architecture/**", ".github/workflows/backend-ci.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_POSTGRES_URL: postgresql+psycopg://postgres:ci-only-password@localhost:5432/postgres
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: ruff
+        run: ruff check app tests && ruff format --check app tests
+      - name: import-linter (architecture contracts, unmodified)
+        run: lint-imports --config ../docs/architecture/contracts/importlinter.ini
+      - name: alembic upgrade on an empty database
+        run: |
+          psql "postgresql://postgres:ci-only-password@localhost:5432/postgres" -c "CREATE DATABASE sua_ci"
+          DATABASE_URL=postgresql+psycopg://postgres:ci-only-password@localhost:5432/sua_ci alembic upgrade head
+          DATABASE_URL=postgresql+psycopg://postgres:ci-only-password@localhost:5432/sua_ci alembic downgrade base
+      - name: architecture database suites (schema smoke + concurrency) on the migrated schema
+        env:
+          PGURL: postgresql://postgres:ci-only-password@localhost:5432/sua_ci
+        run: |
+          DATABASE_URL=postgresql+psycopg://postgres:ci-only-password@localhost:5432/sua_ci alembic upgrade head
+          psql "$PGURL" -v ON_ERROR_STOP=1 -f ../docs/architecture/database/schema_smoke_test.sql
+          python ../docs/architecture/database/concurrency_test.py "host=localhost port=5432 user=postgres password=ci-only-password dbname=sua_ci"
+      - name: pytest (full schema, PostgreSQL 16; reduced mode is not allowed here)
+        env:
+          SUA_TEST_ALLOW_REDUCED_SCHEMA: "0"
+        run: pytest -q
