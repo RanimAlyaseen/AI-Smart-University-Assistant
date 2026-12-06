@@ -11,7 +11,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
-  use: { baseURL: 'http://localhost:5173', trace: 'retain-on-failure' },
+  use: { baseURL: 'http://localhost:5174', trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
@@ -20,6 +20,11 @@ export default defineConfig({
       url: 'http://127.0.0.1:4010/api/v1/health',
       reuseExistingServer: true,
     },
-    { command: 'npm run dev', url: 'http://localhost:5173', reuseExistingServer: true },
+    {
+      command: 'npm run dev -- --port 5174 --strictPort --bypass-lock',
+      url: 'http://localhost:5174',
+      env: { VITE_API_TARGET: 'http://127.0.0.1:4010', VITE_MOCK_MODE: 'true' },
+      reuseExistingServer: false,
+    },
   ],
 });

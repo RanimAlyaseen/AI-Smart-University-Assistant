@@ -13,7 +13,7 @@ const OPTIONS: Record<string, string[]> = {
 export function DevPanel() {
   const [open, setOpen] = useState(false);
   const [, force] = useState(0);
-  if (!import.meta.env.DEV) return null;
+  if (!import.meta.env.DEV || import.meta.env.VITE_MOCK_MODE !== 'true') return null;
   return (
     <div className="fixed bottom-2 end-2 z-50 text-xs">
       {open && (

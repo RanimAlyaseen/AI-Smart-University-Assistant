@@ -7,7 +7,6 @@ import { AsyncForm } from '../../components/AsyncForm';
 import { Banner } from '../../components/Banner';
 import { Button, Card, Field, Input, PageHeader, Select } from '../../components/ui';
 import { ActionError, Screen } from '../../components/States';
-import { StatusBadge } from '../../components/StatusBadge';
 import { RefStamp } from '../../components/Notices';
 
 /** Wireframe fidelity (spec §3). */
@@ -44,7 +43,7 @@ export default function Profile() {
   const r = useResource(() => call(api.GET('/me/profile')));
   return (
     <>
-      <PageHeader title={tc.profileTitle} actions={<StatusBadge tone="neutral">{t.wireframe}</StatusBadge>} />
+      <PageHeader title={tc.profileTitle} />
       <Screen res={r.state} stale={r.stale} reload={r.reload}>{(p, etag) => (
         <Card>
           {p.curriculum_is_superseded && <Banner tone="warning" title={tc.curriculumSuperseded} />}

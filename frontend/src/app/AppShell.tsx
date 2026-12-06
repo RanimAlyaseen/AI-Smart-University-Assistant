@@ -16,7 +16,7 @@ export function AppShell() {
     ['/graduation', t.nav_graduation], ['/assistant', t.nav_assistant], ['/plans', t.nav_plans], ['/profile', t.nav_profile],
   ];
   // Admins have no access to /me/* (PR-04); students have no access to /admin/*.
-  const links: [string, string][] = isAdmin ? [['/admin', t.nav_admin]] : import.meta.env.DEV ? [...studentLinks, ['/admin', `${t.nav_admin} (dev)`]] : studentLinks;
+  const links: [string, string][] = isAdmin ? [['/admin', t.nav_admin]] : import.meta.env.DEV && import.meta.env.VITE_MOCK_MODE === 'true' ? [...studentLinks, ['/admin', `${t.nav_admin} (dev)`]] : studentLinks;
   return (
     <div className="min-h-screen bg-bg">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded-btn focus:bg-white focus:p-1 focus:text-primary">{t.skipToContent}</a>

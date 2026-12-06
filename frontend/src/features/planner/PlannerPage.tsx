@@ -18,6 +18,10 @@ function CreatePlan({ onCancel }: { onCancel: () => void }) {
   const tc = useCopy(copy);
   const nav = useNavigate();
   const periods = useResource(() => call(api.GET('/academic-periods')));
+  const dashboard = useResource(() => call(api.GET('/me/dashboard')));
+  const currentPeriodId = dashboard.state.kind === 'ready'
+    ? dashboard.state.data.current_period?.id
+    : undefined;
   const records = useResource(() => call(api.GET('/me/course-records')));
   const [w, setW] = useState<S['StudyPlanCreate']>({ academic_period_id: '', title: '', start_date: '', end_date: '',
     parameters: { availability: [{ day_of_week: 1, start_time: '18:00', end_time: '21:00' }], priorities: [], session_minutes: 60, break_minutes: 15, max_minutes_per_day: 180, excluded_dates: [] } });
@@ -25,10 +29,12 @@ function CreatePlan({ onCancel }: { onCancel: () => void }) {
   const P = w.parameters;
   const setP = (p: Partial<S['PlanParameters']>) => setW({ ...w, parameters: { ...P, ...p } });
   const plist = periods.state.kind === 'ready' ? periods.state.data : [];
+  const defaultPeriodId = plist.find(p => p.id === currentPeriodId)?.id
+    ?? plist[0]?.id ?? '';
   const recs = records.state.kind === 'ready' ? records.state.data : [];
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setErr(null);
-    try { const r = await call(api.POST('/me/study-plans', { body: { ...w, academic_period_id: w.academic_period_id || plist[0]?.id } })); nav(`/plans/${r.data.id}`); }
+    try { const r = await call(api.POST('/me/study-plans', { body: { ...w, academic_period_id: w.academic_period_id || defaultPeriodId } })); nav(`/plans/${r.data.id}`); }
     catch (x) { setErr(x as ApiError); }
   };
   return (
@@ -36,7 +42,7 @@ function CreatePlan({ onCancel }: { onCancel: () => void }) {
       <AsyncForm error={err} onSubmit={submit} className="flex flex-col gap-2">
         <div className="flex flex-wrap items-end gap-1">
           <Field label={tc.title} name="title"><Input required maxLength={120} value={w.title} onChange={e => setW({ ...w, title: e.target.value })} /></Field>
-          <Field label={t.period} name="academic_period_id"><Select value={w.academic_period_id} onChange={e => setW({ ...w, academic_period_id: e.target.value })}>{plist.map(p => <option key={p.id} value={p.id}>{p.academic_year} {p.term}</option>)}</Select></Field>
+          <Field label={t.period} name="academic_period_id"><Select value={w.academic_period_id || defaultPeriodId} onChange={e => setW({ ...w, academic_period_id: e.target.value })}>{plist.map(p => <option key={p.id} value={p.id}>{p.academic_year} {p.term}</option>)}</Select></Field>
           <Field label={t.startDate} name="start_date"><Input type="date" required value={w.start_date} onChange={e => setW({ ...w, start_date: e.target.value })} /></Field>
           <Field label={t.endDate} name="end_date"><Input type="date" required value={w.end_date} onChange={e => setW({ ...w, end_date: e.target.value })} /></Field>
         </div>

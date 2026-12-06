@@ -167,7 +167,7 @@ export default function Admin() {
 
   return (
     <>
-      <PageHeader title={tc.adminTitle} actions={<><StatusBadge tone="neutral">{t.wireframe}</StatusBadge><Button variant="secondary" onClick={() => setImporting(true)}>{tc.importJson}</Button><Button onClick={() => setCreating(true)}>+ {tc.newReference}</Button></>} />
+      <PageHeader title={tc.adminTitle} actions={<><Button variant="secondary" onClick={() => setImporting(true)}>{tc.importJson}</Button><Button onClick={() => setCreating(true)}>+ {tc.newReference}</Button></>} />
       {confirmDialog}
       <PeriodsSection />
       {importing && <ImportCard onCancel={() => setImporting(false)} onDone={() => { setImporting(false); r.reload(); }} />}

@@ -40,7 +40,7 @@ function Routed() {
             <Route path="/plans" element={<RouteErrorBoundary><PlansList /></RouteErrorBoundary>} />
             <Route path="/plans/:planId" element={<RouteErrorBoundary><PlanDetail /></RouteErrorBoundary>} />
             <Route path="/profile" element={<RouteErrorBoundary><Profile /></RouteErrorBoundary>} />
-            {import.meta.env.DEV && <Route path="/admin" element={<RouteErrorBoundary><Admin /></RouteErrorBoundary>} />}
+            {import.meta.env.DEV && import.meta.env.VITE_MOCK_MODE === 'true' && <Route path="/admin" element={<RouteErrorBoundary><Admin /></RouteErrorBoundary>} />}
             <Route path="*" element={<Navigate to="/" replace />} />
           </>
         )}
