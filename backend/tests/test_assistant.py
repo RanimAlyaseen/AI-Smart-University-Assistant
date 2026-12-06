@@ -756,3 +756,31 @@ def test_reordered_numbers_withhold_the_answer(sections):
     a = _ask(FakeProvider([out]))
     assert (a.answer_status, a.checks.numeric_consistency) == ("insufficient_evidence", "failed")
     assert_semantics(a)
+
+
+def test_practical_attendance_wrong_percentage_rejected(sections):
+    out = _out(
+        claims=[
+            _claim(
+                "Students must attend 70% of practical sessions.",
+                ("S2", "at least seventy percent of theoretical classes"),
+            )
+        ]
+    )
+    a = _ask(FakeProvider([out]))
+    assert a.answer_status == "insufficient_evidence"
+    assert a.checks.numeric_consistency == "failed"
+
+
+def test_theoretical_attendance_correct_percentage_accepted(sections):
+    out = _out(
+        claims=[
+            _claim(
+                "Students must attend 70% of theoretical classes.",
+                ("S2", "at least seventy percent of theoretical classes"),
+            )
+        ]
+    )
+    a = _ask(FakeProvider([out]))
+    assert a.answer_status == "answered"
+    assert a.checks.numeric_consistency == "passed"

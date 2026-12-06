@@ -57,9 +57,16 @@ export default function Timetable() {
   const { t } = useT();
   const tc = useCopy(copy);
   const periods = useResource(() => call(api.GET('/academic-periods')));
+  const dashboard = useResource(() => call(api.GET('/me/dashboard')));
+  const currentPeriodId = dashboard.state.kind === 'ready'
+    ? dashboard.state.data.current_period?.id
+    : undefined;
   const records = useResource(() => call(api.GET('/me/course-records')));
   const [chosen, setChosen] = useState('');
-  const periodId = chosen || (periods.state.kind === 'ready' ? periods.state.data[0]?.id ?? '' : '');
+  const periodId = chosen || (periods.state.kind === 'ready'
+    ? periods.state.data.find(p => p.id === currentPeriodId)?.id
+      ?? periods.state.data[0]?.id ?? ''
+    : '');
   const setPeriodId = setChosen;
   // periodId is required by the contract; wait until the period list has loaded.
   const r = useResource(() => periodId ? call(api.GET('/me/timetable', { params: { query: { periodId } } }))
