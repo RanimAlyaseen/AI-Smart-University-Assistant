@@ -345,6 +345,7 @@ def _check_numbers(text: str, cited: list[ValidatedCitation], v: Validation) -> 
     for section in {c.section.section_id: c.section for c in cited}.values():
         available += number_counts(f"{section.body} {section.article_no or ''}")
     ok = number_counts(text) <= available and _numbers_keep_source_order(text, cited)
+
     # Match percentage values with their associated subjects.
     def percentage_pairs(value: str) -> set[tuple[str, str]]:
         value = normalise(value)
@@ -374,13 +375,8 @@ def _check_numbers(text: str, cited: list[ValidatedCitation], v: Validation) -> 
         for c in cited:
             supported.update(percentage_pairs(c.quote))
 
-        exact = any(
-            quote_occurs(text.strip().rstrip("."), c.quote)
-            for c in cited
-        )
-        ok = ok and (
-            exact or (bool(requested) and requested <= supported)
-        )
+        exact = any(quote_occurs(text.strip().rstrip("."), c.quote) for c in cited)
+        ok = ok and (exact or (bool(requested) and requested <= supported))
     v.numeric_consistency = _merge(v.numeric_consistency, ok)
 
 
